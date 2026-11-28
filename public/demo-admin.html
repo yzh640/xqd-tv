@@ -594,6 +594,9 @@ textarea.inp{height:auto;min-height:82px;padding:8px 10px;line-height:1.6;resize
   /* 学年设置：电脑端「本机学年」与「切换到」并排一行 */
   .term-block{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"info row";column-gap:18px;align-items:start}
   .term-row{margin-top:0}
+  .term-info .hintline{line-height:18px}
+  .term-row .field > label{line-height:1.5}
+  .term-now{display:flex;align-items:center;min-height:38px;margin-top:4px}
   .main{padding:0 26px 80px}
   .configs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 }
@@ -1381,7 +1384,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-383';
+var CLIENT_BUILD = '20261126-384';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -2041,11 +2044,11 @@ function paintRailFoot() {
     el.textContent = stationName();
   });
   var devBtn = document.getElementById('railDevices');
-  if (devBtn) devBtn.hidden = !(CLOUD && ADMIN_TOKEN);
+  if (devBtn) devBtn.hidden = !(DEMO || (CLOUD && ADMIN_TOKEN));
   var devBtnMobile = document.getElementById('railDevicesMobile');
-  if (devBtnMobile) devBtnMobile.hidden = !(CLOUD && ADMIN_TOKEN);
+  if (devBtnMobile) devBtnMobile.hidden = !(DEMO || (CLOUD && ADMIN_TOKEN));
   var mid = document.getElementById('railMid');
-  if (mid) mid.hidden = !(CLOUD && ADMIN_TOKEN);
+  if (mid) mid.hidden = !(DEMO || (CLOUD && ADMIN_TOKEN));
   var sc = document.getElementById('scopeChip');
   if (sc) sc.textContent = curScopeName() + '视图 · 切换';
   paintRailTerm();
@@ -7659,7 +7662,7 @@ if (CLOUD) {
     f.id = 'xqd-guide-frame';
     f.title = '管理员新手引导';
     // 用不带 .html 的地址（省掉一次 308 跳转），并带上版本号避开手机里的旧缓存。
-    f.src = '/guide-admin-20261114?embed=1&v=383';
+    f.src = '/guide-admin-20261114?embed=1&v=384';
     f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483646;background:transparent;opacity:0;transition:opacity .22s ease';
     var ready = false, guard = 0, watchdog = 0, revealed = false;
     function clearAll(){

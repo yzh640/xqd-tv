@@ -112,6 +112,12 @@ a = sub(
 
 a = sub(
     a,
+    "  var devBtn = document.getElementById('railDevices');\n  if (devBtn) devBtn.hidden = !(CLOUD && ADMIN_TOKEN);\n  var devBtnMobile = document.getElementById('railDevicesMobile');\n  if (devBtnMobile) devBtnMobile.hidden = !(CLOUD && ADMIN_TOKEN);\n  var mid = document.getElementById('railMid');\n  if (mid) mid.hidden = !(CLOUD && ADMIN_TOKEN);",
+    "  var devBtn = document.getElementById('railDevices');\n  if (devBtn) devBtn.hidden = !(DEMO || (CLOUD && ADMIN_TOKEN));\n  var devBtnMobile = document.getElementById('railDevicesMobile');\n  if (devBtnMobile) devBtnMobile.hidden = !(DEMO || (CLOUD && ADMIN_TOKEN));\n  var mid = document.getElementById('railMid');\n  if (mid) mid.hidden = !(DEMO || (CLOUD && ADMIN_TOKEN));",
+    "admin rail devices")
+
+a = sub(
+    a,
     "  if (!CLOUD) { toast('本机预览模式没有线上数据可导出'); return; }",
     "  if (DEMO) { toast('演示环境不提供导出，正式后台可一键导出全部数据'); return; }\n  if (!CLOUD) { toast('本机预览模式没有线上数据可导出'); return; }",
     "admin export toast")

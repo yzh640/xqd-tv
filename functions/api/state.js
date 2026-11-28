@@ -9,7 +9,7 @@ import { readSettledState } from './_poll.js';
 import { DB_ID, json } from './_lib.js';
 import { archiveOnce } from './_cold.js';
 
-const APP_BUILD = '20261126-383';
+const APP_BUILD = '20261126-384';
 const MAX_CAS = 6;
 
 function unauthorized() {
