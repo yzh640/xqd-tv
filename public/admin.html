@@ -1386,7 +1386,7 @@ var SCOPE_KEY = 'hq_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-390';
+var CLIENT_BUILD = '20261126-391';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -3018,6 +3018,18 @@ function viewMeetingRO(m) {
   var roPollRemain = pollRemainText(m.schedulePoll);
   var roTimeText = pollTimePending(m) ? '—' : esc(m.date) + ' ' + dayCN(m.date) + ' ' + esc(m.start) + '–' + esc(m.end) +
     (m.endDate && m.endDate !== m.date ? '（次日 ' + esc(m.endDate.slice(5)) + ' 结束）' : '');
+  // 请假理由单独成块，不塞进应到名单的小标签里
+  var roLeaveList = (m.expected || []).map(function (pid) {
+    var lv = (m.leaves || {})[pid];
+    return lv && lv.reason ? { id: pid, reason: lv.reason, at: lv.at || '' } : null;
+  }).filter(Boolean).sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
+  var roLeaveBlock = roLeaveList.length ? '<div class="sec-title"><h2>请假申请</h2><span>' + roLeaveList.length + ' 条</span></div>' +
+    '<div class="panel"><div class="panel-b tight" style="padding:0"><div class="tbl-wrap"><table class="tbl">' +
+    '<colgroup><col style="width:20%"><col style="width:28%"><col style="width:52%"></colgroup>' +
+    '<thead><tr><th>姓名</th><th>提交时间</th><th>请假理由</th></tr></thead><tbody>' +
+    roLeaveList.map(function (x) {
+      return '<tr><td>' + esc(pName(x.id)) + '</td><td class="num muted" style="white-space:nowrap">' + esc(String(x.at).slice(5, 16)) + '</td><td>' + esc(x.reason) + '</td></tr>';
+    }).join('') + '</tbody></table></div></div></div>' : '';
   return `
   <div class="crumb"><a href="#/meetings">返回</a></div>
   <div class="ph">
@@ -3038,12 +3050,11 @@ function viewMeetingRO(m) {
   <div class="panel roster-panel"><div class="panel-b roster-body">
     <div class="tags roster-tags">${(m.expected || []).map(function (id) {
       var att = attStatus(m, id);
-      var lv = (m.leaves || {})[id];
       var state = att === 'present' || att === 'late' ? ' · 已到' : att === 'leave' ? ' · 请假' : '';
-      var why = att === 'leave' && lv && lv.reason ? '（' + esc(lv.reason) + '）' : '';
-      return '<span class="chip">' + pName(id) + pTags(id) + state + why + '</span>';
+      return '<span class="chip">' + pName(id) + pTags(id) + state + '</span>';
     }).join('') || '<span class="hintline">没有应到名单</span>'}</div>
-  </div></div></div>`;
+  </div></div></div>
+  ${roLeaveBlock}`;
 }
 
 function projectPanel(m) {
@@ -3493,11 +3504,10 @@ function signPanel(m, st) {
       : '<div class="seg">' + opts.map(function (o) {
         return '<button class="' + (cur === o[0] ? 'on' : '') + '" onclick="setAtt(\'' + m.id + '\',\'' + pid + '\',\'' + o[0] + '\')">' + o[1] + '</button>';
       }).join('') + '</div>';
-    var signCell = esc(at) + (reason ? (at ? '<br>' : '') + '请假理由：' + esc(reason) : '');
+    var signCell = esc(at);
     if (narrowMode) {
       return '<div class="mcard"><div class="mcard-t mcard-t--center"><b class="nm">' + esc(person(pid).name) + pTags(pid) + '</b>' + segs + '</div>' +
-        '<div class="mcard-m">' + esc(person(pid).group || '') + (at ? '　' + esc(at) : '') +
-        (reason ? '　请假理由：' + esc(reason) : '') + '</div></div>';
+        '<div class="mcard-m">' + esc(person(pid).group || '') + (at ? '　' + esc(at) : '') + '</div></div>';
     }
     return '<tr><td class="att-name">' + who(pid) + '</td><td class="muted">' + esc(person(pid).group || '') + '</td>' +
       '<td>' + segs + '</td><td class="muted">' + signCell + '</td></tr>';
@@ -7643,7 +7653,7 @@ if (CLOUD) {
     f.id = 'xqd-guide-frame';
     f.title = '管理员新手引导';
     // 用不带 .html 的地址（省掉一次 308 跳转），并带上版本号避开手机里的旧缓存。
-    f.src = '/guide-admin-20261114?embed=1&v=390';
+    f.src = '/guide-admin-20261114?embed=1&v=391';
     f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483646;background:transparent;opacity:0;transition:opacity .22s ease';
     var ready = false, guard = 0, watchdog = 0, revealed = false;
     function clearAll(){
