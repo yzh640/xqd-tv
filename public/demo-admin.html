@@ -485,9 +485,10 @@ textarea.inp{height:auto;min-height:82px;padding:8px 10px;line-height:1.6;resize
 .who{display:inline-flex;align-items:center;gap:7px;min-width:0}
 .tbl td .who{vertical-align:middle}
 .tbl td.att-name .who{position:relative;top:1px}
-.tbl td.att-name .who > span:last-child{display:inline-flex;align-items:center}
+.who > span:last-child{display:inline-flex;align-items:center;min-width:0}
 .who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nm-fix{display:inline-block;min-width:3.1em}
+.pwho{display:inline-flex;align-items:center;min-width:0;vertical-align:middle}
 
 /* ===== modal ===== */
 .mask{position:fixed;inset:0;background:rgba(12,20,17,.46);display:none;z-index:40;padding:14px;overflow:auto}
@@ -1638,7 +1639,7 @@ function pTags(id) {
 }
 function pWho(id) {
   if (!id) return '—';
-  return '<span class="nm-fix">' + esc(pName(id)) + '</span>' + pTags(id);
+  return '<span class="pwho"><span class="nm-fix">' + esc(pName(id)) + '</span>' + pTags(id) + '</span>';
 }
 function deptOfPerson(p) { return isChief(p) ? 'station' : ((p && p.dept) || 'wenti'); }
 function peopleInDept(dept, forMeeting, term) {
