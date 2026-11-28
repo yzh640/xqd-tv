@@ -141,8 +141,8 @@ b.nm,.mcard-t b.nm,.mcard-t--center b.nm,.mcard-t--meet b.nm,.mcard--person b.nm
   .mcard--upcoming .mcard-line--title{gap:8px;flex-wrap:wrap}
   .mcard--upcoming .mcard-t--upcoming .mcard-when,
   .mcard--upcoming .mcard-t--upcoming .mcard-host{flex:0 0 auto}
-  .mcard--upcoming .mcard-t--upcoming .mcard-when{order:1}
-  .mcard--upcoming .mcard-t--upcoming .mcard-place{order:2;flex:0 1 auto;align-self:flex-start}
+  .mcard--upcoming .mcard-t--upcoming .mcard-when{order:1;font-size:16px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+  .mcard--upcoming .mcard-t--upcoming .mcard-place{order:2;flex:0 1 auto;align-self:center}
   .mcard--upcoming .mcard-t--upcoming .mcard-host{order:3;flex:0 0 auto}
   .mcard--upcoming .mcard-t--upcoming .mcard-title{order:4;flex:1 1 100%;white-space:normal;overflow:visible;text-overflow:clip}
   .mcard--upcoming .mcard-t--upcoming .mcard-t-tags{order:5;margin-left:0;width:100%;flex:0 0 100%;flex-wrap:wrap;overflow:visible}
@@ -250,6 +250,7 @@ b.nm,.mcard-t b.nm,.mcard-t--center b.nm,.mcard-t--meet b.nm,.mcard--person b.nm
 .tbl .num{font-variant-numeric:tabular-nums}
 .tbl .muted{color:var(--ink3)}
 .tbl .meet-when{white-space:normal;line-height:1.55}
+.one-line{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .meet-date,.meet-time{white-space:nowrap}
 .meet-time{display:inline-block}
 .inp:disabled{background:var(--line2);color:var(--ink2);cursor:not-allowed;opacity:1}
@@ -1391,7 +1392,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-386';
+var CLIENT_BUILD = '20261126-387';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -5550,14 +5551,14 @@ function viewInbox() {
     return '<tr><td class="num">' + esc(x.date.slice(5)) + '</td><td>' + pWho(x.personId) + '</td>' +
       '<td>' + (x.reason ? esc(x.reason) : '<span class="muted">没写原因</span>') + '</td>' +
       '<td class="num muted">' + esc((x.at || '').slice(5, 16)) + '</td>' +
-      '<td>' + chip(cls, x.status || '已处理') + '</td><td><span class="muted" style="font-size:12px">' + (x.reply ? esc(x.reply) : '已处理') + '</span></td></tr>';
+      '<td>' + chip(cls, x.status || '已处理') + '</td><td><span class="muted one-line" style="font-size:12px" title="' + esc(x.reply || '已处理') + '">' + (x.reply ? esc(x.reply) : '已处理') + '</span></td></tr>';
   }).join('') : '<tr><td colspan="6" class="empty">还没有已处理的调班申请</td></tr>';
 
   var rpRows = rp.length ? rp.map(function (x) {
-    return '<tr><td>' + pWho(x.personId) + '</td>' +
+    return '<tr onclick="openHandleReport(\'' + x.id + '\')" style="cursor:pointer"><td>' + pWho(x.personId) + '</td>' +
       '<td class="num muted">' + esc((x.at || '').slice(5, 16)) + '</td>' +
       '<td>' + esc(x.text) + '</td>' +
-      '<td>' + chip('ok', '处理完成') + (x.reply ? '<br><span class="muted" style="font-size:12px">' + esc(x.reply) + '</span>' : '') + '</td><td style="white-space:nowrap"><button class="btn btn--sm" onclick="openHandleReport(\'' + x.id + '\')">改备注</button></td></tr>';
+      '<td>' + chip('ok', '处理完成') + (x.reply ? '<span class="muted one-line" style="font-size:12px" title="' + esc(x.reply) + '">' + esc(x.reply) + '</span>' : '') + '</td><td style="white-space:nowrap"><button class="btn btn--sm" onclick="event.stopPropagation();openHandleReport(\'' + x.id + '\')">改备注</button></td></tr>';
   }).join('') : '<tr><td colspan="5" class="empty">还没有已完成的异常上报</td></tr>';
 
   return `
@@ -5579,7 +5580,7 @@ function viewInbox() {
   <div class="sec-title"><h2>异常上报（已完成）</h2><span>共 ${rp.length} 条</span></div>
   <div class="panel"><div class="panel-b" style="padding:0">
     ${narrowMode ? rpCards : `<div class="tbl-wrap"><table class="tbl" style="table-layout:fixed">
-      <colgroup><col style="width:16%"><col style="width:14%"><col style="width:46%"><col style="width:11%"><col style="width:13%"></colgroup>
+      <colgroup><col style="width:16%"><col style="width:14%"><col style="width:42%"><col style="width:16%"><col style="width:12%"></colgroup>
       <thead><tr><th>提交人</th><th>时间</th><th>内容</th><th>状态</th><th>操作</th></tr></thead>
       <tbody>${rpRows}</tbody>
     </table></div>`}
@@ -5698,8 +5699,8 @@ function upcomingBlock() {
   var rows = list.length ? list.map(function (m) {
     var ph = meetPhase(m);
     var d = m.dept || 'wenti';
-    var when = ph.noTime ? '时间待定' : (pollTimePending(m) ? '—' : esc(m.date) + ' ' + esc(dayCN(m.date)) + '　' + esc(m.start) + '–' + esc(m.end) +
-      (m.endDate && m.endDate !== m.date ? '（' + esc(m.endDate) + ' ' + esc(dayCN(m.endDate)) + ' 结束）' : ''));
+    var when = ph.noTime ? '时间待定' : (pollTimePending(m) ? '—' : esc(m.date.slice(5)) + ' ' + esc(dayCN(m.date)) + ' ' + esc(m.start) + '–' + esc(m.end) +
+      (m.endDate && m.endDate !== m.date ? '（' + esc(m.endDate.slice(5)) + ' ' + esc(dayCN(m.endDate)) + ' 结束）' : ''));
     var host = '主持：' + esc(pName(m.host));
     var place = m.place ? '<span class="mcard-place">' + esc(m.place) + '</span>' : '';
     return '<div class="mcard mcard--upcoming' + (ph.label === '进行中' ? ' mcard--live' : '') + '" onclick="go(\'/meet/' + m.id + '\')" style="cursor:pointer">' +
@@ -7669,7 +7670,7 @@ if (CLOUD) {
     f.id = 'xqd-guide-frame';
     f.title = '管理员新手引导';
     // 用不带 .html 的地址（省掉一次 308 跳转），并带上版本号避开手机里的旧缓存。
-    f.src = '/guide-admin-20261114?embed=1&v=386';
+    f.src = '/guide-admin-20261114?embed=1&v=387';
     f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483646;background:transparent;opacity:0;transition:opacity .22s ease';
     var ready = false, guard = 0, watchdog = 0, revealed = false;
     function clearAll(){
