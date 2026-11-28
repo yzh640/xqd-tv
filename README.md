@@ -3,7 +3,7 @@
 Cloudflare Pages + D1（单行 JSON 台账）+ R2（归档学年、值日照片）的校园电视台后台。
 
 - 线上地址：https://xqd-tv.pages.dev
-- 代码仓库：https://github.com/yzh640/xqd-tv （**公开**，`main` 开启「必须走 PR」）
+- 代码仓库：https://github.com/yzh640/xqd-tv（**公开**，`main` 开启「必须走 PR」）
 - 管理端 `public/admin.html`，成员端 `public/index.html`，签到页 `public/sign.html`
 - 当前版本号写在 `public/admin.html` 的 `CLIENT_BUILD` 与 `functions/api/health.js` 的 `build`，发布后 `/api/health` 会返回它
 
@@ -33,6 +33,40 @@ python -m http.server 8123 --bind 127.0.0.1
 ```powershell
 & python 工具脚本\_mk_demo.py
 ```
+
+## 演示页（本地看界面用）
+
+`工具脚本/_mk_demo.py` 从 `admin.html` / `index.html` 生成两个演示页。数据和接口都在本地，不读写线上 D1 / R2。
+
+**管理端**：`http://127.0.0.1:8123/demo-admin.html?dept=station#/admin`
+
+- `dept` 可取 `station`（全台）、`wenti`、`xw`、`jx`，决定演示哪个部门的视图
+- 路由同线上：`#/home`、`#/meetings`、`#/admin`、`#/att` 等
+- 已模拟登录态：侧栏底部显示「登录设备 / 刷新时间 / 学年」，手机端顶部「切换」在左、「退出登录」靠右
+- 点「登录设备」只会提示「登录后才能查看登录设备」；「导出所有数据」会提示演示环境不提供导出——演示页没有真 token，这是预期反应
+
+**成员端**：`http://127.0.0.1:8123/demo-member.html`
+
+- 固定演示身份：叶知遥（id `p5`，文体部干事，2026 级，学号 20269806006）
+- 签到、请假、投票只在内存 / `localStorage` 里变，刷新回到演示初始数据
+- 值日照片上传会提示「演示环境不保存照片」
+
+### 怎么换演示数据
+
+直接改 `public/demo-data.js`，改完刷新页面即可（它被演示页以 `<script src>` 引入，不需要重新跑 `_mk_demo.py`）：
+
+- 成员端身份：文件末尾导出对象里的 `memberId: 'p5'` 与 `memberName`，改成名单里另一个人的 id 与姓名
+- 名单本身：`people()` 里的数组，每行 `['id', '姓名', '职务', '年级', '学号', '部门']`，部门取 `station` / `wenti` / `xw` / `jx`
+- 演示日期以运行当天为基准生成，所以同一条活动每天"相对日期"不变、绝对日期会变
+- 文件顶部 `DEMO_BUILD` 与正式 build 号同步，升号时一起改
+
+### 演示页和线上的差别（不然容易误判）
+
+- **样式是同一份代码**：`admin.html` 与 `demo-admin.html` 的全部差异只有 37 处 JS 配置（`CLOUD=false`、`DEMO=true`、KEY 改名、注入 `demo-data.js`、关闭登录门禁与引导浮层），CSS 一行没变。
+- **数据全是假的**：固定 2026–2027 学年、45 人的虚构名单与活动，和线上真实数据无关。
+- **没有真实登录**：管理员显示「演示管理员」；成员端固定叶知遥。
+- **写操作被拦**：导出、值日照片、真实接口请求都不会打到线上。
+- **视口不同**：手机 412px 和电脑宽屏本来就该是两套排布，不要拿手机截图和电脑页面对比。
 
 ## 部署（重要：合并不会自动上线）
 
