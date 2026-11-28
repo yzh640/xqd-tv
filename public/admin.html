@@ -1386,7 +1386,7 @@ var SCOPE_KEY = 'hq_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-389';
+var CLIENT_BUILD = '20261126-390';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -2717,7 +2717,7 @@ function onTypeChange() {
 }
 
 function typeOptions() {
-  var list = SCOPE === 'station' ? ['全台大会', '拍摄任务'] : ['例会', '临时会议', '拍摄任务'];
+  var list = SCOPE === 'station' ? ['全台大会', '小范围会议', '拍摄任务'] : ['例会', '临时会议', '拍摄任务'];
   return list.map(function (t) { return '<option>' + t + '</option>'; }).join('');
 }
 
@@ -3690,7 +3690,7 @@ function minutesPanel(m, st) {
       <div class="frow">
         <div class="field"><label for="mi-title">活动题目</label><input class="inp" id="mi-title" value="${esc(m.title)}"${dis}></div>
         <div class="field"><label for="mi-type">类型（创建后锁定）</label><select class="inp" id="mi-type" disabled>
-          ${['例会', '全台大会', '临时会议', '拍摄任务'].map(function (t) { return '<option' + (m.type === t ? ' selected' : '') + '>' + t + '</option>'; }).join('')}
+          ${['例会', '全台大会', '小范围会议', '临时会议', '拍摄任务'].map(function (t) { return '<option' + (m.type === t ? ' selected' : '') + '>' + t + '</option>'; }).join('')}
         </select></div>
       </div>
       <div class="nm-base nm-base--4" style="margin-top:11px">
@@ -7643,7 +7643,7 @@ if (CLOUD) {
     f.id = 'xqd-guide-frame';
     f.title = '管理员新手引导';
     // 用不带 .html 的地址（省掉一次 308 跳转），并带上版本号避开手机里的旧缓存。
-    f.src = '/guide-admin-20261114?embed=1&v=389';
+    f.src = '/guide-admin-20261114?embed=1&v=390';
     f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483646;background:transparent;opacity:0;transition:opacity .22s ease';
     var ready = false, guard = 0, watchdog = 0, revealed = false;
     function clearAll(){
