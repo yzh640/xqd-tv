@@ -12,7 +12,7 @@ const DEFAULT_DEPTS = {
 export async function onRequestGet({ env }) {
   const info = {
     ok: true,
-    build: '20261126-391',
+    build: '20261126-392',
     adminKey: !!env.ADMIN_KEY,
     db: !!env.DB,
     r2: !!env.PHOTOS,

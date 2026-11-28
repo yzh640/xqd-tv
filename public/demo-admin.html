@@ -2,13 +2,13 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="/manifest-admin.json">
 <meta name="theme-color" content="#163E6B">
 <link rel="apple-touch-icon" href="/icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="电视台管理">
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('/sw.js').catch(function(){})}catch(e){}};</script>
 <title>电视台后台</title>
@@ -42,6 +42,8 @@
 html,body{margin:0;padding:0;background:#FFFFFF}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{overflow-x:hidden}
+html,body{overscroll-behavior:none;max-width:100%}
+html{background:#163E6B}
 body{background:#FFFFFF!important;color:var(--ink);font:14px/1.66 var(--sans);-webkit-font-smoothing:antialiased}
 .shell,.main,.panel,.panel-b,.mcard,.stat,.proj,.projcard,.modal,.modal-b,.modal-f,.doc,.boxed{background:#FFFFFF}
 h1,h2,h3,h4{margin:0;font-weight:600}
@@ -58,6 +60,9 @@ input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
    手机端采用 not all and (min-width:900px) 作为补集，避免 899.x/900 亚像素宽度同时命中两套规则或落回基础旧布局。 */
 .shell{min-height:100vh;display:grid;grid-template-columns:1fr;align-content:start}
 .rail{background:var(--brand2);color:#DCE6F2;position:sticky;top:0;z-index:30}
+@media (display-mode: standalone){
+  .rail{padding-top:env(safe-area-inset-top)}
+}
 .rail .brand{display:flex;align-items:center;gap:10px;padding:12px 14px 10px}
 .brand-mark{width:26px;height:32px;flex:0 0 26px}
 .brand-txt{min-width:0}
@@ -204,8 +209,8 @@ b.nm,.mcard-t b.nm,.mcard-t--center b.nm,.mcard-t--meet b.nm,.mcard--person b.nm
 .roster-tags{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));align-content:start;gap:8px;overflow-y:auto;overflow-x:hidden;flex:1 1 auto;min-height:0;padding:2px 2px 8px}
 .roster-tags>.chip{width:100%;min-width:0;justify-content:flex-start;flex:0 0 auto}
 /* 拍摄任务签到名单：按项目分组 */
-.att-group-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0;padding:9px 12px;background:var(--brand-wash);border-bottom:1px solid var(--line)}
-.att-group-h b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600;color:var(--ink)}
+.att-group-h{display:flex;align-items:baseline;justify-content:flex-start;gap:8px;min-width:0;padding:9px 12px;background:var(--brand-wash);border-bottom:1px solid var(--line)}
+.att-group-h b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600;color:var(--ink)}
 .att-group-h span{flex:0 0 auto;font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums}
 .tbl .att-group td{background:var(--brand-wash);border-bottom:1px solid var(--line);padding:0}
 .tbl .att-group:hover td{background:var(--brand-wash)}
@@ -253,6 +258,11 @@ b.nm,.mcard-t b.nm,.mcard-t--center b.nm,.mcard-t--meet b.nm,.mcard--person b.nm
 .tbl .muted{color:var(--ink3)}
 .tbl .meet-when{white-space:normal;line-height:1.55}
 .one-line{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbl .meet-host{white-space:nowrap}
+.tbl td.num:not(.meet-when){white-space:nowrap}
+.tbl td.log-meta{white-space:normal}
+.log-at{white-space:nowrap}
+.log-dev{display:inline;white-space:nowrap;color:var(--ink3);margin-left:6px}
 .meet-date,.meet-time{white-space:nowrap}
 .meet-time{display:inline-block}
 .inp:disabled{background:var(--line2);color:var(--ink2);cursor:not-allowed;opacity:1}
@@ -280,7 +290,14 @@ b.nm,.mcard-t b.nm,.mcard-t--center b.nm,.mcard-t--meet b.nm,.mcard--person b.nm
 code{font-family:var(--mono);font-size:12px;background:var(--brand-wash);color:var(--brand2);padding:1px 4px;border-radius:8px}
 
 /* ===== chips ===== */
-.duty-hold{font-size:14px;color:var(--stamp);background:#FBEEEA;border:1px solid #E7CFC8;border-radius:8px;padding:5px 8px;line-height:1.5}
+.duty-hold{font-size:14px;color:var(--stamp);background:#FBEEEA;border:1px solid #E7CFC8;border-radius:8px;padding:5px 8px;line-height:1.5;display:inline-block;max-width:100%;white-space:normal;overflow-wrap:anywhere;vertical-align:middle}
+body.modal-open{overflow:hidden}
+body.modal-open .mask{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.mcard.mcard--miss{background:var(--warn-wash);border-color:#E4D3AF}
+.row-miss td{background:var(--warn-wash)}
+body.modal-open .main,body.modal-open .main--meet,body.modal-open .app--meet,body.modal-open .panel-b{overscroll-behavior:contain}
+html:has(#mask.on),html:has(#qrMask.on),body:has(#mask.on),body:has(#qrMask.on){overflow:hidden}
+.mask,.qr-mask{overscroll-behavior:contain}
 .duty-hold b{font-weight:600}
 .icklist{display:flex;flex-direction:column;gap:8px}
 .ickrow{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 11px}
@@ -921,6 +938,8 @@ h1,h2,h3,h4{letter-spacing:.01em}
   .avatar{background:var(--brand-wash);color:var(--brand)}
   .chip--ok{border-color:#2B4F3F}
   .chip--warn{border-color:#574426}
+  .mcard.mcard--miss{background:#3A2E17;border-color:#574426}
+  .row-miss td{background:#3A2E17}
   .chip--bad{border-color:#5A302B}
   .chip--brand{border-color:#2E4A67}
   .pchip--wenti{background:#1D332B;color:#A9D8C2;border-color:#2F4D40}
@@ -1394,7 +1413,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-391';
+var CLIENT_BUILD = '20261126-392';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -2123,6 +2142,7 @@ function modal(title, body, footer, opts) {
     (foot ? '<div class="modal-f">' + foot + '</div>' : '') + '</div>';
   mask.classList.toggle('mask--center', !!opts.center);
   mask.classList.add('on');
+  document.body.classList.add('modal-open');
 }
 function closeModal() {
   if (EXPIRY_LOCK) return;
@@ -2130,6 +2150,7 @@ function closeModal() {
   mask.classList.remove('on');
   mask.classList.remove('mask--center');
   mask.innerHTML = '';
+  document.body.classList.remove('modal-open');
 }
 document.getElementById('mask').addEventListener('click', function (e) {
   if (EXPIRY_LOCK) return;
@@ -2155,7 +2176,7 @@ function closeExpiryModal() {
   EXPIRY_LOCK = false;
   if (EXPIRY_TICK) { clearInterval(EXPIRY_TICK); EXPIRY_TICK = null; }
   var mask = document.getElementById('mask');
-  if (mask) { mask.classList.remove('on'); mask.innerHTML = ''; }
+  if (mask) { mask.classList.remove('on'); mask.innerHTML = ''; document.body.classList.remove('modal-open'); }
 }
 
 function scheduleAdminExpiry() {
@@ -2188,6 +2209,7 @@ function showAdminExpiryModal() {
     '<div class="hintline" style="margin-top:8px">点击「继续工作」可再延长 1 天。</div></div>' +
     '<div class="modal-f"><button class="btn btn--primary" id="expBtn" onclick="extendAdminSession()">继续工作</button></div></div>';
   mask.classList.add('on');
+  document.body.classList.add('modal-open');
   EXPIRY_TICK = setInterval(function () {
     left--;
     var el = document.getElementById('expCount');
@@ -2227,7 +2249,7 @@ function extendAdminSession() {
 function forceAdminRelogin() {
   clearAdminExpiryWatch();
   var mask = document.getElementById('mask');
-  if (mask) { mask.classList.remove('on'); mask.innerHTML = ''; }
+  if (mask) { mask.classList.remove('on'); mask.innerHTML = ''; document.body.classList.remove('modal-open'); }
   lockOut('登录已满一天，请重新登录');
 }
 
@@ -2470,7 +2492,7 @@ function meetRowHTML(m) {
     <td class="num meet-when">${meetWhenHTML(m, true)}</td>
     <td><b class="meet-title">${esc(m.title)}</b><br><span class="muted">${esc(m.place)}</span></td>
     <td>${deptTagHTML(m.dept || 'wenti')} ${chip('type', m.type)}</td>
-    <td>${pWho(m.host)}</td>
+    <td class="meet-host">${pWho(m.host)}</td>
     <td class="num">${st.present}/${st.total}</td>
     <td>${st.rateText}${st.late ? ' <span class="chip chip--warn">迟到' + st.late + '</span>' : ''}</td>
     <td>${m.archived ? '<span class="stamp">已归档</span>' : chip(ph.kind, ph.label)}</td>
@@ -2507,7 +2529,7 @@ function viewMeetings() {
 
   function meetTableBox(groupRows) {
     return '<div class="panel"><div class="panel-b tight"><div class="tbl-wrap"><table class="tbl">' +
-      '<colgroup><col style="width:17%"><col style="width:19%"><col style="width:17%"><col style="width:13%"><col style="width:8%"><col style="width:11%"><col style="width:15%"></colgroup>' +
+      '<colgroup><col style="width:17%"><col style="width:19%"><col style="width:16%"><col style="width:20%"><col style="width:8%"><col style="width:11%"><col style="width:9%"></colgroup>' +
       '<thead><tr><th>日期</th><th>活动</th><th>类型</th><th>主持人</th><th>实到</th><th>签到率</th><th>状态</th></tr></thead>' +
       '<tbody>' + groupRows + '</tbody></table></div></div></div>';
   }
@@ -3066,8 +3088,10 @@ function viewMeetingRO(m) {
   <div class="panel roster-panel"><div class="panel-b roster-body">
     <div class="tags roster-tags">${(m.expected || []).map(function (id) {
       var att = attStatus(m, id);
-      var state = att === 'present' || att === 'late' ? ' · 已到' : att === 'leave' ? ' · 请假' : '';
-      return '<span class="chip">' + pName(id) + pTags(id) + state + '</span>';
+      var roEnded = meetPhase(m).label === '已结束';
+      var state = att === 'present' || att === 'late' ? ' 已到' : att === 'leave' ? ' 请假' : (roEnded ? ' 未到' : '');
+      var roCls = (roEnded && att === 'absent') ? 'chip chip--warn' : 'chip';
+      return '<span class="' + roCls + '">' + pName(id) + pTags(id) + state + '</span>';
     }).join('') || '<span class="hintline">没有应到名单</span>'}</div>
   </div></div></div>
   ${roLeaveBlock}`;
@@ -3515,17 +3539,18 @@ function signPanel(m, st) {
     var reason = cur === 'leave' && lv && lv.reason ? lv.reason : '';
     var opts = [['present', '已到'], ['late', '迟到'], ['leave', '请假'], ['absent', '未到']];
     var curLabel = cur === 'present' ? '已到' : cur === 'late' ? '迟到' : cur === 'leave' ? '请假' : '未到';
+    var endedAbsent = ended && cur === 'absent';
     var segs = hostAuto ? chip('ok', '已到 · 主持')
-      : lock ? chip(cur === 'present' || cur === 'late' ? 'ok' : '', curLabel)
+      : lock ? (endedAbsent ? chip('warn', '未到') : chip(cur === 'present' || cur === 'late' ? 'ok' : '', curLabel))
       : '<div class="seg">' + opts.map(function (o) {
         return '<button class="' + (cur === o[0] ? 'on' : '') + '" onclick="setAtt(\'' + m.id + '\',\'' + pid + '\',\'' + o[0] + '\')">' + o[1] + '</button>';
       }).join('') + '</div>';
     var signCell = esc(at);
     if (narrowMode) {
-      return '<div class="mcard"><div class="mcard-t mcard-t--center"><b class="nm">' + esc(person(pid).name) + pTags(pid) + '</b>' + segs + '</div>' +
+      return '<div class="mcard' + (endedAbsent ? ' mcard--miss' : '') + '"><div class="mcard-t mcard-t--center"><b class="nm">' + esc(person(pid).name) + pTags(pid) + '</b>' + segs + '</div>' +
         '<div class="mcard-m">' + esc(person(pid).group || '') + (at ? '　' + esc(at) : '') + '</div></div>';
     }
-    return '<tr><td class="att-name">' + who(pid) + '</td><td class="muted">' + esc(person(pid).group || '') + '</td>' +
+    return '<tr' + (endedAbsent ? ' class="row-miss"' : '') + '><td class="att-name">' + who(pid) + '</td><td class="muted">' + esc(person(pid).group || '') + '</td>' +
       '<td>' + segs + '</td><td class="muted">' + signCell + '</td></tr>';
   }
 
@@ -3674,11 +3699,13 @@ function openQR(mid) {
   var mask = document.getElementById('qrMask');
   mask.innerHTML = QR.toSVG(signPayload(m)) + '<button class="qr-x" aria-label="关闭" onclick="closeQR()">✕</button>';
   mask.classList.add('on');
+  document.body.classList.add('modal-open');
 }
 function closeQR() {
   var mask = document.getElementById('qrMask');
   mask.classList.remove('on');
   mask.innerHTML = '';
+  document.body.classList.remove('modal-open');
 }
 
 /* ---- 纪要 ---- */
@@ -5806,9 +5833,9 @@ function viewAdmin() {
     <button class="btn btn--sm" onclick="doBackupExport()">导出所有数据</button>
     <button class="btn btn--sm" onclick="openBackupImport()">导入数据</button></span></div>
   <div class="panel"><div class="panel-b tight"><div class="tbl-wrap" style="max-height:320px;overflow:auto"><table class="tbl">
-    <colgroup><col style="width:34%"><col style="width:66%"></colgroup>
+    <colgroup><col style="width:38%"><col style="width:62%"></colgroup>
     <tbody>${(DB.logs || []).slice(0, 60).map(function (l) {
-      return '<tr><td class="num muted" style="white-space:nowrap">' + esc(l.at) + '　<span>设备 ' + esc(l.device || '—') + '</span></td><td>' + esc(l.action) + '</td></tr>';
+      return '<tr><td class="num muted log-meta"><span class="log-at">' + esc(l.at) + '</span><span class="log-dev">设备 ' + esc(l.device || '—') + '</span></td><td>' + esc(l.action) + '</td></tr>';
     }).join('') || '<tr><td colspan="2" class="empty">暂无日志</td></tr>'}</tbody>
   </table></div></div></div>`;
 }
@@ -7589,7 +7616,7 @@ function lockOut(msg) {
     if (b) b.hidden = true;
   });
   var mask = document.getElementById('mask');
-  if (mask) { mask.classList.remove('on'); mask.innerHTML = ''; }
+  if (mask) { mask.classList.remove('on'); mask.innerHTML = ''; document.body.classList.remove('modal-open'); }
   try {
     localStorage.removeItem(KEY_ADMIN);
     localStorage.removeItem(KEY_ADMIN_TOKEN);
@@ -7682,7 +7709,7 @@ if (CLOUD) {
     f.id = 'xqd-guide-frame';
     f.title = '管理员新手引导';
     // 用不带 .html 的地址（省掉一次 308 跳转），并带上版本号避开手机里的旧缓存。
-    f.src = '/guide-admin-20261114?embed=1&v=391';
+    f.src = '/guide-admin-20261114?embed=1&v=392';
     f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483646;background:transparent;opacity:0;transition:opacity .22s ease';
     var ready = false, guard = 0, watchdog = 0, revealed = false;
     function clearAll(){
