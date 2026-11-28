@@ -3,7 +3,7 @@
 Cloudflare Pages + D1（单行 JSON 台账）+ R2（归档学年、值日照片）的校园电视台后台。
 
 - 线上地址：https://xqd-tv.pages.dev
-- 代码仓库：https://github.com/yzh640/xqd-tv（私有）
+- 代码仓库：https://github.com/yzh640/xqd-tv（**公开**，`main` 开启「必须走 PR」）
 - 管理端 `public/admin.html`，成员端 `public/index.html`，签到页 `public/sign.html`
 - 当前版本号写在 `public/admin.html` 的 `CLIENT_BUILD` 与 `functions/api/health.js` 的 `build`，发布后 `/api/health` 会返回它
 
@@ -62,25 +62,24 @@ Invoke-RestMethod "https://xqd-tv.pages.dev/api/health?t=<随机数>"
 
 `.env.example` 只是模板，可以提交；`.env` 绝对不要提交。
 
-## 协作流程（免费私有仓库的做法）
+## 协作流程（公开仓库 + main 强制 PR）
 
-这个仓库是 GitHub 免费账号下的私有仓库，**分支保护规则（Branch protection）在免费私有仓库里开不了**，所以不能靠规则拦住别人直推。用下面这套替代，效果一样：
+仓库是公开的，任何人都能看、能 Fork、能提 PR；`main` 已开启「Require a pull request before merging」。
 
-1. **邀请协作者时权限选 Read**（Settings → Collaborators → Add people → Read）。
-   Read 权限的人没有本仓库的写权限，推不动 `main`，只能 fork 出去改。
-2. **对方在自己账号下 fork**：打开 https://github.com/yzh640/xqd-tv → 右上 Fork（私有仓库的 fork 也是私有的，只有双方可见）。
-3. **对方在 fork 里开分支、改文件、提交**（网页上直接编辑也行）。
-4. **从 fork 发 PR**：回到 yzh640/xqd-tv → Pull requests → New pull request → `compare across forks`，base 选 `yzh640/xqd-tv:main`，head 选对方 fork 上的分支。
-5. **合并前看 diff**：确认只动了预期文件（`public/`、`functions/`、文档），没有碰 `.env`、`data/`、`node_modules`、视频素材。
-6. **合并后立刻部署**：合并只是代码进了仓库，界面不会变。由站长（或让豆包）执行：
+- 外部贡献者**不需要邀请、不需要协作权限**：打开链接 → Fork → 在自己 fork 里开分支改 → 从 fork 发 PR。
+- 站长账号能直推 `main`（管理员绕过规则，推送时远端会提示 `Bypassed rule violations`），同步脚本就是靠这个身份推的；其他人没有绕过权限，推 `main` 会被拒。
+- 合并前看 diff：只应改动 `public/`、`functions/`、文档；不应出现 `.env`、`data/`、`node_modules`、视频素材。
+- 合并后不会自动上线，必须部署（见上一节）。
 
-   ```powershell
-   # 1. 把 GitHub 上的改动拉到同步副本
-   cd "E:\桌面\杂项\新起点电视台\网站-github"
-   git pull origin main
-   # 2. 把副本同步回网站目录（部署用的那份），再部署
-   # 3. 跑检查 → 升 build 号 → 部署 → /api/health 确认
-   ```
+### 公开之后要接受的暴露面
+
+以下内容现在对所有人可见。都不是密钥，但属于内部信息：
+
+- `wrangler.toml` 里的 D1 `database_id` 与 R2 `bucket_name`：没有账号权限拿不到数据，但暴露了资源标识。
+- `functions/api/*` 的全部接口路径、参数、签到与管理员会话机制：等于把后台结构摊开。
+- `修改记录…md` 与审计清单：能看到历史改动和已修/未修的问题。
+
+口令与 Turnstile secret 只存在 Cloudflare 环境变量里，仓库里没有。哪天想收回这些信息，把仓库改回私有即可（已经 Fork 出去的公开副本会继续存在，这是 fork 的固有限制）。
 
 ### 关于两份目录
 
