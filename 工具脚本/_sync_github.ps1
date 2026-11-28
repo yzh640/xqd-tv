@@ -11,7 +11,7 @@ $src = "E:\桌面\杂项\新起点电视台\网站"
 $dst = "E:\桌面\杂项\新起点电视台\网站-github"
 $dirs = @("public", "functions", "工具脚本", "server")
 $files = @(
-  ".gitignore", ".env.example", "wrangler.toml", "package.json", "package-lock.json", "schema.sql",
+  "README.md", ".gitignore", ".env.example", "wrangler.toml", "package.json", "package-lock.json", "schema.sql",
   "部署步骤.md", "代码审计问题清单-20261116.md", "修改记录-306之后改动-20261117.md",
   "修改指南-兼容性与引导修复-20261117-306.md"
 )
