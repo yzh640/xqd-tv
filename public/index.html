@@ -1,0 +1,2395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#163E6B">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="电视台">
+<script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('/sw.js').catch(function(){})}catch(e){}};</script>
+<title>成员入口 · 电视台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22%23163E6B%22%2F%3E%3Cg%20transform%3D%22translate%282.75%2C-1%29%20scale%280.25%29%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2218%22%20y%3D%2232%22%20width%3D%2252%22%20height%3D%2244%22%20rx%3D%226%22%2F%3E%3Cpath%20d%3D%22M70%2044.8%20L85%2040.6%20Q88%2039.8%2088%2042.8%20L88%2065.2%20Q88%2068.2%2085%2067.4%20L70%2063.2%22%2F%3E%3Cpath%20d%3D%22M38%2049.4%20Q38%2046%2040.95%2047.69%20L49.05%2052.31%20Q52%2054%2049.05%2055.69%20L40.95%2060.31%20Q38%2062%2038%2058.6%20Z%22%2F%3E%3Cpath%20d%3D%22M32%2076%20L24%20104%22%2F%3E%3Cpath%20d%3D%22M56%2076%20L64%20104%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<style>
+  :root{
+    color-scheme:light dark;
+    --paper:#fff; --brand:#163E6B; --brand-solid:#163E6B; --brand-d:#0B2A4C; --stamp:#C8342A;
+    --ink:#14202E; --ink2:#57657A; --ink3:#8B96A8; --line:#DCE3EE; --fill:#F3F6FB;
+    --ok:#1F7A5C; --warn:#B4791F;
+    --serif:"Songti SC","Noto Serif SC","SimSun",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#FFFFFF;color:var(--ink);font-family:var(--sans);-webkit-text-size-adjust:100%}
+  body{padding:14px 12px 40px}
+  .sheet{max-width:560px;margin:0 auto;background:var(--paper);border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  body.login-mode{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 12px 40px}
+  body.login-mode .sheet{width:100%;margin:0;position:relative;z-index:2}
+  body.login-mode .head-right{display:none}
+  body.login-mode header{padding:14px 18px 4px}
+  body.login-mode main{padding-top:10px}
+  body.login-mode h1{margin-top:0}
+  .login-aura{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none;
+    background:
+      radial-gradient(72vw 72vh at 12% 16%,rgba(129,160,193,.16),transparent 66%),
+      radial-gradient(72vw 72vh at 88% 14%,rgba(114,172,160,.15),transparent 66%),
+      radial-gradient(72vw 72vh at 16% 86%,rgba(146,131,180,.14),transparent 66%),
+      radial-gradient(72vw 72vh at 86% 84%,rgba(181,120,130,.14),transparent 66%),
+      radial-gradient(82vw 82vh at 50% 50%,rgba(188,147,103,.12),transparent 70%),
+      var(--paper);
+    --c1:rgba(129,160,193,.72);--c2:rgba(114,172,160,.70);--c3:rgba(146,131,180,.68);
+    --c4:rgba(188,147,103,.68);--c5:rgba(181,120,130,.66)}
+  .login-aura i{position:absolute;display:block;left:0;top:0;width:var(--w,52vw);height:var(--h,52vh);opacity:.74;transform:translate3d(var(--x,0px),var(--y,0px),0) translate(-50%,-50%);transition:opacity 1s ease;will-change:transform}
+  .login-aura i::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at var(--cx,38%) var(--cy,38%),var(--c,var(--c1)),transparent 70%);filter:blur(30px)}
+  .login-aura.aura-paused i::before{animation-play-state:paused}
+  @keyframes auraA{
+    0%{transform:scale(1.08,.94) rotate(0deg);border-radius:50% 50% 48% 52%/48% 52% 50% 50%}
+    25%{transform:scale(1.16,.88) rotate(7deg);border-radius:58% 42% 46% 54%/42% 60% 40% 58%}
+    50%{transform:scale(.94,1.12) rotate(0deg);border-radius:44% 56% 58% 42%/56% 44% 58% 42%}
+    75%{transform:scale(1.13,.9) rotate(-7deg);border-radius:52% 48% 40% 60%/50% 52% 48% 50%}
+    100%{transform:scale(1.08,.94) rotate(0deg);border-radius:50% 50% 48% 52%/48% 52% 50% 50%}
+  }
+  @keyframes auraB{
+    0%{transform:scale(.96,1.12) rotate(-4deg);border-radius:44% 56% 48% 52%/56% 44% 58% 42%}
+    25%{transform:scale(1.12,.9) rotate(6deg);border-radius:58% 42% 54% 46%/42% 56% 44% 58%}
+    50%{transform:scale(1.02,.98) rotate(-2deg);border-radius:46% 54% 42% 58%/52% 48% 56% 44%}
+    75%{transform:scale(.9,1.14) rotate(-7deg);border-radius:52% 48% 58% 42%/48% 58% 42% 54%}
+    100%{transform:scale(.96,1.12) rotate(-4deg);border-radius:44% 56% 48% 52%/56% 44% 58% 42%}
+  }
+  @keyframes auraC{
+    0%{transform:scale(1.04,.94) rotate(4deg);border-radius:52% 48% 46% 54%/48% 56% 44% 56%}
+    25%{transform:scale(.92,1.13) rotate(-9deg);border-radius:42% 58% 54% 46%/58% 42% 56% 44%}
+    50%{transform:scale(1.18,.88) rotate(7deg);border-radius:56% 44% 58% 42%/42% 54% 46% 58%}
+    75%{transform:scale(.98,1.06) rotate(-3deg);border-radius:46% 54% 44% 56%/54% 44% 58% 46%}
+    100%{transform:scale(1.04,.94) rotate(4deg);border-radius:52% 48% 46% 54%/48% 56% 44% 56%}
+  }
+  @keyframes auraD{
+    0%{transform:scale(1.08,.9) rotate(-7deg);border-radius:40% 60% 52% 48%/58% 42% 60% 40%}
+    25%{transform:scale(.92,1.15) rotate(5deg);border-radius:60% 40% 44% 56%/42% 58% 40% 60%}
+    50%{transform:scale(1.14,.87) rotate(-3deg);border-radius:50% 50% 58% 42%/56% 44% 54% 46%}
+    75%{transform:scale(.97,1.05) rotate(6deg);border-radius:44% 56% 48% 52%/48% 54% 42% 56%}
+    100%{transform:scale(1.08,.9) rotate(-7deg);border-radius:40% 60% 52% 48%/58% 42% 60% 40%}
+  }
+  @media (prefers-color-scheme:dark){
+    .login-aura{--c1:rgba(99,139,176,.74);--c2:rgba(83,151,139,.70);--c3:rgba(118,95,155,.70);
+      --c4:rgba(168,121,72,.68);--c5:rgba(154,81,95,.68);
+      background:
+        radial-gradient(74vw 74vh at 12% 16%,rgba(99,139,176,.24),transparent 68%),
+        radial-gradient(74vw 74vh at 88% 14%,rgba(83,151,139,.23),transparent 68%),
+        radial-gradient(74vw 74vh at 16% 86%,rgba(118,95,155,.22),transparent 68%),
+        radial-gradient(74vw 74vh at 86% 84%,rgba(154,81,95,.22),transparent 68%),
+        radial-gradient(84vw 84vh at 50% 50%,rgba(168,121,72,.18),transparent 72%),
+        var(--paper)}
+    .login-aura i{opacity:.72}
+    .login-aura i::before{filter:blur(36px)}
+  }
+  @media (max-width:820px){
+    .login-aura i{will-change:auto}
+    .login-aura i::before{filter:blur(24px);animation:none!important}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .login-aura i::before{animation:none!important}
+  }
+  .boot-skel{position:fixed;inset:0;z-index:80;display:none;overflow:hidden;background:var(--paper);--boot-base:#C3CEDB;--boot-glow:rgba(255,255,255,.62)}
+  .boot-start .boot-skel{display:block;padding:16px 12px 40px}
+  .boot-skel.on{display:block;padding:16px 12px 40px}
+  .boot-skel .sb{display:block;position:relative;overflow:hidden;border-radius:8px;background:var(--boot-base)}
+  .boot-skel .sb::after{content:"";position:absolute;top:0;bottom:0;left:-45%;width:45%;background:linear-gradient(90deg,rgba(255,255,255,0),var(--boot-glow),rgba(255,255,255,0));transform:skewX(-12deg);animation:bootShimmer 1.35s ease-in-out infinite}
+  @keyframes bootShimmer{0%{transform:translateX(-80%) skewX(-12deg)}100%{transform:translateX(320%) skewX(-12deg)}}
+  .bs-sheet{width:100%;max-width:560px;margin:0 auto;border:1px solid var(--line);border-radius:var(--radius,24px);background:var(--card);box-shadow:0 10px 32px rgba(16,24,40,.08);overflow:hidden}
+  .bs-mtop{background:var(--brand-d);padding:18px 18px 10px}
+  .bs-mhead{display:flex;align-items:center;gap:8px;height:40px}
+  .bs-mhead .sb{background:rgba(255,255,255,.17);--boot-glow:rgba(255,255,255,.34)}
+  .bs-mlogo{width:22px;height:27px;flex:0 0 22px;border-radius:6px}
+  .bs-mword{width:78px;height:14px}
+  .bs-mact{width:52px;height:30px;margin-left:auto;border-radius:8px;background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.34)}
+  .bs-mnav{display:block;margin-top:16px}
+  .bs-mnav .sb{width:100%;height:44px;background:rgba(255,255,255,.16);--boot-glow:rgba(255,255,255,.34)}
+  .bs-mbody{padding:14px 18px 26px}
+  .bs-mtitle{width:104px;height:24px;margin-bottom:6px}
+  .bs-mline{width:46px;height:12px;margin-bottom:8px}
+  .bs-msec{width:96px;height:15px;margin-bottom:26px}
+  .bs-mbar{width:100%;height:92px;border-radius:10px;margin-bottom:12px}
+  .sheet{--flip-base:translate(0px,0px)}
+  .flip-card{transform-style:preserve-3d;backface-visibility:hidden;transform-origin:center center;will-change:transform,opacity}
+  .flip-out{animation:authCardOut .32s cubic-bezier(.3,.4,.4,1) both;pointer-events:none}
+  .flip-in{animation:authCardIn .32s cubic-bezier(.3,.4,.4,1) both}
+  @keyframes authCardOut{
+    0%{transform:perspective(1400px) var(--flip-base) rotateY(0deg) scale(1);opacity:1}
+    100%{transform:perspective(1400px) var(--flip-base) rotateY(-90deg) scale(.965);opacity:.55}
+  }
+  @keyframes authCardIn{
+    0%{transform:perspective(1400px) var(--flip-base) rotateY(90deg) scale(.965);opacity:.55}
+    100%{transform:perspective(1400px) var(--flip-base) rotateY(0deg) scale(1);opacity:1}
+  }
+  @media (prefers-reduced-motion:reduce){.flip-out,.flip-in{animation:none!important}}
+  .bs-mbar--sm{height:70px}
+  @media (prefers-color-scheme:dark){
+    .boot-skel{--boot-base:#465365;--boot-glow:rgba(255,255,255,.26);background:#1E1E1E}
+    .bs-sheet{background:var(--card)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .boot-skel .sb::after{animation:none}
+  }
+  button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:16px 18px 12px}
+  .brand{font-size:14px;color:var(--ink2);letter-spacing:.02em}
+  .brand-logo{width:22px;height:27px;flex:0 0 22px}
+  .brand-row{display:flex;align-items:center;gap:6px;min-width:0}
+  .logout{width:48px;height:48px;padding:0;border:0;border-radius:8px;background:#fff;border:1px solid var(--brand);color:var(--brand);
+    font-size:12px;letter-spacing:0;line-height:1.12;cursor:pointer;flex:0 0 48px;white-space:normal;
+    display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-family:inherit}
+  .logout span{display:block}
+  .logout[hidden],.scan-entry[hidden]{display:none!important}
+  .logout:active{background:var(--brand);color:#fff}
+  .when{font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums;white-space:nowrap}
+  hr.rule{margin:0 18px;border:0;border-top:0;height:0}
+  main{padding:16px 18px 26px}
+  .nav{display:flex;margin:0 18px}
+  .nav[hidden]{display:none}
+  .nav button{flex:1;background:none;border:0;padding:11px 0 10px;font-size:14px;color:var(--ink2);
+    cursor:pointer;position:relative;font-family:inherit}
+  .nav button.on{color:var(--brand);font-weight:600}
+  .nav button.on:after{content:'';position:absolute;left:24%;right:24%;bottom:0;height:2px;background:var(--brand)}
+  .nav button:active{color:var(--brand)}
+
+  .who{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .who b{font-size:24px;font-weight:600}
+  .who .role{font-size:12px;color:var(--ink3);margin-left:8px}
+  .linkish{background:none;border:0;padding:0;color:var(--ink3);font-size:12px;text-decoration:underline;cursor:pointer}
+
+  .q{font-size:16px;font-weight:600;margin:0 0 8px;display:flex;gap:4px}
+  .req{color:var(--stamp)}
+  input,textarea{width:100%;font-family:inherit;font-size:16px;color:var(--ink);background:var(--fill);
+    border:1px solid transparent;border-radius:12px;padding:14px 14px;outline:none}
+  input{height:52px}
+  textarea{min-height:96px;line-height:1.6;resize:vertical}
+  input:focus,textarea:focus{border-color:#BFD3CD;background:#fff}
+  .gap{height:16px}
+  .submit{width:100%;height:50px;border:0;border-radius:12px;background:var(--brand);color:#fff;
+    font-size:16px;font-weight:600;letter-spacing:.04em;cursor:pointer}
+  .submit:active{background:var(--brand-d)}
+  .submit[disabled]{opacity:.6}
+
+  .poll-choice{display:flex;align-items:flex-start;gap:10px;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:var(--fill);margin-bottom:8px;cursor:pointer}
+  .poll-choice--read{cursor:default}
+  .poll-choice.on{border-color:var(--brand);background:var(--brand-wash,#F3F7FC)}
+  .poll-choice input[type=radio],.poll-choice input[type=checkbox]{width:18px;height:18px;min-width:18px;padding:0;margin:2px 0 0;accent-color:#1B9496}
+  .poll-choice .pc-main{min-width:0;flex:1}
+  .poll-choice b{display:block;font-size:15px}
+  .poll-choice .pc-sub{font-size:12px;color:var(--ink3);margin-top:2px}
+  .poll-choice .pc-count{font-size:12px;color:var(--ink2);white-space:nowrap;margin-top:3px}
+  .poll-choice--other{display:block;padding:12px 13px}
+  .poll-other-head{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+  .poll-other-box{display:none;margin-top:10px;padding:0 0 0 28px}
+  .poll-other-box.on{display:block}
+  .poll-other-box input{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;font-size:15px}
+  .poll-other-box input:focus{background:transparent;border-color:var(--brand);outline:none}
+  .poll-nudge{display:inline-flex;align-items:center;gap:6px;margin-top:7px;padding:4px 8px;border:1px solid #C9DBEE;border-radius:8px;background:#F3F7FC;color:var(--brand);font-size:12px;line-height:1.4}
+  .poll-nudge i{display:block;width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 auto}
+  .poll-tip{font-size:12px;color:var(--ink3);line-height:1.6;margin:2px 0 10px}
+  .poll-remain{white-space:nowrap}
+  .poll-result{border-left:3px solid var(--brand);background:var(--brand-wash,#F3F7FC);padding:10px 12px;border-radius:8px;margin-bottom:12px}
+  .poll-result b{font-size:17px;display:block;margin-top:2px}
+  .poll-comments{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+  .poll-comments .one{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .poll-comments .one:last-child{border-bottom:0}
+  .poll-comments .one b{display:block;font-size:12px;color:var(--ink2);margin-bottom:2px}
+  .poll-actions{position:sticky;bottom:-22px;background:var(--card);padding:10px 18px 22px;margin:10px -18px 0}
+
+  .err{margin-top:14px;border-left:3px solid var(--stamp);background:#FBF2F1;padding:12px 14px}
+  .err .big{font-size:16px;font-weight:600;color:var(--stamp)}
+  .err .sm{font-size:14px;color:var(--ink2);margin-top:4px;line-height:1.6}
+
+  h1{font-family:var(--serif);font-size:24px;text-align:center;margin:8px 0 6px;letter-spacing:.02em}
+  .sub{text-align:center;font-size:14px;color:var(--ink2);line-height:1.7}
+
+  .sec{margin-top:18px}
+  .sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:8px;margin-bottom:12px}
+  .sec-h h2{font-size:16px;margin:0;font-weight:600}
+  .sec-h span{font-size:12px;color:var(--ink3)}
+
+  .card{border:1px solid var(--line);padding:12px 14px;margin-bottom:10px;background:#fff;min-width:0;overflow:hidden}
+  .card--row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"when when" "main act";align-items:center;column-gap:10px}
+  .card--row .when-big{grid-area:when}
+  .card--row .card-main{grid-area:main;min-width:0}
+  .card--row .card-act{grid-area:act;display:flex;align-items:center;justify-content:center}
+  .card .t{font-size:16px;font-weight:700;line-height:1.4}
+  .card .when-big{font-size:18px;font-weight:600;line-height:1.45;color:var(--ink);margin-bottom:3px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .card .m{font-size:12px;color:var(--ink2);margin-top:4px;line-height:1.6}
+  .tags{display:flex;flex-wrap:wrap;align-content:flex-start;gap:5px;margin-top:8px;overflow:visible;padding-bottom:0;min-width:0;max-width:100%;width:100%;box-sizing:border-box}
+  .tags::-webkit-scrollbar{display:none}
+  .tags .tag{padding:0 6px}
+  .dutyfb{font-size:12px;color:var(--ink3);line-height:1.55;margin-top:3px}
+  .duty-photo-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;font-size:13px;color:var(--ink2)}
+  .duty-photo-head span{font-size:12px;color:var(--ink3)}
+  .duty-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  .duty-photos button{display:block;aspect-ratio:1/1;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);padding:0;cursor:zoom-in}
+  .duty-photos img{display:block;width:100%;height:100%;object-fit:cover}
+  .duty-photos-empty{grid-column:1/-1;padding:10px 0;font-size:12px;color:var(--ink3)}
+  .duty-shot{width:100%;margin-top:8px}
+  .duty-acts{display:flex;gap:5px;justify-content:flex-end;align-items:center;white-space:nowrap}
+  .duty-person{white-space:nowrap}
+  .duty-acts .mini{padding:5px 7px}
+  .nm-fix{display:inline-block;min-width:3.1em}
+  .tags--row{align-items:center}
+  .tag{white-space:nowrap}
+  .pchip{display:inline-flex;align-items:center;justify-content:center;width:19px;min-width:19px;height:19px;padding:0;border-radius:8px;
+    font-size:12px;font-weight:600;line-height:1;margin-left:4px;vertical-align:1px;white-space:nowrap}
+  .pchip.wide{width:34px;min-width:34px}
+  .pchip.体{background:#DFEAE4;color:#1B463F;border:1px solid #B9CFC4}
+  .pchip.讯{background:#DFE8F0;color:#24465F;border:1px solid #B6C9D9}
+  .pchip.像{background:#EFE6DA;color:#6B4A2C;border:1px solid #D8C4AB}
+  .pchip.台{background:#4B3D7E;color:#fff;border:1px solid #4B3D7E}
+  .pchip.台长{background:#4B3D7E;color:#fff;border:1px solid #4B3D7E}
+  .pchip.lead{background:#163E6B;color:#fff;border:1px solid #163E6B}
+  .pchip.vice{background:#45698F;color:#fff;border:1px solid #45698F}
+  .pchip.mem{background:#EEF2F8;color:#57657A;border:1px solid #D5DEEA}
+  .duty-note{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--brand);padding:11px 13px;margin-bottom:12px;font-size:14px;color:var(--ink)}
+  .duty-note b{font-weight:600}
+  .duty-note .dept{color:var(--ink3);font-size:12px}
+  .duty-note.urgent{border-left-color:var(--stamp);background:#FBEEEA;color:var(--stamp)}
+  .duty-note.urgent .dept{color:#A85545}
+  .cta{display:block;width:100%;height:46px;margin-top:12px;border:0;border-radius:8px;background:var(--brand);color:#fff;font-size:16px;letter-spacing:.05em;cursor:pointer}
+  .cta:active{background:var(--brand2)}
+  .join{height:42px;padding:0 22px;border:0;border-radius:8px;background:var(--brand);color:#fff;font-size:16px;letter-spacing:.04em;cursor:pointer}
+  .join:active{background:var(--brand2)}
+  .cancel{height:42px;padding:0 20px;border:1px solid var(--stamp);border-radius:8px;background:#fff;color:var(--stamp);font-size:16px;cursor:pointer}
+  .tag{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;font-size:12px;border:1px solid var(--line);color:var(--ink2);padding:0 6px;border-radius:8px;font-weight:600;line-height:1;letter-spacing:0}
+  .tag.brand{border-color:#B9CBE0;color:var(--brand);background:#F3F7FC}
+  .tag.ok{border-color:#C9E3D8;color:var(--ok);background:#F1F8F4}
+  .tag.warn{border-color:#E8D7B4;color:var(--warn);background:#FBF6EC}
+  .tag.stamp{border-color:#E9C6C1;color:var(--stamp);background:#FBF2F1}
+  .tag.pj{background:#fff}
+  .tag.pj-mine{border-color:#B6C9DF;background:#EDF2F9;color:var(--brand);font-weight:600}
+  .tag.pj-must{border-color:#D8CBAE;background:#F7F2E6;color:#7A5C2E;font-weight:600}
+  .card--mine{border-left:1px solid var(--line);background:#FBF4E4}
+  .card--must{border-left:1px solid var(--line);background:#FBF4E4}
+
+  table{width:100%;border-collapse:collapse;table-layout:fixed}
+  th,td{padding:9px 4px;font-size:14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{font-size:12px;color:var(--ink3);font-weight:400;letter-spacing:.06em}
+  td.num{font-variant-numeric:tabular-nums}
+  tr.mine td{font-weight:500}
+  tr.today td{background:#E3ECF7}
+  tr.today td:first-child{position:relative}
+  tr.today td:first-child:before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;background:var(--brand);border-radius:3px}
+  .wk-h{font-size:14px;color:var(--ink2);margin:14px 0 6px}
+  .wk-h:first-child{margin-top:0}
+  .mini{font-size:12px;border:1px solid var(--line);background:#fff;color:var(--brand);padding:5px 9px;border-radius:8px;cursor:pointer}
+  .mini:active{background:#F2F7F5}
+  .refresh-stamp{font-size:12px;color:var(--ink3);line-height:1.6;font-variant-numeric:tabular-nums;text-align:right}
+
+  .empty{font-size:14px;color:var(--ink3);padding:10px 0;line-height:1.7}
+  .kb{background:#fff;border:1px solid var(--line);padding:13px 14px;margin-bottom:10px}
+  .kb h3{font-size:14px;font-weight:700;margin:0 0 8px;letter-spacing:.02em}
+  .kb dl{margin:0}
+  .kb dt{font-size:14px;font-weight:600;color:var(--ink);margin:9px 0 2px}
+  .kb dt:first-child{margin-top:0}
+  .kb dd{margin:0;font-size:12px;color:var(--ink2);line-height:1.75}
+  .kb .lead{font-size:12px;color:var(--ink2);line-height:1.75;margin:0 0 4px}
+  .mask{position:fixed;inset:0;background:rgba(22,32,28,.42);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+  .mask.on{display:flex}
+  .spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(127,140,155,.38);border-top-color:currentColor;border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .photo-view{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(8,12,16,.86)}
+  .photo-view.on{display:flex}
+  .photo-view img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;background:#000;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+  .photo-view .pv-load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center}
+  .photo-view .pv-load .spinner{width:30px;height:30px;border-width:3px;border-color:rgba(255,255,255,.3);border-top-color:#fff}
+  .photo-view .pv-x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font-size:24px;line-height:1;cursor:pointer}
+  .photo-view .pv-x:active{background:rgba(255,255,255,.28)}
+  .sheetbox{background:#fff;width:100%;max-width:560px;padding:20px 18px 22px;border-radius:12px;max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .sheetbox h3{font-size:16px;margin:0 0 12px}
+  .sheetbox .row{display:flex;gap:10px}
+  .sheetbox .row .btn,.sheetbox .row .submit{flex:1 1 0;width:auto;height:46px}
+  .btn{height:46px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:16px;cursor:pointer}
+  .btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+  /* 统一界面：白偏灰底 / 白色内容块 / 圆角 / 字体 */
+  :root{
+    --paper:#DCE3EC;
+    --card:#FFFFFF;
+    --line:#C9D4E1;
+    --sans:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Hiragino Sans GB","Source Han Sans SC",sans-serif;
+    --radius:24px;
+    --radius-card:20px;
+    --radius-sm:10px;
+  }
+  html,body{background:var(--paper)}
+  body{padding:16px 12px 40px;font-size:14px;line-height:1.66}
+  .sheet{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 10px 32px rgba(16,24,40,.08);overflow:hidden}
+  header,main{background:#fff}
+  .card,.kb,.duty-note{border-radius:var(--radius-card)}
+  .card{background:#fff}
+  .card--mine{background:#FBF4E4;border-left:1px solid var(--line)}
+  .card--must{background:#FBF4E4;border-left:1px solid var(--line)}
+  .card--live{background:#EAF5EC;border-color:#CADFD0}
+  .duty-note{border-radius:20px}
+  .err{border-radius:20px}
+  .pchip{border-radius:8px}
+  .tag{border-radius:8px}
+  .nav{display:flex;gap:6px;margin:0;padding:8px 18px 14px;background:var(--brand-d);border-radius:0}
+  .sheet.logged header{background:var(--brand-d);padding:16px 18px 8px;flex-wrap:wrap}
+  .head-right{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto;margin-left:auto}
+  .sheet.logged header .brand{color:#DCE6F2;white-space:nowrap}
+  .sheet.logged header .when{color:#9FB2C6}
+  .sheet.logged header .refresh-stamp{color:#9FB2C6}
+  .sheet.logged header .brand-logo{stroke:#E6EFF8}
+  .sheet.logged header .brand-logo path,.sheet.logged header .brand-logo rect{stroke:#E6EFF8}
+  .sheet.logged header .logout{background:transparent;border-color:#5A7899;color:#fff}
+  .sheet.logged header .logout:active{background:#fff;color:var(--brand-d)}
+  @media (max-width:340px){
+    .sheet.logged header{flex-wrap:wrap}
+    .sheet.logged header .head-right{width:100%;margin-top:4px}
+    .sheet.logged header .when{text-align:right}
+  }
+  hr.rule{margin:0}
+  .nav button{flex:1 1 0;min-width:0;padding:10px 2px;border-radius:8px;background:transparent;color:#C7D6E6;font-size:14px}
+  .nav button.on{background:#1E4E7D;color:#fff;font-weight:600}
+  .nav button.on:after{content:none;display:none}
+  .nav button:active{background:#1E4E7D;color:#fff}
+  .mini,.logout{border-radius:10px}
+  .cta,.join,.cancel,.btn{border-radius:10px}
+  input,textarea{border-radius:10px}
+  .sheetbox{border-radius:16px}
+  h1,.brand,.card .t,.sec-h h2{font-family:var(--sans)}
+  h1{font-size:24px;letter-spacing:.01em}
+  .refresh-stamp{color:var(--ink3)}
+  .scan-entry{width:48px;height:48px;padding:0;border:1px solid #fff;border-radius:8px;background:#fff;color:var(--brand-d);
+    font-size:12px;letter-spacing:0;line-height:1;cursor:pointer;flex:0 0 48px;font-family:inherit;white-space:nowrap;
+    display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .scan-entry svg{width:18px;height:18px;flex:0 0 18px}
+  .scan-entry span{display:block}
+  .scan-entry:active{background:#DCE6F2}
+  .scan-mask{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:18px;background:#081522;color:#fff}
+  .scan-box{width:min(100%,420px)}
+  .scan-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .scan-head h3{font-size:18px;line-height:1.4;font-weight:600;margin:0;color:#fff}
+  .scan-x{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.36);background:transparent;color:#fff;
+    font-size:20px;line-height:1;cursor:pointer;flex:0 0 auto}
+  .scan-x:active{background:rgba(255,255,255,.14)}
+  .scan-stage{position:relative;aspect-ratio:1/1;background:#000;border:1px solid rgba(255,255,255,.2);border-radius:20px;overflow:hidden}
+  .scan-stage video{display:block;width:100%;height:100%;object-fit:cover;transition:transform .4s ease;transform-origin:50% 50%}
+  .scan-frame{position:absolute;inset:15%;border:2px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.28);pointer-events:none}
+  .scan-status{font-size:14px;line-height:1.65;color:#fff;margin:10px 2px 0;text-align:center;min-height:23px}
+  .scan-status.bad{color:#FFC9C2}
+  .scan-alt{display:flex;justify-content:center;margin-top:9px}
+  .scan-alt button{height:40px;padding:0 16px;border:1px solid #8CA5BD;border-radius:10px;background:transparent;color:#fff;
+    font-size:14px;font-family:inherit;cursor:pointer}
+  .scan-alt button:active{background:rgba(255,255,255,.12)}
+  .scan-result{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:45;width:min(78vw,320px);
+    background:#fff;border:1px solid #CADFD0;border-radius:20px;box-shadow:0 16px 48px rgba(16,24,40,.18);
+    padding:22px 20px 20px;text-align:center;pointer-events:none;opacity:1;transition:opacity .25s ease}
+  .scan-result.hide{opacity:0}
+  .scan-result-ico{width:44px;height:44px;margin:0 auto 10px;border-radius:50%;background:#EAF5EC;color:#1F7A5C;
+    display:flex;align-items:center;justify-content:center}
+  .scan-result-ico svg{width:22px;height:22px}
+  .scan-result-t{font-size:18px;font-weight:600;line-height:1.35;color:var(--ink)}
+  .scan-result-s{font-size:14px;line-height:1.5;color:var(--ink2);margin-top:4px}
+  @media (max-width:340px){
+    .scan-head h3{font-size:18px}
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      color-scheme:dark;
+      --paper:#1E1E1E;
+      --card:#343D4A;
+      --line:#5A6E85;
+      --fill:#202B39;
+      --brand:#A9CBF4;
+      --brand-solid:#2B5C91;
+      --brand-d:#071320;
+      --stamp:#F0897B;
+      --ink:#E8EFF8;
+      --ink2:#ADB9C9;
+      --ink3:#7D8B9E;
+      --ok:#7BC8A5;
+      --warn:#E6B563;
+      --ok-wash:#163328;
+      --warn-wash:#3A2C16;
+      --stamp-wash:#3A1C1A;
+    }
+    html,body{background:var(--paper)!important;color:var(--ink)}
+    .sheet{background:var(--card);border-color:var(--line);box-shadow:0 14px 36px rgba(0,0,0,.35)}
+    header,main{background:var(--card)}
+    .nav,.sheet.logged header{background:var(--brand-d)}
+    .sheet.logged header .when,.sheet.logged header .refresh-stamp{color:#AFC2D8}
+    .nav button{color:#C7D6E6}
+    .nav button.on{background:#244E78;color:#fff}
+    .nav button.on:after{background:var(--brand)}
+    .nav button:active{background:#244E78;color:#fff}
+    input,textarea{background:var(--fill);color:var(--ink)}
+    input:focus,textarea:focus{background:var(--card);border-color:#5C7F9F}
+    .submit,.cta,.join,.btn.primary{background:var(--brand-solid);color:#fff}
+    .submit:active,.cta:active,.join:active{background:#1F4A76}
+    .cancel{background:var(--card);border-color:var(--stamp);color:var(--stamp)}
+    .logout{background:var(--card);border-color:var(--brand);color:var(--brand)}
+    .logout:active{background:var(--brand-solid);color:#fff}
+    .scan-entry{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28);color:#E8EFF8}
+    .scan-entry:active{background:rgba(255,255,255,.18)}
+    .err{background:var(--stamp-wash);border-left-color:var(--stamp)}
+    .card,.kb,.duty-note,.sheetbox,.scan-result,.tag.pj{background:var(--card);border-color:var(--line)}
+    .btn,.mini{background:#5B6879;border-color:#8294AA;color:#FFFFFF}
+    .btn:active,.mini:active{background:#687788;border-color:#8294AA}
+    .card--mine{background:#172535;border-left-color:var(--line)}
+    .card--must{background:#2C2417;border-left-color:var(--line)}
+    .card--live{background:#173027;border-color:#2B4A3D}
+    .duty-note{color:var(--ink);border-left-color:var(--brand)}
+    .duty-note.urgent{background:var(--stamp-wash);border-left-color:var(--stamp);color:var(--stamp)}
+    .duty-note.urgent .dept{color:#D79083}
+    tr.today td{background:#1E3045}
+    .tag{border-color:var(--line);color:var(--ink2)}
+    .tag.brand{background:#1A2B3E;border-color:#2E4A67;color:var(--brand)}
+    .tag.ok{background:var(--ok-wash);border-color:#2B4F3F;color:var(--ok)}
+    .tag.warn{background:var(--warn-wash);border-color:#574426;color:var(--warn)}
+    .tag.stamp{background:var(--stamp-wash);border-color:#5A302B;color:var(--stamp)}
+    .tag.pj-mine{background:#1A2B3E;border-color:#2E4A67;color:var(--brand)}
+    .tag.pj-must{background:#2C2417;border-color:#574426;color:#E3BE83}
+    .pchip.体{background:#1D332B;color:#A9D8C2;border-color:#2F4D40}
+    .pchip.讯{background:#1C2B3D;color:#B4D2EF;border-color:#2B4560}
+    .pchip.像{background:#35291D;color:#E0BE91;border-color:#4C3A27}
+    .pchip.台,.pchip.台长{background:#2C2740;color:#CDC0F0;border-color:#443A5C}
+    .pchip.lead{background:var(--brand-solid);color:#fff;border-color:var(--brand-solid)}
+    .pchip.vice{background:#3D5F84;color:#fff;border-color:#3D5F84}
+    .pchip.mem{background:#222D3B;color:#A9B6C8;border-color:#314052}
+    .scan-result{border-color:#2B4A3D;box-shadow:0 18px 50px rgba(0,0,0,.4)}
+    .scan-result-ico{background:var(--ok-wash);color:var(--ok)}
+    .scan-status.bad{color:#FFB4AA}
+  }
+
+/* ===== Dark theme refinement =====
+   1) 补齐浅色下白底的标签（chip / stamp）
+   2) 导航栏改为更浅的藏蓝，黑底上能看出蓝色
+   3) 需要参与（浅黄）活动卡与标签改为更明亮的暖黄褐，不再发黑
+   4) 各状态色统一按「浅色版提亮/调白」的方向微调
+   注意：不加 !important，避免压掉 .mcard--live / .today-row 等状态底色。
+*/
+@media (prefers-color-scheme: dark){
+  :root{
+    --card:#343D4A;
+    --line:#5A6E85;
+    --line2:#566A80;
+    --ink:#E9F1FA;
+    --ink2:#B8C5D4;
+    --ink3:#8A98AA;
+    --fill:#202C3A;
+    --brand:#B6D6F8;
+    --brand-solid:#25527D;
+    --brand-d:#123553;
+    --brand2:#0F2D47;
+    --brand-wash:#22384F;
+    --stamp:#F49C8F;
+    --stamp-wash:#3E2421;
+    --warn:#F0C87C;
+    --warn-wash:#3A2D18;
+    --ok:#94D9B6;
+    --ok-wash:#1C3A2C;
+  }
+
+  /* 导航：黑底上的浅藏蓝 */
+  .nav a.on{background:var(--brand-solid);color:#fff}
+  .nav a:hover{background:var(--brand-solid);color:#fff}
+  .nav button{color:#D4E2F2}
+  .nav button.on,.nav button:active{background:var(--brand-solid);color:#fff}
+  .nav button.on:after{background:var(--brand)}
+  .sheet.logged header .when,.sheet.logged header .refresh-stamp{color:#C6D8EC}
+  .sheet:not(.logged) header .brand-logo,
+  .sheet:not(.logged) header .brand-logo path,
+  .sheet:not(.logged) header .brand-logo rect{stroke:#E6EFF8}
+  .scan-entry{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.34);color:#F0F6FF}
+  .scan-entry:active{background:rgba(255,255,255,.20)}
+  .submit:active,.cta:active,.join:active,.btn.primary:active{background:#3A76AE}
+
+  /* 后台白底标签 */
+  .chip{background:#455264;color:#EEF5FF;border-color:#6C7F96}
+  .chip--ok{background:var(--ok-wash);color:#A9E6C7;border-color:#5E9A78}
+  .chip--warn{background:var(--warn-wash);color:#F7D79B;border-color:#9A7A3B}
+  .chip--bad{background:var(--stamp-wash);color:#FFB4A8;border-color:#9A5B53}
+  .chip--brand{background:var(--brand-wash);color:#CFE6FF;border-color:#5D84AC}
+  .stamp{background:var(--stamp-wash);color:#FFB4A8;border-color:#9A5B53}
+
+  /* 成员端标签 */
+  .tag{background:#414D5D;border-color:#6C7F96;color:#E9F1FA}
+  .tag.brand{background:var(--brand-wash);border-color:#5D84AC;color:#CFE6FF}
+  .poll-nudge{background:var(--brand-wash);border-color:#5D84AC;color:#CFE6FF}
+  .tag.ok{background:var(--ok-wash);border-color:#5E9A78;color:#A9E6C7}
+  .tag.warn{background:var(--warn-wash);border-color:#9A7A3B;color:#F7D79B}
+  .tag.stamp{background:var(--stamp-wash);border-color:#9A5B53;color:#FFB4A8}
+  .tag.pj{background:#414D5D;border-color:#6C7F96;color:#E9F1FA}
+  .tag.pj-mine{background:var(--brand-wash);border-color:#5D84AC;color:#CFE6FF}
+  .tag.pj-must{background:#3A3322;border-color:#8A6E42;color:#F7E3B4}
+
+  /* 部门 / 职务小标签 */
+  .pchip.体,.pchip--wenti{background:#244031;color:#C9EEDB;border-color:#4F7B63}
+  .pchip.讯,.pchip--xw{background:#233A52;color:#D6E9FF;border-color:#4C6E91}
+  .pchip.像,.pchip--jx{background:#423322;color:#F6D8B3;border-color:#7A5F3F}
+  .pchip.台,.pchip.台长,.pchip--station{background:#5E4C9A;color:#fff;border-color:#5E4C9A}
+  .pchip.lead,.pchip--lead{background:var(--brand-solid);color:#fff;border-color:var(--brand-solid)}
+  .pchip.vice,.pchip--vice{background:#4A739B;color:#fff;border-color:#6D95BE}
+  .pchip.mem,.pchip--mem{background:#2B3849;color:#DCE7F3;border-color:#5A6F86}
+
+  /* 活动卡状态：按浅色版提亮，保留色相 */
+  .card--mine{background:#3A3322;color:#F7E3B4;border-left-color:var(--line)}
+  .card--must{background:#3A3322;color:#F7E3B4;border-left-color:var(--line)}
+  .card--live{background:#1C3A2C;border-color:#3B5C4A}
+  tr.today td{background:#1E3550}
+  .week-cell.today,.today-row td,.mcard.today-row{background:#1E3550}
+  .mcard.today-row{border-color:#3A5675}
+  .mcard--live,tr.row-live td{background:#1C3A2C}
+  .mcard--live{border-color:#3B5C4A}
+  .proj--blue,.projcard--blue{background:#1B2E44;border-color:#3B5875}
+  .proj--yellow,.projcard--yellow{background:#3A3322;color:#F7E3B4;border-color:#5D5236}
+  .proj--green,.projcard--green{background:#1C3A2C;border-color:#3B5C4A}
+  .scope-opt.on{background:#1B2E44;border-color:var(--brand)}
+  .scope-opt.on b{color:var(--brand)}
+  .tbl tr:hover td{background:#22303F}
+  .toast{background:#22384F;color:#E9F1FA;border-color:#3B5875;box-shadow:0 10px 28px rgba(0,0,0,.4)}
+  .modal{border-color:#3B4A5E}
+}
+  ::selection{background:#1B9496;color:#fff}
+  ::-moz-selection{background:#1B9496;color:#fff}
+  input::selection,textarea::selection,select::selection,button::selection,label::selection{background:#1B9496;color:#fff}
+  input[type=checkbox],input[type=radio]{accent-color:#1B9496}
+  select option:checked{background:#1B9496;color:#fff}
+  @media (prefers-color-scheme:dark){
+    ::selection{background:#126875;color:#fff}
+    ::-moz-selection{background:#126875;color:#fff}
+    input::selection,textarea::selection,select::selection,button::selection,label::selection{background:#126875;color:#fff}
+    input[type=checkbox],input[type=radio]{accent-color:#126875}
+    select option:checked{background:#126875;color:#fff}
+    .poll-choice input[type=radio],.poll-choice input[type=checkbox]{accent-color:#126875}
+    .card--row{border-color:#526477}
+  }
+
+/* ===== 统一悬停反馈：所有可点击控件都有一致的颜色变化 ===== */
+:root{
+  --hov-btn:#E9EFF7;
+  --hov-fill:#EDF2F8;
+  --hov-line:#B7C6D8;
+  --hov-primary:#1F5385;
+  --hov-danger:#F7EAE7;
+  --hov-nav:#1F5385;
+  --hov-control-ink:#0B2A4C;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --hov-btn:#6B7A8C;
+    --hov-fill:#2B3B4D;
+    --hov-line:#8096AD;
+    --hov-primary:#2E6396;
+    --hov-danger:#4A2723;
+    --hov-nav:#2B5C91;
+    --hov-control-ink:#FFFFFF;
+  }
+}
+@media (hover:hover){
+  .nav button:hover,.nav a:hover{background:var(--hov-nav);color:#fff}
+  .sheet.logged header .logout:hover{background:var(--hov-btn);border-color:var(--hov-line);color:var(--hov-control-ink)}
+  .logout:hover,.mini:hover,.scan-entry:hover,
+  .btn:not(.primary):hover,
+  .duty-photos button:hover{
+    background:var(--hov-btn);border-color:var(--hov-line)
+  }
+  .submit:not([disabled]):hover,.cta:hover,.join:hover,.btn.primary:hover{background:var(--hov-primary)}
+  .cancel:hover{background:var(--hov-danger)}
+  .linkish:hover{color:var(--brand);background:none}
+  .poll-choice:not(.on):hover{background:var(--hov-fill);border-color:var(--hov-line)}
+  .photo-view .pv-x:hover,.scan-x:hover{background:rgba(255,255,255,.28)}
+  input:hover,textarea:hover{border-color:var(--hov-line)}
+}
+</style>
+<style>
+  /* 轮值表：日期靠后时，导航与日期表头保持在上方；导航仍用原来的蓝色底 */
+  .sheet{overflow:visible}
+  .sheet>header{border-radius:var(--radius) var(--radius) 0 0}
+  .sheet>main{border-radius:0 0 var(--radius) var(--radius)}
+  .nav{position:sticky;top:0;z-index:30}
+  table thead th{position:sticky;top:62px;z-index:20;background:var(--card)}
+</style>
+</head>
+<body>
+<script>
+(function(){
+  try{
+    var raw=localStorage.getItem('wtb_member_v1');
+    var d=raw?JSON.parse(raw):null;
+    if(d&&d.token){ document.documentElement.classList.add('boot-start'); return; }
+  }catch(e){}
+  location.replace('/login?role=member');
+})();
+</script>
+<script>
+(function(){
+  try{
+    var K='wtb_login_aura_v2', N=9, raw=sessionStorage.getItem(K);
+    if(!raw) return;
+    var d=JSON.parse(raw);
+    if(!d||d.v!==2||!d.ts||Date.now()-d.ts>120000||!d.blobs||d.blobs.length!==N) return;
+    if(document.getElementById('loginAura')) return;
+    var el=document.createElement('div'); el.id='loginAura'; el.className='login-aura'; el.setAttribute('aria-hidden','true');
+    var html=''; for(var k=0;k<N;k++) html+='<i></i>';
+    el.innerHTML=html; document.body.appendChild(el);
+    var blobs=[].slice.call(el.querySelectorAll('i'));
+    var mob=window.matchMedia&&window.matchMedia('(max-width: 820px)').matches;
+    var min=5, max=mob?6:8;
+    var order=(d.order&&d.order.length===N)?d.order:[0,2,4,6,8,1,3,5,7];
+    var active=Math.max(min,Math.min(max,Number(d.active)||min));
+    var now=Date.now(), t0=d.t0||now;
+    order.forEach(function(idx,i){
+      var b=blobs[idx], s=d.blobs[idx]; if(!b||!s) return;
+      b.style.width=s.w||'52vw'; b.style.height=s.h||'52vh';
+      b.style.setProperty('--cx',s.cx||'38%'); b.style.setProperty('--cy',s.cy||'38%');
+      b.style.setProperty('--c',s.c||'var(--c'+(idx%5+1)+')');
+      b.style.setProperty('--anim',s.anim||'aura'+['A','B','C','D'][idx%4]);
+      var dur=Math.max(1,Number(s.dur)||5); b.style.setProperty('--dur',dur+'s');
+      var elapsed=(now-t0)/1000-(Number(s.d0)||0); var phase=((elapsed%dur)+dur)%dur;
+      b.style.setProperty('--delay',(-phase).toFixed(3)+'s');
+      b.style.setProperty('--x',(Number(s.x)||0).toFixed(1)+'px');
+      b.style.setProperty('--y',(Number(s.y)||0).toFixed(1)+'px');
+      if(mob){ b.style.display=i<active?'':'none'; }
+      else if(i>=active){ b.setAttribute('data-off','1'); b.style.setProperty('opacity','0','important'); }
+    });
+    el._blobs=blobs; el._t0=t0; el._order=order; el._active=active;
+  }catch(e){}
+})();
+</script>
+<div class="boot-skel" id="bootSkel" aria-hidden="true">
+  <div class="bs-sheet">
+    <div class="bs-mtop">
+      <div class="bs-mhead"><i class="sb bs-mlogo"></i><i class="sb bs-mword"></i><i class="sb bs-mact"></i></div>
+      <div class="bs-mnav"><i class="sb"></i></div>
+    </div>
+    <div class="bs-mbody">
+      <i class="sb bs-mtitle"></i><i class="sb bs-mline"></i>
+      <i class="sb bs-msec"></i>
+      <i class="sb bs-mbar"></i>
+      <i class="sb bs-mbar bs-mbar--sm"></i>
+    </div>
+  </div>
+</div>
+<div class="sheet">
+  <header>
+    <div class="brand-row">
+      <svg class="brand-logo" viewBox="0 0 100 120" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="32" width="52" height="44" rx="6" stroke="#16201C" stroke-width="5"/><path d="M70 44.8 L85 40.6 Q88 39.8 88 42.8 L88 65.2 Q88 68.2 85 67.4 L70 63.2" stroke="#16201C" stroke-width="5"/><path d="M38.00 49.40 Q38.00 46.00 40.95 47.69 L49.05 52.31 Q52.00 54.00 49.05 55.69 L40.95 60.31 Q38.00 62.00 38.00 58.60 Z" stroke="#16201C" stroke-width="5"/><path d="M32 76 L24 104" stroke="#16201C" stroke-width="5"/><path d="M56 76 L64 104" stroke="#16201C" stroke-width="5"/></svg>
+      <div class="brand" id="org">电视台</div>
+      <button class="logout" id="logoutBtn" hidden onclick="logout()"><span>退出</span><span>登录</span></button>
+      <button class="scan-entry" id="scanBtn" hidden onclick="openScan()" title="扫码签到" aria-label="扫码签到"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 4H6a2 2 0 0 0-2 2v2"></path><path d="M16 4h2a2 2 0 0 1 2 2v2"></path><path d="M20 16v2a2 2 0 0 1-2 2h-2"></path><path d="M8 20H6a2 2 0 0 1-2-2v-2"></path><path d="M4 12h16"></path></svg><span>扫码</span></button>
+    </div>
+    <div class="head-right">
+      <div class="when" id="when"></div>
+      <div class="refresh-stamp" id="refreshStamp" hidden>刷新时间：--</div>
+    </div>
+  </header>
+  <hr class="rule">
+  <div class="nav" id="nav" hidden>
+    <button data-v="meet">活动</button>
+    <button data-v="duty">轮值表</button>
+    <button data-v="report">上报</button>
+    <button data-v="learn">拍摄基础</button>
+  </div>
+  <main id="app"><h1>登录</h1>
+    <div class="gap"></div>
+    <div class="q"><span class="req">*</span>1.姓名</div>
+    <input type="text" id="nm" autocomplete="name" placeholder="填你自己的姓名">
+    <div class="gap"></div>
+    <div class="q"><span class="req">*</span>2.学号</div>
+    <input type="tel" id="sid" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="填完整学号">
+    <div class="gap"></div>
+    <button class="submit" id="go">进入</button>
+    <div id="errbox"></div>
+    <div style="text-align:center;margin-top:16px"><button class="linkish" onclick="if(window.goAdmin)goAdmin();return false">管理员入口</button></div>
+  </main>
+</div>
+<script>
+(function(){
+  try{
+    var app=document.getElementById('app');
+    var saved=null;
+    try{ var raw=localStorage.getItem('wtb_member_v1'); saved=raw?JSON.parse(raw):null; }catch(e){}
+    if(saved&&saved.token){ app.innerHTML=''; return; }
+    if(saved){
+      var nm=document.getElementById('nm'), sid=document.getElementById('sid');
+      if(nm) nm.value=saved.name||''; if(sid) sid.value=saved.sid||'';
+    }
+    var flip=sessionStorage.getItem('wtb_login_flip_v1');
+    if(!flip) return;
+    var d=JSON.parse(flip);
+    if(!d||d.to!=='member'||!d.ts||Date.now()-d.ts>20000) return;
+    sessionStorage.removeItem('wtb_login_flip_v1');
+    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var sheet=document.querySelector('.sheet');
+    if(!sheet) return;
+    sheet.classList.add('flip-card','flip-in');
+    setTimeout(function(){ sheet.classList.remove('flip-card','flip-in'); },600);
+  }catch(e){}
+})();
+</script>
+<div class="mask" id="mask"><div class="sheetbox" id="sheetbox"></div></div>
+
+<script>
+(function () {
+  var KEY = 'wtb_member_v1';
+  var CLIENT_BUILD = '20261126-383';
+  var RELOAD_KEY = 'wtb_member_reload_v1';
+  var reloading = false;
+  var app = document.getElementById('app');
+  var mask = document.getElementById('mask');
+  var sheetbox = document.getElementById('sheetbox');
+  var me = null, data = null, errText = '', busy = false;
+  var clockOffset = 0;
+  var lastMemberSig = '';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function clockText() {
+    var t = new Date(Date.now() + clockOffset + 8 * 3600 * 1000);
+    return t.getUTCFullYear() + '-' + pad2(t.getUTCMonth() + 1) + '-' + pad2(t.getUTCDate()) +
+      ' ' + pad2(t.getUTCHours()) + ':' + pad2(t.getUTCMinutes()) + ':' + pad2(t.getUTCSeconds());
+  }
+  function stampRefresh() {
+    var el = document.getElementById('refreshStamp');
+    if (!el) return;
+    el.hidden = false;
+    el.textContent = '刷新时间：' + clockText().slice(11, 16);
+  }
+  function hideRefreshStamp() {
+    var el = document.getElementById('refreshStamp');
+    if (el) el.hidden = true;
+  }
+  function startClock() {
+    var el = document.getElementById('when');
+    function tick() { if (el) el.textContent = clockText().slice(5); }
+    tick(); setInterval(tick, 1000);
+    fetch('/api/health', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      var s = Date.parse(j.now);
+      if (!isNaN(s)) { clockOffset = s - Date.now(); tick(); }
+    }).catch(function () { });
+  }
+
+  function saved() {
+    try { var v = localStorage.getItem(KEY); return v ? JSON.parse(v) : null; } catch (e) { return null; }
+  }
+
+  // 部署版本变化时让已登录页面自动换成新页面内容；localStorage 里的登录令牌不动。
+  function checkBuild(build) {
+    if (!build || build === CLIENT_BUILD || reloading) return false;
+    try {
+      if (sessionStorage.getItem(RELOAD_KEY) === build) return false;
+      sessionStorage.setItem(RELOAD_KEY, build);
+    } catch (e) { }
+    reloading = true;
+    try {
+      var u = new URL(location.href);
+      u.searchParams.set('_v', build);
+      location.replace(u.toString());
+    } catch (e) {
+      location.reload();
+    }
+    return true;
+  }
+  function remember(m) { try { localStorage.setItem(KEY, JSON.stringify({ id: m.id, name: m.name, sid: m.sid, token: m.token || '' })); } catch (e) { } }
+  function forget() {
+    localStorage.removeItem(KEY);
+    try { sessionStorage.setItem('wtb_force_blank_login', '1'); } catch (e) { }
+    me = null; data = null; hideRefreshStamp();
+  }
+  function goLogin(msg) {
+    try { if (msg) sessionStorage.setItem('wtb_login_msg', msg); } catch (e) { }
+    location.replace('/login?role=member');
+  }
+  function logout() {
+    forget();
+    goLogin('');
+  }
+  function kickout(msg) {
+    forget();
+    goLogin(msg || '账号已在另一台设备登录');
+  }
+
+  /* ---------- 扫码签到 ---------- */
+  var scanLoader = null;
+
+  // 统一用本地 jsQR 解码：不依赖浏览器是否带 BarcodeDetector，避免部分手机“有原生接口但识别不出来”
+  function scanDecoderReady() {
+    if (window.jsQR) return Promise.resolve();
+    if (!scanLoader) {
+      scanLoader = new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = 'vendor/jsqr.js';
+        s.onload = function () { resolve(); };
+        s.onerror = function () { scanLoader = null; reject(new Error('扫码组件加载失败')); };
+        document.head.appendChild(s);
+      });
+    }
+    return scanLoader;
+  }
+
+  function scanJsQR(canvas) {
+    if (!window.jsQR) return '';
+    try {
+      var ctx = canvas.getContext('2d', { willReadFrequently: true });
+      var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      var hit = window.jsQR(img.data, canvas.width, canvas.height);
+      return hit && hit.data ? hit.data : '';
+    } catch (e) { return ''; }
+  }
+
+  function scanCanvas(canvas) {
+    return scanDecoderReady().then(function () { return scanJsQR(canvas); });
+  }
+
+  // 只认本系统 /sign.html?c=...，其他二维码一律不打开
+  function scanCodeFromText(text) {
+    var raw = String(text == null ? '' : text).trim();
+    if (!raw) return '';
+    var u;
+    try { u = new URL(raw, location.origin); } catch (e) { return ''; }
+    if (u.pathname.toLowerCase() !== '/sign.html') return '';
+    var same = u.origin === location.origin;
+    var ourPages = /^https:\/\/([a-z0-9-]+\.)?xqd-tv\.pages\.dev$/.test(u.origin);
+    if (!same && !ourPages) return '';
+    var code = u.searchParams.get('c') || '';
+    if (!code || code.length > 160) return '';
+    return code;
+  }
+
+  function openScan() {
+    if (!me) { toast('请先登录'); return; }
+    if (document.querySelector('.scan-mask')) return;
+
+    var closed = false, stream = null, timer = null, busy = false, submitting = false;
+    var camReady = false, decoderReady = false, loopStarted = false;
+    var track = null, visualZoom = 1;
+    var work = document.createElement('canvas');
+    var wctx = work.getContext('2d', { willReadFrequently: true });
+
+    var overlay = document.createElement('div');
+    overlay.className = 'scan-mask';
+    overlay.innerHTML =
+      '<div class="scan-box">' +
+        '<div class="scan-head"><h3>扫码签到</h3><button class="scan-x" type="button" aria-label="关闭">×</button></div>' +
+        '<div class="scan-stage"><video playsinline muted></video><div class="scan-frame"></div></div>' +
+        '<div class="scan-status">正在打开相机…</div>' +
+        '<div class="scan-alt"><button type="button">从相册选择二维码</button><input type="file" accept="image/*" hidden></div>' +
+      '</div>';
+    document.body.appendChild(overlay);
+
+    var video = overlay.querySelector('video');
+    var status = overlay.querySelector('.scan-status');
+    var file = overlay.querySelector('input[type=file]');
+    var fileBtn = overlay.querySelector('.scan-alt button');
+    var stage = overlay.querySelector('.scan-stage');
+    var prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    function say(text, bad) {
+      status.textContent = text;
+      status.className = 'scan-status' + (bad ? ' bad' : '');
+    }
+    function applyCssZoom(z) {
+      visualZoom = Math.max(1, Math.min(1.75, z));
+      video.style.transform = visualZoom > 1.02 ? 'scale(' + visualZoom + ')' : 'none';
+    }
+    function setVisualZoom(z) {
+      if (closed || !track) return;
+      var target = Math.max(1, Math.min(2.4, z));
+      try {
+        var caps = track.getCapabilities ? track.getCapabilities() : {};
+        if (caps.zoom && caps.zoom.max > caps.zoom.min) {
+          var nz = Math.min(caps.zoom.max, Math.max(caps.zoom.min, target));
+          track.applyConstraints({ advanced: [{ zoom: nz }] }).then(function () {
+            visualZoom = nz;
+            video.style.transform = 'none';
+          }).catch(function () { applyCssZoom(target); });
+          return;
+        }
+      } catch (e) { }
+      applyCssZoom(target);
+    }
+    function onEsc(e) {
+      if (e.key === 'Escape') closeScan();
+    }
+    function onHide() {
+      cleanup();
+    }
+    function cleanup() {
+      if (closed) return;
+      closed = true;
+      clearTimeout(timer);
+      try {
+        if (stream) {
+          stream.getTracks().forEach(function (t) { t.stop(); });
+        }
+      } catch (e) { }
+      stream = null;
+      try { video.srcObject = null; } catch (e) { }
+      document.removeEventListener('keydown', onEsc);
+      window.removeEventListener('pagehide', onHide);
+      document.body.style.overflow = prevOverflow;
+      overlay.remove();
+    }
+    function closeScan() {
+      cleanup();
+    }
+    function showDone(already) {
+      cleanup();
+      var box = document.createElement('div');
+      box.className = 'scan-result';
+      box.innerHTML =
+        '<div class="scan-result-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"></path></svg></div>' +
+        '<div class="scan-result-t">' + (already ? '已签到' : '签到成功') + '</div>' +
+        '<div class="scan-result-s">' + (already ? '这场活动已经签过，不用重复签' : '已记录本次签到') + '</div>';
+      document.body.appendChild(box);
+      setTimeout(function () { if (typeof memberAutoTick === 'function') memberAutoTick(); }, 200);
+      setTimeout(function () { box.classList.add('hide'); }, 4700);
+      setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 5000);
+    }
+    function submitScan(code) {
+      if (submitting) return;
+      submitting = true;
+      loopStarted = false;
+      clearTimeout(timer);
+      say('正在签到…');
+      var payload = { code: code };
+      if (me && me.id) payload.personId = me.id;
+      else if (me) { payload.name = me.name; payload.sid = me.sid; }
+      fetch('/api/sign', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        cache: 'no-store',
+        body: JSON.stringify(payload)
+      }).then(function (r) {
+        return r.json().catch(function () { return { ok: false, error: '签到请求失败，请重试' }; });
+      }).then(function (j) {
+        submitting = false;
+        if (closed) return;
+        if (j && j.ok) { showDone(!!j.already); return; }
+        say((j && j.error) || '签到失败，请重试', true);
+      }).catch(function () {
+        submitting = false;
+        if (!closed) say('网络不通，签到失败，请重试', true);
+      });
+    }
+    function accept(text) {
+      if (closed) return;
+      var code = scanCodeFromText(text);
+      if (!code) {
+        say('不是签到二维码，请扫活动签到码', true);
+        timer = setTimeout(loop, 900);
+        return;
+      }
+      say('已识别，正在签到…');
+      timer = setTimeout(function () { if (!closed) submitScan(code); }, 100);
+    }
+    // 自动放大识别：先扫中心取景框附近，再逐级缩小裁切范围并放大，
+    // 二维码在画面里较小时也能得到足够的像素；最后回退整帧，兼顾边缘位置。
+    var cropRatios = [0.72, 0.5, 0.34, 0.24];
+    function scanCrop(i) {
+      if (closed || !loopStarted) { busy = false; return; }
+      var vw = video.videoWidth, vh = video.videoHeight;
+      if (!vw || !vh) { busy = false; timer = setTimeout(loop, 250); return; }
+      if (i < cropRatios.length) {
+        var side = Math.min(vw, vh) * cropRatios[i];
+        var size = Math.round(Math.min(720, Math.max(600, side)));
+        work.width = size;
+        work.height = size;
+        wctx.imageSmoothingEnabled = size < side;
+        wctx.drawImage(video, (vw - side) / 2, (vh - side) / 2, side, side, 0, 0, size, size);
+        scanCanvas(work).then(function (text) {
+          if (closed) { busy = false; return; }
+          if (text) { busy = false; accept(text); return; }
+          scanCrop(i + 1);
+        }).catch(function () {
+          if (!closed) scanCrop(i + 1);
+        });
+        return;
+      }
+      // 整帧兜底：二维码不在中心框内时仍有机会识别
+      var w = Math.min(vw, 1280);
+      var h = Math.round(vh * w / vw);
+      work.width = w;
+      work.height = h;
+      wctx.imageSmoothingEnabled = w < vw;
+      wctx.drawImage(video, 0, 0, w, h);
+      scanCanvas(work).then(function (text) {
+        busy = false;
+        if (closed) return;
+        if (text) accept(text);
+        else timer = setTimeout(loop, 220);
+      }).catch(function () {
+        busy = false;
+        if (!closed) timer = setTimeout(loop, 300);
+      });
+    }
+    function loop() {
+      if (closed || !loopStarted) return;
+      if (!video.videoWidth || video.readyState < 2) {
+        timer = setTimeout(loop, 250);
+        return;
+      }
+      if (busy) {
+        timer = setTimeout(loop, 220);
+        return;
+      }
+      busy = true;
+      scanCrop(0);
+    }
+    function maybeLoop() {
+      if (camReady && decoderReady && !loopStarted) {
+        loopStarted = true;
+        say('对准二维码，自动识别 · 模糊可轻触画面对焦');
+        loop();
+      }
+    }
+    function decodeFile(f) {
+      if (!f) return;
+      say('正在识别图片…');
+      scanDecoderReady().then(function () {
+        return createImageBitmap(f);
+      }).then(function (bmp) {
+        var w = Math.min(bmp.width, 1000);
+        var h = Math.round(bmp.height * w / bmp.width);
+        work.width = w;
+        work.height = h;
+        wctx.drawImage(bmp, 0, 0, w, h);
+        return scanCanvas(work);
+      }).then(function (text) {
+        if (closed) return;
+        if (text) accept(text);
+        else say('图片里没有识别到签到二维码', true);
+      }).catch(function (e) {
+        if (!closed) say((e && e.message) || '图片识别失败，换一张试试', true);
+      });
+    }
+
+    overlay.querySelector('.scan-x').onclick = closeScan;
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) closeScan(); });
+    document.addEventListener('keydown', onEsc);
+    window.addEventListener('pagehide', onHide);
+
+    fileBtn.onclick = function () { file.click(); };
+    file.onchange = function () {
+      var f = file.files && file.files[0];
+      file.value = '';
+      decodeFile(f);
+    };
+
+    scanDecoderReady().then(function () {
+      decoderReady = true;
+      maybeLoop();
+    }).catch(function () {
+      say('扫码组件加载失败，可从相册选择二维码图片', true);
+    });
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      say('当前浏览器不支持直接扫码，可从相册选择二维码图片', true);
+      return;
+    }
+    function applyFocus() {
+      if (!track || closed) return;
+      try {
+        var caps = track.getCapabilities ? track.getCapabilities() : {};
+        var adv = [];
+        if (caps.focusMode && caps.focusMode.indexOf('continuous') >= 0) adv.push({ focusMode: 'continuous' });
+        if (caps.exposureMode && caps.exposureMode.indexOf('continuous') >= 0) adv.push({ exposureMode: 'continuous' });
+        if (adv.length) track.applyConstraints({ advanced: adv }).catch(function () { });
+        if (caps.focusMode && caps.focusMode.indexOf('continuous') >= 0) {
+          track.applyConstraints({ focusMode: 'continuous' }).catch(function () { });
+        }
+      } catch (e) { }
+    }
+    function upgradeResolution() {
+      if (!track || closed) return;
+      try {
+        var caps = track.getCapabilities ? track.getCapabilities() : {};
+        var set = track.getSettings ? track.getSettings() : {};
+        var w = set.width || 0, h = set.height || 0;
+        if (Math.max(w, h) >= 1600) return;
+        var iw = Math.min(1920, (caps.width && caps.width.max) || 1920);
+        var ih = Math.min(1080, (caps.height && caps.height.max) || 1080);
+        if (iw > (set.width || 0)) {
+          track.applyConstraints({ width: { ideal: iw }, height: { ideal: ih } }).catch(function () { });
+        }
+      } catch (e) { }
+    }
+    stage.addEventListener('click', function () {
+      if (!track || closed || submitting) return;
+      try {
+        var caps = track.getCapabilities ? track.getCapabilities() : {};
+        if (caps.focusMode && caps.focusMode.indexOf('single-shot') >= 0) {
+          say('正在重新对焦…');
+          track.applyConstraints({ advanced: [{ focusMode: 'single-shot' }] }).then(function () {
+            setTimeout(function () {
+              applyFocus();
+              if (!closed) say('对准二维码，自动识别 · 模糊可轻触画面对焦');
+            }, 700);
+          }).catch(function () { applyFocus(); });
+        }
+      } catch (e) { }
+    });
+    navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: {
+        facingMode: { ideal: 'environment' },
+        width: { ideal: 1920 },
+        height: { ideal: 1080 },
+        frameRate: { ideal: 30, max: 30 }
+      }
+    }).then(function (s) {
+      stream = s;
+      try { track = s.getVideoTracks ? s.getVideoTracks()[0] : null; } catch (e) { track = null; }
+      video.srcObject = s;
+      var play = video.play();
+      if (play && play.catch) play.catch(function () { });
+      upgradeResolution();
+      applyFocus();
+      setTimeout(upgradeResolution, 600);
+      setTimeout(applyFocus, 900);
+      setTimeout(applyFocus, 2200);
+      // 自动放大画面：优先摄像头原生 zoom；不支持时退到温和的 CSS 放大。
+      setTimeout(function () { setVisualZoom(1.4); }, 2000);
+      setTimeout(function () { setVisualZoom(1.7); }, 4000);
+      setTimeout(function () { setVisualZoom(2.0); }, 6000);
+      camReady = true;
+      if (!decoderReady) say('正在加载识别组件…');
+      maybeLoop();
+    }).catch(function (e) {
+      var denied = e && /NotAllowed|Permission|denied/i.test(String(e.name || e.message || ''));
+      say(denied ? '没有相机权限，可从相册选择二维码图片' : '无法打开相机，可从相册选择二维码图片', true);
+      stage.style.display = 'none';
+    });
+  }
+  window.openScan = openScan;
+  window.logout = logout;
+
+  var loginLeaving = false;
+  function leaveLogin(to) {
+    if (loginLeaving) return;
+    loginLeaving = true;
+    saveAuraSnapshot();
+    var card = document.querySelector('.sheet');
+    var dest = to === 'admin' ? '/admin' : '/';
+    var go = function () {
+      try { sessionStorage.setItem(FLIP_KEY, JSON.stringify({ to: to, ts: Date.now() })); } catch (e) { }
+      location.href = dest;
+    };
+    if (!card || prefersReducedMotion()) { go(); return; }
+    card.classList.add('flip-card', 'flip-out');
+    var done = false;
+    var finish = function () {
+      if (done) return;
+      done = true;
+      go();
+    };
+    card.addEventListener('animationend', function (e) { if (e.target === card) finish(); });
+    setTimeout(finish, 120);
+  }
+  window.goAdmin = function () { leaveLogin('admin'); };
+
+  /* ---------- 登录 ---------- */
+
+
+  function showBootSkeleton() {
+    var el = document.getElementById('bootSkel');
+    if (el) el.classList.add('on');
+  }
+  var AURA_MOBILE = window.matchMedia && window.matchMedia('(max-width: 820px)').matches;
+  var AURA_MIN = AURA_MOBILE ? 6 : 5, AURA_MAX = AURA_MOBILE ? 6 : 8, AURA_POOL = 9;
+  var AURA_STORE_KEY = 'wtb_login_aura_v2';
+  var FLIP_KEY = 'wtb_login_flip_v1';
+  function prefersReducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function saveAuraSnapshot() {
+    var el = document.getElementById('loginAura');
+    if (!el || !el._blobs) return;
+    try {
+      var data = {
+        v: 2, ts: Date.now(), t0: el._t0 || Date.now(), active: el._active || AURA_MIN,
+        order: el._order || null, w: window.innerWidth, h: window.innerHeight,
+        blobs: el._blobs.map(function (b) {
+          return {
+            x: b._x, y: b._y, hx: b._homeX, hy: b._homeY, range: b._range,
+            ang: b._ang, speed: b._speed, tb: b._turnBias, tf: b._turnFreq,
+            sf: b._speedFreq, ph: b._ph, ph2: b._ph2,
+            w: b.style.width, h: b.style.height,
+            cx: b.style.getPropertyValue('--cx'), cy: b.style.getPropertyValue('--cy'),
+            c: b.style.getPropertyValue('--c'), anim: b.style.getPropertyValue('--anim'),
+            dur: parseFloat(b.style.getPropertyValue('--dur')) || 5, d0: b._delay0 || 0
+          };
+        })
+      };
+      sessionStorage.setItem(AURA_STORE_KEY, JSON.stringify(data));
+    } catch (e) { }
+  }
+  window.addEventListener('pagehide', saveAuraSnapshot);
+  document.addEventListener('visibilitychange', function () {
+    var el = document.getElementById('loginAura');
+    if (!el) return;
+    if (document.hidden) {
+      if (el._pauseAura) el._pauseAura();
+      else el.classList.add('aura-paused');
+      saveAuraSnapshot();
+    } else {
+      if (el._resumeAura) el._resumeAura();
+      else el.classList.remove('aura-paused');
+    }
+  });
+  function removeLoginAura() {
+    var el = document.getElementById('loginAura');
+    if (!el) return;
+    if (el._timer) clearInterval(el._timer);
+    if (el._raf) cancelAnimationFrame(el._raf);
+    try { sessionStorage.removeItem(AURA_STORE_KEY); } catch (e) { }
+    el.remove();
+  }
+  function hideBootSkeleton() {
+    var el = document.getElementById('bootSkel');
+    if (el) el.classList.remove('on');
+    document.documentElement.classList.remove('boot-start');
+  }
+
+
+  function login(name, sid) {
+    fetch('/api/member', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      cache: 'no-store',
+      body: JSON.stringify({ name: name, sid: sid })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) throw new Error(j.error || '登录失败');
+      load(name, sid, j.token);
+    }).catch(function (e) {
+      hideBootSkeleton();
+      goLogin(e.message || '网络不通');
+    });
+  }
+
+  function load(name, sid, token) {
+    var url = '/api/member?name=' + encodeURIComponent(name) + '&sid=' + encodeURIComponent(sid) +
+      '&token=' + encodeURIComponent(token || '');
+    fetch(url, { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j.ok) {
+          if (j.kicked) { kickout(j.error); return; }
+          throw new Error(j.error || '读取失败');
+        }
+        j.me.token = j.token || '';
+        me = j.me; data = j;
+        remember(me);
+        if (checkBuild(j.build)) return;
+        lastMemberSig = memberSig(j);
+        var orgEl = document.getElementById('org');
+        if (orgEl && j.me && j.me.deptName) orgEl.textContent = j.me.deptName;
+        document.title = ((j.me && j.me.deptName) || '电视台') + ' · 成员入口';
+        stampRefresh();
+        errText = '';
+        render();
+        setTimeout(function () {
+          if (window.xqdShowMemberGuide) window.xqdShowMemberGuide();
+        }, 0);
+      })
+      .catch(function (e) {
+        hideBootSkeleton();
+        if (me) { errText = e.message; render(); }
+        else { goLogin(e.message || '网络不通'); }
+      });
+  }
+
+  /* ---------- 已登录首页 ---------- */
+  function pollPending(m) {
+    var p = m && m.poll;
+    return !!(p && !p.result && !p.resultOptionId);
+  }
+
+  function phaseOf(m) {
+    if (pollPending(m)) return m.poll.open ? '投票中' : '待确认时间';
+    var d = m.date || '', st = (m.start || '00:00').slice(0, 5), en = (m.end || m.start || '23:59').slice(0, 5);
+    var t0 = new Date(d + 'T' + st + ':00').getTime(), t1 = new Date((m.endDate || d) + 'T' + en + ':00').getTime();
+    var now = Date.now();
+    if (isNaN(t0)) return '待开始';
+    if (isNaN(t1)) t1 = t0 + 3600000;
+    if (en === st) t1 = t0 + 3600000;
+    else if (t1 <= t0) t1 = t1 + 86400000;
+    if (now < t0) return '待开始';
+    if (now < t1) return '进行中';
+    return '已结束';
+  }
+
+  function dayCN(s) {
+    var d = new Date(String(s || '').trim() + 'T00:00:00');
+    if (isNaN(d.getTime())) return '';
+    return '周' + '日一二三四五六'.charAt(d.getDay());
+  }
+
+  // 请假申请在活动开始后 5 分钟截止；没填开始时间的活动保持原规则
+  function leaveClosed(m) {
+    var d = String(m.date || '').trim();
+    var st = String(m.start || '').trim().slice(0, 5);
+    if (!d || !st) return false;
+    var t = new Date(d + 'T' + st + ':00').getTime();
+    return !isNaN(t) && Date.now() > t + 5 * 60 * 1000;
+  }
+
+  function pollRemainText(p) {
+    var deadline = typeof p === 'string' ? p : (p && p.deadline);
+    if (!deadline) return '';
+    var s = String(deadline).trim().replace(' ', 'T');
+    if (s.length === 16) s += ':00';
+    var t = new Date(s).getTime();
+    if (isNaN(t)) return '';
+    var mins = Math.max(0, Math.ceil((t - (Date.now() + clockOffset)) / 60000));
+    var d = Math.floor(mins / 1440);
+    var h = Math.floor((mins % 1440) / 60);
+    var m = mins % 60;
+    return '还剩 ' + d + ' 天 ' + pad2(h) + ':' + pad2(m);
+  }
+
+  function updatePollRemain() {
+    [].forEach.call(document.querySelectorAll('.poll-remain'), function (el) {
+      var txt = pollRemainText(el.getAttribute('data-until') || '');
+      if (txt && txt !== el.textContent) el.textContent = txt;
+    });
+  }
+
+  function activityVisible(m) {
+    if (!m || m.archived || phaseOf(m) === '已结束') return false;
+    if (m.listed || m.mine || m.myProject) return true;
+    // 拍摄任务还有空位时，同部门成员可以看见并报名；报名后会自动进入应到名单。
+    if (m.type === '拍摄任务') {
+      return (m.projects || []).some(function (p) { return p.taken < p.need; });
+    }
+    return false;
+  }
+
+  function meetingsBlock() {
+    var list = (data.meetings || []).filter(activityVisible);
+    if (!list.length) return '<div class="empty">暂无活动。</div>';
+    return list.map(function (m) {
+      var ph = phaseOf(m);
+      var cls = ph === '进行中' || ph === '已结束' ? 'ok' : ph === '投票中' ? 'brand' : ph === '待确认时间' ? 'warn' : '';
+      var poll = m.poll;
+      var tags = '<span class="tag ' + cls + '">' + esc(ph) + '</span>';
+      if (m.type) tags += '<span class="tag">' + esc(m.type) + '</span>';
+      if (poll && poll.open && ph !== '投票中') tags += '<span class="tag brand">时间投票中</span>';
+      if (poll && !poll.open && (poll.result || poll.resultOptionId)) tags += '<span class="tag ok">时间已定</span>';
+      if (m.mine && !m.leave) tags += '<span class="tag brand">我应到</span>';
+      if (m.signed) tags += '<span class="tag ok">已签到</span>';
+      if (m.leave) tags += '<span class="tag warn">已请假</span>';
+      if (m.dept === 'station') tags += '<span class="tag brand">全台</span>';
+
+      var proj = '';
+      if (m.type === '拍摄任务' && (m.projects || []).length) {
+        var shownProjs = m.myProject ? m.projects.filter(function (p) { return p.joined; }) : m.projects;
+        tags += shownProjs.map(function (p) {
+          var cls = !p.joined ? 'pj' : (p.role === '报名' ? 'pj-mine' : 'pj-must');
+          var lead = !p.joined ? '' : (p.role === '报名' ? '已报名　' : '必到　');
+          return '<span class="tag ' + cls + '">' + lead + esc(p.name) +
+            ' ' + p.taken + '/' + p.need + '</span>';
+        }).join('');
+        proj = '<button class="cta" data-mid="' + esc(m.id) + '">查看项目 / 报名</button>';
+      }
+
+      var leaveNote = m.leave ? '<div class="m" style="margin-top:5px;color:var(--ink2)">请假理由：' + esc(m.leave.reason || '未填') + '</div>' : '';
+      var hasPollVote = !!(poll && (poll.myVote || (poll.myOptionIds || []).length || poll.myOtherTime));
+      var pollNudge = (poll && poll.open && m.mine && !m.isHost && !hasPollVote)
+        ? '<div class="poll-nudge"><i></i>还没投票，记得选一个时间</div>' : '';
+      var leaveBtns = '';
+      if (!m.signed && !m.leave && m.mine && ph !== '已结束' && !leaveClosed(m)) {
+        leaveBtns += '<button class="mini" data-leave="' + esc(m.id) + '">申请请假</button>';
+      } else if (m.leave && !m.signed && ph !== '已结束') {
+        leaveBtns += '<button class="mini" data-cancel-leave="' + esc(m.id) + '">取消请假</button>';
+      }
+      var pollBtn = poll && poll.open ? '<button class="mini" data-poll="' + esc(m.id) + '">' +
+        ((m.mine && !m.isHost) ? (hasPollVote ? '修改投票' : '参与投票') : '投票详情') + '</button>' : '';
+      var leaveAct = '';
+      if (poll && poll.open) {
+        // 投票期间请假按钮变成投票，不允许请假
+        leaveAct = '<div class="card-act">' + pollBtn + '</div>';
+      } else if (pollBtn || leaveBtns) {
+        leaveAct = '<div class="card-act">' + pollBtn + leaveBtns + '</div>';
+      }
+      var myP = (m.projects || []).filter(function (p) { return p.joined; })[0];
+      var whenD = myP ? (myP.date || m.date) : m.date;
+      var whenS = myP ? (myP.start || m.start) : m.start;
+      var whenE = myP ? (myP.end || m.end) : m.end;
+      var dEnd = (!myP && m.endDate && m.endDate !== m.date) ? m.endDate : '';
+      var mustCard = !!m.mine || (m.projects || []).some(function (p) { return p.joined && p.role === '指定'; });
+      var cardCls = m.leave ? '' : (mustCard ? ' card--must' : (m.myProject ? ' card--mine' : ''));
+      if (ph === '进行中' && !m.leave) cardCls += ' card--live';
+      var placeText = myP ? (myP.place || '') : (m.type === '拍摄任务' ? '' : (m.place || ''));
+      var pollRemain = poll && poll.open ? pollRemainText(poll) : '';
+      var timeLine = poll && !poll.result && !poll.resultOptionId
+        ? (poll.open ? '时间投票中' + (pollRemain ? ' · <span class="poll-remain" data-until="' + esc(poll.deadline || '') + '">' + esc(pollRemain) + '</span>' : '') : '—')
+        : esc(whenD) + ' ' + esc(dayCN(whenD)) + '　' + esc(whenS) + '–' + esc(whenE) +
+          (dEnd ? '（' + esc(dEnd) + ' ' + esc(dayCN(dEnd)) + ' 结束）' : '');
+      return '<div class="card card--row' + cardCls + '"><div class="when-big">' + timeLine + '</div>' +
+        '<div class="card-main">' +
+        '<div class="t">' + esc(m.title) + '</div>' +
+        '<div class="tags tags--row">' + tags + '</div>' +
+        '<div class="m">' + (placeText ? esc(placeText) + '　' : '') + '主持：' + esc(m.host) + '</div>' + proj + leaveNote + pollNudge + '</div>' + leaveAct + '</div>';
+    }).join('');
+  }
+
+  function openShoot(mid) {
+    var m = (data.meetings || []).filter(function (x) { return x.id === mid; })[0];
+    if (!m) return;
+    var ended = phaseOf(m) === '已结束';
+    var rows = (m.projects || []).map(function (p) {
+      var taken = p.taken, need = p.need, left = Math.max(0, need - taken);
+      var act = '';
+      if (p.joined && p.role === '报名') {
+        act = '<button class="cancel" data-pid="' + esc(p.id) + '" data-act="cancel">取消报名</button>';
+      } else if (p.joined) {
+        act = '<span class="tag ok">已指定</span>';
+      } else if (m.myProject) {
+        act = '<span class="tag">已报其他项目</span>';
+      } else if (ended) {
+        act = '<span class="tag">已结束</span>';
+      } else if (left <= 0) {
+        act = '<span class="tag stamp">已满</span>';
+      } else {
+        act = '<button class="join" data-pid="' + esc(p.id) + '" data-act="join">报名</button>';
+      }
+      var cardCls = p.joined ? (p.role === '报名' ? ' card--mine' : ' card--must') : '';
+      return '<div class="card' + cardCls + '"><div class="t">' + esc(p.name) +
+        (p.joined ? (p.role === '报名' ? ' <span class="tag pj-mine">已报名</span>' : ' <span class="tag pj-must">必到</span>') : '') + '</div>' +
+        '<div class="m">' + esc(p.date || m.date) + ' ' + esc(dayCN(p.date || m.date)) + '　' + esc((p.start || '') + '–' + (p.end || '')) +
+        (p.place ? '　' + esc(p.place) : '') + '<br>需要 ' + need + ' 人，已报 ' + taken + ' 人' +
+        (left ? '，还剩 ' + left : '') + '</div>' +
+        '<div class="tags">' + act + '</div></div>';
+    }).join('');
+
+    sheetbox.innerHTML = '<h3>' + esc(m.title) + '</h3>' +
+      '<div class="m" style="color:var(--ink2);margin-bottom:12px">' + (function () {
+        var jp = (m.projects || []).filter(function (p) { return p.joined; })[0];
+        var sd = jp ? (jp.date || m.date) : m.date;
+        return esc(sd) + ' ' + esc(dayCN(sd)) + '　' + esc(jp ? (jp.start || m.start) : m.start) +
+          '–' + esc(jp ? (jp.end || m.end) : m.end) + '　同一个活动只能报一个项目';
+      })() + '</div>' +
+      rows +
+      '<div class="gap"></div><div class="row"><button class="btn" id="shut">关闭</button></div>' +
+      '<div id="serr"></div>';
+    mask.classList.add('on');
+    document.getElementById('shut').onclick = function () { mask.classList.remove('on'); };
+    [].forEach.call(sheetbox.querySelectorAll('[data-pid]'), function (b) {
+      b.onclick = function () { doEnroll(m.id, b.getAttribute('data-pid'), b.getAttribute('data-act')); };
+    });
+  }
+
+  function doEnroll(mid, pid, act) {
+    var btns = sheetbox.querySelectorAll('[data-pid]');
+    [].forEach.call(btns, function (b) { b.disabled = true; });
+    fetch('/api/enroll', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ name: me.name, sid: me.sid, token: me.token || '', meetingId: mid, projectId: pid, action: act })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) throw new Error(j.error || '操作失败');
+      mask.classList.remove('on');
+      load(me.name, me.sid, me.token);
+      toast(act === 'cancel' ? '已取消报名' : '报名成功');
+    }).catch(function (e) {
+      [].forEach.call(btns, function (b) { b.disabled = false; });
+      document.getElementById('serr').innerHTML = '<div class="err"><div class="sm">' + esc(e.message || '网络不通') + '</div></div>';
+    });
+  }
+
+  function openLeave(mid) {
+    var m = (data.meetings || []).filter(function (x) { return x.id === mid; })[0];
+    if (!m) return;
+    if (phaseOf(m) === '已结束') { toast('活动已结束，不能再申请请假'); return; }
+    if (leaveClosed(m)) { toast('请假已截止：活动开始 5 分钟后不能再申请'); return; }
+    if (!m.mine) { toast('你不在这次活动的应到名单里'); return; }
+    if (m.signed) { toast('你已经签到，不能申请请假'); return; }
+    if (m.leave) { toast('你已提交过请假申请'); return; }
+    var d = m.date + ' ' + dayCN(m.date) + '　' + (m.start || '') + '–' + (m.end || '');
+    sheetbox.innerHTML = '<h3>申请请假</h3>' +
+      '<div class="m" style="color:var(--ink2);margin-bottom:12px">' + esc(m.title) + '　' + esc(d) + '</div>' +
+      '<div class="q">请假理由</div>' +
+      '<textarea id="ltext" maxlength="300" placeholder="写清楚原因"></textarea>' +
+      '<div class="gap"></div>' +
+      '<div class="row"><button class="btn" id="lshut">取消</button><button class="submit" id="lgo">提交请假</button></div>' +
+      '<div id="lerr"></div>';
+    mask.classList.add('on');
+    document.getElementById('lshut').onclick = function () { mask.classList.remove('on'); };
+    document.getElementById('lgo').onclick = function () { doLeave(m.id); };
+  }
+
+  function openCancelLeave(mid) {
+    var m = (data.meetings || []).filter(function (x) { return x.id === mid; })[0];
+    if (!m || !m.leave) return;
+    var d = m.date + ' ' + dayCN(m.date) + '　' + (m.start || '') + '–' + (m.end || '');
+    sheetbox.innerHTML = '<h3>取消请假</h3>' +
+      '<div class="m" style="color:var(--ink2);margin-bottom:10px">' + esc(m.title) + '　' + esc(d) + '</div>' +
+      '<div class="m" style="color:var(--ink2);margin-bottom:14px">取消后会恢复成待参加。</div>' +
+      '<div class="row"><button class="btn" id="clshut">再想想</button><button class="btn primary" id="clgo">确认取消</button></div>' +
+      '<div id="clerr"></div>';
+    mask.classList.add('on');
+    document.getElementById('clshut').onclick = function () { mask.classList.remove('on'); };
+    document.getElementById('clgo').onclick = function () { doCancelLeave(m.id); };
+  }
+
+  function openPoll(mid) {
+    var m = (data.meetings || []).filter(function (x) { return x.id === mid; })[0];
+    if (!m || !m.poll) { toast('这个活动没有时间投票'); return; }
+    var p = m.poll;
+    var canVote = p.open && m.mine && !m.isHost;
+    var selected = Array.isArray(p.myOptionIds) ? p.myOptionIds.slice() : [];
+    if (!selected.length && p.myVote) selected = [p.myVote];
+    var otherTime = String(p.myOtherTime || '').trim();
+    if (otherTime) selected = [];
+    var options = (p.options || []).map(function (o) {
+      var on = selected.indexOf(o.id) >= 0;
+      var main = '<span class="pc-main"><b>' + esc(o.date) + ' ' + esc(dayCN(o.date)) + '</b>' +
+        '<span class="pc-sub">' + esc(o.start) + '–' + esc(o.end) + '</span></span>' +
+        '<span class="pc-count">' + o.votes + ' 票</span>';
+      if (!canVote) return '<div class="poll-choice poll-choice--read' + (on ? ' on' : '') + '">' + main + '</div>';
+      return '<label class="poll-choice' + (on ? ' on' : '') + '">' +
+        '<input type="checkbox" name="poll-opt" value="' + esc(o.id) + '"' + (on ? ' checked' : '') + '>' +
+        main + '</label>';
+    }).join('');
+    var otherBlock = (canVote || otherTime) ? ('<div class="poll-choice poll-choice--other' + (otherTime ? ' on' : '') + '" id="poll-other-card">' +
+      '<label class="poll-other-head">' +
+      '<input type="checkbox" id="poll-other"' + (otherTime ? ' checked' : '') + (canVote ? '' : ' disabled') + '>' +
+      '<span class="pc-main"><b>其他</b><span class="pc-sub">上面没有合适的时间</span></span>' +
+      '<span class="pc-count">自定义</span></label>' +
+      '<div class="poll-other-box' + (otherTime ? ' on' : '') + '" id="poll-other-box">' +
+      '<input id="poll-other-time" type="text" inputmode="text" autocomplete="off" maxlength="80" placeholder="写清楚日期和时间，例如 11-13 19:00" value="' + esc(otherTime) + '"' + (canVote ? '' : ' disabled') + '>' +
+      '</div></div>') : '';
+    var result = '';
+    if (!p.open) {
+      result = '<div class="poll-result">' +
+        (p.result ? '最终时间<b>' + esc(p.result.date) + ' ' + esc(dayCN(p.result.date)) + ' ' + esc(p.result.start) + '–' + esc(p.result.end) + '</b>' :
+          '投票已结束<b>等待管理员确认时间</b>') +
+        '<div class="poll-tip">' + (p.result ? (p.closeReason === 'all' ? '参与投票人员全部投完，自动确认。' : '持续时间结束，自动确认。') : '「其他」或没有具体时间段得票，时间待管理员确认。') + '</div></div>';
+    }
+    var comments = (p.comments || []).map(function (c) {
+      return '<div class="one"><b>' + esc(c.name) + '</b>' + esc(c.text).replace(/\n/g, '<br>') + '</div>';
+    }).join('');
+    var remain = p.open ? pollRemainText(p) : '';
+    sheetbox.innerHTML = '<h3>时间投票</h3>' +
+      '<div class="m" style="color:var(--ink2);margin-bottom:10px">' + esc(m.title) + '</div>' +
+      '<div class="poll-tip">' + (p.open ? '投票进行中' + (remain ? ' · <span class="poll-remain" data-until="' + esc(p.deadline || '') + '">' + esc(remain) + '</span>' : '') + ' · 已投 ' + p.voted + '/' + p.total + ' 人' :
+        '已结束 · 已投 ' + p.voted + '/' + p.total + ' 人') + '</div>' +
+      result +
+      '<div class="q">' + (canVote ? '选择希望参会时间（多选）' : '可选时间') + '</div>' +
+      (options || '<div class="m" style="color:var(--ink3)">还没有选项</div>') +
+      otherBlock +
+      (canVote ? '<div class="poll-tip">成员可多选时间段。</div>' :
+        '<div class="poll-tip">' + (p.open ? (m.isHost ? '主持人不需要参与时间投票，只能查看。' : '你不在这次活动的应到名单里，只能查看。') : '投票已结束，可以随时查看。') + '</div>') +
+      (canVote ? '<div class="q" style="margin-top:14px">有什么其他想说的</div>' +
+        '<textarea id="poll-comment" maxlength="300" placeholder="可选">' + esc(p.myComment || '') + '</textarea>' : '') +
+      (comments ? '<div class="poll-comments"><div class="q">大家的留言</div>' + comments + '</div>' : '') +
+      '<div class="gap"></div>' +
+      '<div id="poll-err"></div>' +
+      '<div class="row poll-actions"><button class="btn" id="poll-shut">关闭</button>' +
+      (canVote ? '<button class="submit" id="poll-go">提交投票</button>' : '') + '</div>';
+    mask.classList.add('on');
+    if (sheetbox) sheetbox.scrollTop = 0;
+    document.getElementById('poll-shut').onclick = function () { mask.classList.remove('on'); };
+    var otherInput = document.getElementById('poll-other');
+    var otherCard = document.getElementById('poll-other-card');
+    var otherBox = document.getElementById('poll-other-box');
+    var normalInputs = [].slice.call(document.querySelectorAll('.poll-choice input[name="poll-opt"]'));
+    function clearOther() {
+      if (!otherInput) return;
+      otherInput.checked = false;
+      if (otherCard) otherCard.classList.remove('on');
+      if (otherBox) otherBox.classList.remove('on');
+    }
+    normalInputs.forEach(function (input) {
+      input.addEventListener('change', function () {
+        var el = input.parentNode;
+        if (el) el.classList.toggle('on', input.checked);
+        if (input.checked) clearOther();
+      });
+    });
+    if (otherInput) {
+      otherInput.addEventListener('change', function () {
+        if (otherCard) otherCard.classList.toggle('on', otherInput.checked);
+        if (otherInput.checked) {
+          normalInputs.forEach(function (input) {
+            input.checked = false;
+            var x = input.parentNode;
+            if (x) x.classList.remove('on');
+          });
+          if (otherBox) otherBox.classList.add('on');
+          setTimeout(function () {
+            var t = document.getElementById('poll-other-time');
+            if (t) t.focus();
+          }, 60);
+        } else if (otherBox) {
+          otherBox.classList.remove('on');
+        }
+      });
+    }
+    if (canVote) document.getElementById('poll-go').onclick = function () { submitPoll(m.id); };
+  }
+
+  function submitPoll(mid) {
+    var picks = [].slice.call(document.querySelectorAll('input[name="poll-opt"]:checked')).map(function (x) { return x.value; });
+    var otherInput = document.getElementById('poll-other');
+    var otherOn = !!(otherInput && otherInput.checked);
+    var otherTime = otherOn ? String((document.getElementById('poll-other-time') || {}).value || '').trim() : '';
+    if (otherOn) {
+      if (!otherTime) {
+        toast('写清楚日期和时间');
+        var otherBox = document.getElementById('poll-other-box');
+        if (otherBox) otherBox.classList.add('on');
+        var otherText = document.getElementById('poll-other-time');
+        if (otherText) otherText.focus();
+        return;
+      }
+      picks = [];
+    } else if (!picks.length) { toast('先选一个时间'); return; }
+    var ta = document.getElementById('poll-comment');
+    var btn = document.getElementById('poll-go');
+    if (btn) { btn.disabled = true; btn.textContent = '提交中…'; }
+    fetch('/api/poll', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ name: me.name, sid: me.sid, token: me.token || '', meetingId: mid, optionIds: picks, otherTime: otherTime, comment: ta ? ta.value.trim() : '' })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) throw new Error(j.error || '投票失败');
+      mask.classList.remove('on');
+      load(me.name, me.sid, me.token);
+      toast(j.closed ? '投票已结束，时间已确认' : (otherOn ? '已提交期望时间' : (picks.length > 1 ? '已提交 ' + picks.length + ' 个时间段' : '投票已提交')));
+    }).catch(function (e) {
+      if (btn) { btn.disabled = false; btn.textContent = '提交投票'; }
+      var box = document.getElementById('poll-err');
+      if (box) box.innerHTML = '<div class="err"><div class="sm">' + esc(e.message || '网络不通') + '</div></div>';
+    });
+  }
+
+  function doCancelLeave(mid) {
+    var btn = document.getElementById('clgo');
+    if (btn) { btn.disabled = true; btn.textContent = '取消中…'; }
+    fetch('/api/leave', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ name: me.name, sid: me.sid, token: me.token || '', meetingId: mid, cancel: true })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (btn) { btn.disabled = false; btn.textContent = '确认取消'; }
+      if (!j.ok) throw new Error(j.error || '取消失败');
+      mask.classList.remove('on');
+      load(me.name, me.sid, me.token);
+      toast('已取消请假');
+    }).catch(function (e) {
+      if (btn) { btn.disabled = false; btn.textContent = '确认取消'; }
+      var box = document.getElementById('clerr');
+      if (box) box.innerHTML = '<div class="err"><div class="sm">' + esc(e.message || '网络不通') + '</div></div>';
+    });
+  }
+
+  function doLeave(mid) {
+    var ta = document.getElementById('ltext');
+    var text = ta ? ta.value.trim() : '';
+    if (!text) { if (ta) ta.focus(); return; }
+    var btn = document.getElementById('lgo');
+    if (btn) { btn.disabled = true; btn.textContent = '提交中…'; }
+    fetch('/api/leave', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ name: me.name, sid: me.sid, token: me.token || '', meetingId: mid, reason: text })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (btn) { btn.disabled = false; btn.textContent = '提交请假'; }
+      if (!j.ok) throw new Error(j.error || '提交失败');
+      mask.classList.remove('on');
+      load(me.name, me.sid, me.token);
+      toast('已提交请假，后台签到页会显示理由');
+    }).catch(function (e) {
+      if (btn) { btn.disabled = false; btn.textContent = '提交请假'; }
+      var box = document.getElementById('lerr');
+      if (box) box.innerHTML = '<div class="err"><div class="sm">' + esc(e.message || '网络不通') + '</div></div>';
+    });
+  }
+
+  function dutyBlock() {
+    var weeks = data.weeks || [];
+    if (!weeks.length) return '<div class="empty">未排班</div>';
+    var trs = [];
+    weeks.forEach(function (w) {
+      (w.shifts || []).forEach(function (s) {
+        var today = clockText().slice(0, 10);
+        var dm = s.done || null;
+        var miss = !!(dm && dm.confirmed && dm.result === 'miss');
+        var fb = s.mine && dm
+          ? '<div class="dutyfb">' + (dm.confirmed
+              ? '<b style="color:' + (miss ? 'var(--stamp)' : 'var(--ok)') + '">' + (miss ? '未值日' : '已值日') + '</b>'
+              : '已报完成，待确认') +
+            (dm.reply ? ' · 反馈：' + esc(dm.reply) : '') + '</div>'
+          : '';
+        var acts = '';
+        if (s.mine) {
+          var canOpenDuty = s.date === today || (dm && dm.confirmed);
+          acts = '<div class="duty-acts">' +
+            (canOpenDuty ? '<button class="mini" data-shift="' + esc(s.shiftId || '') + '">' +
+              (dm ? (dm.confirmed ? '查看记录' : '更新记录') : '记录值日') + '</button>' : '') +
+            '<button class="mini" data-date="' + esc(s.date) + '">申请调班</button></div>';
+        } else {
+          acts = '<span style="color:var(--ink3);font-size:12px">—</span>';
+        }
+        trs.push('<tr class="' + (s.mine ? 'mine ' : '') + (s.date === today ? 'today' : '') + '">' +
+          '<td class="num">' + esc(s.date.slice(5)) + '<br><span style="font-size:12px;color:var(--ink3)">' + esc(s.day) + '</span></td>' +
+          '<td class="duty-person">' + (s.name ? pWho(s.name, s.dept, s.role) : '<span style="color:var(--ink3)">—</span>') + fb + '</td>' +
+          '<td style="text-align:right">' + acts + '</td></tr>');
+      });
+    });
+    return '<table><colgroup><col style="width:17%"><col style="width:41%"><col style="width:42%"></colgroup>' +
+      '<thead><tr><th>日期</th><th>值班人</th><th style="text-align:right">操作</th></tr></thead>' +
+      '<tbody>' + trs.join('') + '</tbody></table>';
+  }
+
+  function reportsBlock() {
+    var list = data.reports || [];
+    var mineRows = list.length ? list.map(function (r) {
+      var cls = r.status === '处理完成' ? 'ok' : r.status === '处理中' ? 'brand' : 'warn';
+      return '<div class="card"><div class="m">' + esc(r.at) + '　<span class="tag ' + cls + '">' + esc(r.status) + '</span></div>' +
+        '<div class="m" style="color:var(--ink);margin-top:6px">' + esc(r.text) + '</div>' +
+        (r.reply ? '<div class="m" style="margin-top:6px;border-left:3px solid #C9E3D8;padding-left:8px">备注：' + esc(r.reply) + '</div>' : '') +
+        '</div>';
+    }).join('') : '<div class="empty">—</div>';
+
+    var pending = (data.pendingReports || []).filter(function (r) { return !r.mine; });
+    var pendingRows = pending.length ? pending.map(function (r) {
+      var cls = r.status === '处理中' ? 'brand' : 'warn';
+      return '<div class="card"><div class="m"><b style="color:var(--ink)">' + esc(r.name) + '</b>　' +
+        '<span class="tag brand">' + esc(r.deptName || '文体部') + '</span>　' +
+        '<span class="tag ' + cls + '">' + esc(r.status || '未处理') + '</span></div>' +
+        '<div class="m" style="color:var(--ink);margin-top:6px">' + esc(r.text) + '</div>' +
+        (r.reply ? '<div class="m" style="margin-top:6px;border-left:3px solid #C9E3D8;padding-left:8px">处理说明：' + esc(r.reply) + '</div>' : '') +
+        '<div class="m" style="margin-top:6px">' + esc(r.at) + '</div></div>';
+    }).join('') : '<div class="empty">—</div>';
+
+    return '<div class="q">要上报什么</div>' +
+      '<textarea id="rtext" placeholder="写清楚时间、设备、现象"></textarea>' +
+      '<div class="gap"></div>' +
+      '<button class="submit" id="rgo">提交</button>' +
+      '<div id="rerr"></div>' +
+      '<div class="wk-h" style="margin-top:20px">我提交过的</div>' + mineRows +
+      '<div class="wk-h" style="margin-top:20px">已上报</div>' + pendingRows;
+  }
+
+  function swapsBlock() {
+    var list = data.swaps || [];
+    if (!list.length) return '<div class="empty">—</div>';
+    return list.map(function (s) {
+      var cls = s.status === '已通过' ? 'ok' : s.status === '已驳回' ? 'stamp' : 'warn';
+      return '<div class="card"><div class="m">' + esc(s.date) + '　<span class="tag ' + cls + '">' + esc(s.status) + '</span></div>' +
+        (s.reason ? '<div class="m">' + esc(s.reason) + '</div>' : '') +
+        (s.reply ? '<div class="m" style="border-left:3px solid #C9E3D8;padding-left:8px">' + esc(s.reply) + '</div>' : '') +
+        '<div class="m" style="color:var(--ink3)">' + esc(s.at) + '</div></div>';
+    }).join('');
+  }
+
+  /* ---------- 分页 ---------- */
+  function curView() {
+    var h = String(location.hash || '').replace(/^#\/?/, '');
+    return h === 'duty' || h === 'report' || h === 'learn' ? h : 'meet';
+  }
+
+  function whoLine() {
+    return '<div class="who"><div><b>' + esc(me.name) + '</b><span class="role">' + esc(me.role || '') + '</span></div></div>' +
+      (errText ? '<div class="err" style="margin-top:14px"><div class="big">读取失败</div><div class="sm">' + esc(errText) + '</div></div>' : '');
+  }
+
+  function pTags(dept, role) {
+    var chief = /台长/.test(role || '');
+    var d = chief ? '台长' : dept === 'xw' ? '讯' : dept === 'jx' ? '像' : dept ? '体' : '';
+    var r = /副部长/.test(role || '') ? '副部' : /部长/.test(role || '') ? '部长' : '干事';
+    var rc = /副部长/.test(role || '') ? 'vice' : /部长/.test(role || '') ? 'lead' : 'mem';
+    return (d ? '<span class="pchip ' + d + (chief ? ' wide' : '') + '">' + d + '</span>' : '') +
+      (chief || !role ? '' : '<span class="pchip wide ' + rc + '">' + r + '</span>');
+  }
+  function pWho(name, dept, role) {
+    return '<span class="nm-fix">' + esc(name) + '</span>' + pTags(dept, role);
+  }
+
+  function dayGap(a, b) {
+    var t1 = new Date(a + 'T00:00:00').getTime(), t2 = new Date(b + 'T00:00:00').getTime();
+    return Math.round((t1 - t2) / 86400000);
+  }
+
+  function dutyNotice() {
+    var today = String((data && data.now) || '').slice(0, 10);
+    if (!today) return '';
+    var list = [];
+    ((data && data.weeks) || []).forEach(function (w) {
+      ((w.shifts) || []).forEach(function (s) {
+        if (s.mine && s.date >= today) list.push({ date: s.date, day: s.day, dept: w.deptName || '' });
+      });
+    });
+    if (!list.length) return '';
+    list.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    var next = list[0], gap = dayGap(next.date, today);
+    var urgent = gap <= 1;
+    var when = gap <= 0 ? '今天该你值班' : urgent ? '明天该你值班' : gap >= 7 ? '下周你值班' : '本周你值班';
+    return '<div class="duty-note' + (urgent ? ' urgent' : '') + '">' +
+      '<span><b>' + when + '</b>：' + esc(next.date.slice(5)) + ' ' + esc(next.day) + '</span>' +
+      '</div>';
+  }
+
+  function viewMeetings() {
+    var n = (data.meetings || []).filter(activityVisible).length;
+    return dutyNotice() +
+      '<div class="sec" style="margin-top:8px">' + (n ? '<div class="sec-h" style="justify-content:flex-start;padding:0;margin:0 0 5px"><span style="font-size:14px;color:var(--ink)">' + n + ' 场</span></div>' : '') + meetingsBlock() + '</div>';
+  }
+
+  function viewDuty() {
+    return '<div class="sec" style="margin-top:8px">' + dutyBlock() + '</div>' +
+      '<div class="sec"><div class="sec-h"><h2>我的调班申请</h2></div>' + swapsBlock() + '</div>';
+  }
+
+  function viewReport() {
+    return '<div class="sec" style="margin-top:8px">' + reportsBlock() + '</div>';
+  }
+
+  function viewLearn() {
+    function sec(title, note, rows) {
+      return '<div class="kb"><h3>' + title + '</h3>' +
+        (note ? '<div class="lead">' + note + '</div>' : '') +
+        '<dl>' + rows.map(function (r) {
+          return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>';
+        }).join('') + '</dl></div>';
+    }
+    return '<div class="sec" style="margin-top:8px">' +
+      '<div class="sub" style="text-align:left;margin:0 0 12px">按电视台官方媒体的标准来：画面稳、信息准、风格克制。先保证拍清楚、拍完整，再谈好看。</div>' +
+
+      sec('一、机位与参数', '开拍前 2 分钟把这几项定好，整场不要来回改。', [
+        ['分辨率与帧率', '日常 1080p、25p 或 50p；需要裁切或投大屏用 4K。同一场活动统一帧率，方便后期。'],
+        ['快门', '设为帧率的两倍：25p 用 1/50，50p 用 1/100。室内灯光下有频闪，就微调快门或换 50p。'],
+        ['光圈与景深', '常用 f/2.8–f/5.6；多人合影、会场全景收小到 f/5.6–f/8，保证前后都清楚。要虚化就开大光圈、拉长焦距、靠近主体。'],
+        ['ISO', '优先补光，尽量不超过 1600；暗环境先开大光圈，再升 ISO，宁可略暗也不要满屏噪点。'],
+        ['白平衡', '室外日光约 5600K，室内钨丝灯约 3200K，混合光先拍 10 秒白纸做参考。整场统一，后期省事。'],
+        ['ND 减光镜', '正午强光下想用大光圈或慢快门时加 ND8 / ND16，不要靠把 ISO 降到最低硬压。'],
+        ['对焦', '人物拍眼睛，用峰值辅助手动对焦；走动镜头提前跟焦。自动对焦在暗光、逆光容易拉风箱，正式拍摄少用。'],
+        ['收音', '机头麦只作参考。采访、发言用领夹麦或枪麦，戴耳机监听；手动电平，峰值控制在 -12dB 到 -6dB，别爆音。'],
+        ['稳定', '三脚架或独脚架优先。手持时双臂贴身体、屏息、用广角，少走路；电子防抖会裁画面，能上架子就别开。']
+      ]) +
+
+      sec('二、构图', '先站稳、再对准，画面干净比花样重要。', [
+        ['三分法', '打开九宫格，主体放在交叉点附近；人物视线方向多留空间，不要顶着画面边缘。'],
+        ['水平', '天地线、建筑边线、桌椅边线用网格对齐。画面歪是学生作品最明显的破绽。'],
+        ['景别', '远景交代环境，全景交代人与空间，中景讲故事，近景给情绪，特写给细节。一段内容里景别递进，别来回乱跳。'],
+        ['背景', '避开杂物、逆光窗户、抢眼招牌；人物头顶留白少于脚下，画面才不压抑。'],
+        ['轴线', '对话、运动保持 180° 轴线，反打机位放在同一侧；必须越轴时，用一个中性镜头过渡。'],
+        ['官方感', '少用大斜角、强逆光剪影、前景遮挡；主体完整、表情自然、信息可读。']
+      ]) +
+
+      sec('三、运镜', '能用固定镜头讲清楚，就不要动。', [
+        ['固定优先', '一条镜头只做一件事。会场的固定机位 + 特写补拍，比一条长镜头乱晃更稳。'],
+        ['摇与移', '起幅停 2 秒再动，速度均匀，落幅停稳；一次只朝一个方向，不要来回扫。'],
+        ['推拉', '只用于强调重点，一场活动用一两次就够，反复推拉会晕。'],
+        ['跟拍', '提前选好路线和落脚点，退着走要注意身后；人多时用广角，别让主体出画。'],
+        ['不要炫技', '环绕、甩镜、快速变焦、无人机穿楼这些镜头，除非内容确实需要，否则不用。']
+      ]) +
+
+      sec('四、后期', '剪辑是整理信息，不是加特效。', [
+        ['素材管理', '当天备份两份，按「日期 + 活动」建文件夹；原始素材不覆盖、不压缩转发。机器吃力时先做代理再剪。'],
+        ['剪辑', '先顺一遍内容，再精剪。切口放在动作完成或语气停顿处，去掉口头语、等待和重复；节奏服从信息，不堆快切。'],
+        ['调色', '先做一级校正：白平衡、曝光、对比、高光与阴影，把同一场景的多机位调统一；再做局部。肤色要自然，官方画面不套重滤镜，不追青橙、暗角、过饱和。'],
+        ['转场', '以硬切为主。叠化只用于时间或地点跨越；旋转、闪白、故障、推拉花式转场不用。'],
+        ['字幕', '统一用黑体（思源黑体 / 系统黑体），一屏一行，单行不超过 18 字；放底部安全区，不压人脸。人名、职务、部门逐条核对，标点统一，不留错字。'],
+        ['声音', '人声为主，音乐比人声低 6–10dB；只用自制或有授权的音乐；保留现场环境声，整体响度统一。'],
+        ['输出', 'H.264、1080p、帧率与拍摄一致、码率 10–20 Mbps；交片前从头到尾完整看一遍，确认没有黑帧、跳帧、错字幕。']
+      ]) +
+
+      sec('五、官方媒体底线', '', [
+        ['真实性', '不摆拍新闻现场、不补拍已经错过的关键过程、不改变事件顺序；剪辑不能剪掉改变语义的语境。'],
+        ['隐私与授权', '未成年人、病房、纠纷、个人信息入镜要先征得同意；不拍与内容无关的私密信息。'],
+        ['审核', '发布前核对人名职务、时间地点、领导排序和称谓；成片交给负责人过一遍再发。'],
+        ['归档', '原始素材和成片至少保留一个学期，方便复查和二次剪辑。']
+      ]) +
+      '</div>';
+  }
+
+  function paintNav() {
+    var v = curView();
+    var nav = document.getElementById('nav');
+    nav.hidden = !me;
+    [].forEach.call(nav.querySelectorAll('button'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-v') === v);
+    });
+  }
+
+
+  /* ---------- 值日记录 ---------- */
+  function compressPhoto(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\//.test(file.type || '')) { reject(new Error('请选择照片')); return; }
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          var scale = Math.min(1, 1280 / Math.max(w, h));
+          var cw = Math.round(w * scale), ch = Math.round(h * scale);
+          var c = document.createElement('canvas');
+          c.width = cw; c.height = ch;
+          var ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, cw, ch);
+          var q = 0.74, data = c.toDataURL('image/jpeg', q);
+          while (data.length > 900000 && q > 0.42) {
+            q -= 0.08;
+            data = c.toDataURL('image/jpeg', q);
+          }
+          if (data.length > 900000 && Math.max(cw, ch) > 960) {
+            var s2 = 960 / Math.max(cw, ch);
+            c.width = Math.round(cw * s2); c.height = Math.round(ch * s2);
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+            data = c.toDataURL('image/jpeg', 0.62);
+          }
+          URL.revokeObjectURL(url);
+          resolve(data);
+        } catch (e) {
+          URL.revokeObjectURL(url);
+          reject(new Error('照片处理失败，请重拍'));
+        }
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error('这张照片打不开，请用相机重拍'));
+      };
+      img.src = url;
+    });
+  }
+
+  function showDutyPhoto(id) {
+    if (!id) return;
+    var view = document.createElement('div');
+    view.className = 'photo-view on';
+    view.setAttribute('role', 'dialog');
+    view.setAttribute('aria-modal', 'true');
+    view.innerHTML = '<button class="pv-x" type="button" aria-label="关闭">×</button>' +
+      '<div class="pv-load"><span class="spinner"></span></div>' +
+      '<img alt="值日照片">';
+    function close() { if (view.parentNode) view.parentNode.removeChild(view); }
+    var img = view.querySelector('img');
+    img.onload = function () { view.querySelector('.pv-load').style.display = 'none'; img.style.opacity = '1'; };
+    img.onerror = function () { view.querySelector('.pv-load').style.display = 'none'; img.style.opacity = '1'; };
+    img.style.opacity = '0';
+    img.src = '/api/duty-photo?id=' + encodeURIComponent(id);
+    view.querySelector('.pv-x').onclick = close;
+    view.onclick = function (e) { if (e.target === view) close(); };
+    document.body.appendChild(view);
+    view.querySelector('.pv-x').focus();
+  }
+
+  function openDutyReport(key) {
+    var sh = null;
+    (data.weeks || []).forEach(function (w) {
+      (w.shifts || []).forEach(function (x) { if (!sh && x.shiftId === key) sh = x; });
+    });
+    if (!sh) return;
+    var dm = sh.done || null;
+    var locked = !!(dm && dm.confirmed);
+    var miss = !!(dm && dm.confirmed && dm.result === 'miss');
+    var today = String((data && data.now) || '').slice(0, 10) || clockText().slice(0, 10);
+    var canPhoto = sh.date === today && !locked;
+    if (sh.date !== today && !locked) { toast('只能提交或更新当天的值日记录'); return; }
+    var photos = [];
+    var uploading = false;
+    var photoBox = '<div class="duty-photo-head">现场照片' + (canPhoto ? '<span>仅当天可拍</span>' : '') + '</div>' +
+      '<div class="duty-photos" id="dphotos"></div>' +
+      (canPhoto
+        ? '<button class="btn duty-shot" id="dshot" type="button">拍照上传</button>' +
+          '<input id="dfile" type="file" accept="image/*" capture="environment" hidden>' +
+          '<div id="dphotoerr"></div>'
+        : '');
+
+    var confirmedBox = dm && dm.confirmed
+      ? '<div class="card"><div class="m">二次确认：<span class="tag ' + (miss ? 'stamp' : 'ok') + '">' + (miss ? '未值日' : '已值日') + '</span></div>' +
+        '<div class="m" style="color:var(--ink);margin-top:8px">' + (dm.text ? esc(dm.text) : '（未填写文字说明）') + '</div>' +
+        (dm.reply ? '<div class="m" style="margin-top:6px;border-left:3px solid #C9E3D8;padding-left:8px">管理员反馈：' + esc(dm.reply) + '</div>' : '') +
+        '</div>' + photoBox
+      : '<div class="q">今天的值日情况</div>' +
+        '<textarea id="dnote" placeholder="写一下完成情况，例如：地面已拖干净、设备已清点，一切正常">' + esc(dm ? dm.text : '') + '</textarea>' +
+        '<div class="gap"></div>' + photoBox +
+        '<div class="gap"></div>' +
+        '<div class="row"><button class="btn" id="dcancel">取消</button><button class="btn primary" id="dgo">' +
+        (dm ? '更新记录' : '提交记录') + '</button></div>' +
+        '<div id="derr"></div>';
+
+    sheetbox.innerHTML = '<h3>值日记录 · ' + esc(sh.date) + ' ' + esc(sh.day || '') + '</h3>' +
+      confirmedBox +
+      (locked ? '<div class="gap"></div><div class="row"><button class="btn" id="dcancel">关闭</button></div>' : '');
+    mask.classList.add('on');
+
+    var box = document.getElementById('dphotos');
+    if (box) box.onclick = function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('button[data-photo-id]') : null;
+      if (btn) showDutyPhoto(btn.getAttribute('data-photo-id'));
+    };
+    var shot = document.getElementById('dshot');
+    var input = document.getElementById('dfile');
+    function paintPhotos() {
+      var target = document.getElementById('dphotos');
+      if (!target) return;
+      if (!photos.length) {
+        target.innerHTML = '<div class="duty-photos-empty">' + (canPhoto ? '还没有照片，点下面拍照上传' : '暂无照片') + '</div>';
+      } else {
+        target.innerHTML = photos.map(function (p) {
+          return '<button type="button" class="duty-photo-btn" data-photo-id="' + esc(p.id) + '">' +
+            '<img src="/api/duty-photo?id=' + encodeURIComponent(p.id) + '" alt="值日照片" loading="lazy"></button>';
+        }).join('');
+      }
+      if (shot) {
+        shot.disabled = uploading || photos.length >= 3;
+        shot.textContent = photos.length >= 3 ? '已上传 3 张' : (uploading ? '上传中…' : '拍照上传');
+      }
+    }
+    function loadPhotos() {
+      var target = document.getElementById('dphotos');
+      if (target) target.innerHTML = '<div class="duty-photos-empty"><span class="spinner"></span>正在读取照片…</div>';
+      fetch('/api/duty-photo?shiftId=' + encodeURIComponent(key), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          photos = (j && j.ok && j.photos) || [];
+          paintPhotos();
+        })
+        .catch(function () {
+          var target = document.getElementById('dphotos');
+          if (target) target.innerHTML = '<div class="duty-photos-empty">照片读取失败</div>';
+        });
+    }
+    paintPhotos();
+    loadPhotos();
+
+    function photoError(msg) {
+      var el = document.getElementById('dphotoerr');
+      if (el) el.innerHTML = '<div class="err"><div class="sm">' + esc(msg) + '</div></div>';
+    }
+    function uploadPhoto(file) {
+      if (!file || uploading || photos.length >= 3) return;
+      uploading = true;
+      paintPhotos();
+      var err = document.getElementById('dphotoerr');
+      if (err) err.innerHTML = '';
+      compressPhoto(file).then(function (dataUrl) {
+        return fetch('/api/duty-photo', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ name: me.name, sid: me.sid, token: me.token || '', shiftId: key, dataUrl: dataUrl })
+        }).then(function (r) { return r.json(); });
+      }).then(function (j) {
+        uploading = false;
+        if (!j || !j.ok) throw new Error((j && j.error) || '上传失败');
+        photos.push({ id: j.id, at: j.at });
+        paintPhotos();
+      }).catch(function (e) {
+        uploading = false;
+        paintPhotos();
+        photoError((e && e.message) || '上传失败，请重试');
+      });
+    }
+    if (shot && input) {
+      shot.onclick = function () { input.click(); };
+      input.onchange = function () {
+        var f = input.files && input.files[0];
+        input.value = '';
+        uploadPhoto(f);
+      };
+    }
+
+    var cancel = document.getElementById('dcancel');
+    if (cancel) cancel.onclick = function () { mask.classList.remove('on'); };
+    var go = document.getElementById('dgo');
+    if (go) go.onclick = function () {
+      var text = document.getElementById('dnote').value.trim();
+      if (!text && !photos.length) { document.getElementById('dnote').focus(); return; }
+      if (uploading) { photoError('照片还在上传，稍等一下'); return; }
+      if (!text) text = '已上传现场照片';
+      var btn = this; btn.disabled = true; btn.textContent = '提交中…';
+      fetch('/api/duty', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ name: me.name, sid: me.sid, token: me.token || '', shiftId: key, text: text })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.ok) throw new Error(j.error || '提交失败');
+        mask.classList.remove('on');
+        load(me.name, me.sid, me.token);
+        toast('已提交，等管理员确认');
+      }).catch(function (e) {
+        btn.disabled = false; btn.textContent = dm ? '更新记录' : '提交记录';
+        document.getElementById('derr').innerHTML = '<div class="err"><div class="sm">' + esc(e.message || '网络不通') + '</div></div>';
+      });
+    };
+  }
+
+  /* ---------- 调班弹层 ---------- */
+  function openSwap(date) {
+    sheetbox.innerHTML = '<h3>' + esc(date) + ' 调班申请</h3>' +
+      '<textarea id="sreason" placeholder="说明一下原因，例如有课、考试"></textarea>' +
+      '<div class="gap"></div>' +
+      '<div class="row"><button class="btn" id="scancel">取消</button><button class="btn primary" id="sgo">提交申请</button></div>' +
+      '<div id="serr"></div>';
+    mask.classList.add('on');
+    document.getElementById('scancel').onclick = function () { mask.classList.remove('on'); };
+    document.getElementById('sgo').onclick = function () {
+      var reason = document.getElementById('sreason').value.trim();
+      var btn = this; btn.disabled = true;
+      fetch('/api/swap', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ name: me.name, sid: me.sid, token: me.token || '', date: date, reason: reason })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        btn.disabled = false;
+        if (!j.ok) throw new Error(j.error || '提交失败');
+        mask.classList.remove('on');
+        load(me.name, me.sid, me.token);
+        toast('已提交，等管理员审批');
+      }).catch(function (e) {
+        btn.disabled = false;
+        document.getElementById('serr').innerHTML = '<div class="err"><div class="sm">' + esc(e.message || '网络不通') + '</div></div>';
+      });
+    };
+  }
+
+  function toast(text) {
+    var t = document.createElement('div');
+    t.textContent = text;
+    t.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:28px;background:#16201C;color:#fff;' +
+      'font-size:14px;padding:10px 16px;border-radius:8px;z-index:60;max-width:80%;text-align:center';
+    document.body.appendChild(t);
+    setTimeout(function () { document.body.removeChild(t); }, 1800);
+  }
+
+  function render() {
+    var sheet = document.querySelector('.sheet');
+    if (sheet) sheet.classList.toggle('logged', !!me);
+    document.body.classList.toggle('login-mode', !me);
+    document.getElementById('logoutBtn').hidden = !me;
+    document.getElementById('scanBtn').hidden = !me;
+    paintNav();
+    if (!me) { hideBootSkeleton(); goLogin(errText || ''); return; }
+    removeLoginAura();
+    var v = curView();
+    app.innerHTML = whoLine() + (v === 'duty' ? viewDuty() : v === 'report' ? viewReport() : v === 'learn' ? viewLearn() : viewMeetings());
+    [].forEach.call(app.querySelectorAll('.mini, .cta'), function (b) {
+      var mid = b.getAttribute('data-mid');
+      if (mid) { b.onclick = function () { openShoot(mid); }; return; }
+      var sk = b.getAttribute('data-shift');
+      if (sk) { b.onclick = function () { openDutyReport(sk); }; return; }
+      var lv = b.getAttribute('data-leave');
+      if (lv) { b.onclick = function () { openLeave(lv); }; return; }
+      var cl = b.getAttribute('data-cancel-leave');
+      if (cl) { b.onclick = function () { openCancelLeave(cl); }; return; }
+      var pollId = b.getAttribute('data-poll');
+      if (pollId) { b.onclick = function () { openPoll(pollId); }; return; }
+      b.onclick = function () { openSwap(b.getAttribute('data-date')); };
+    });
+    var rgo = document.getElementById('rgo');
+    if (rgo) rgo.onclick = function () {
+      var text = document.getElementById('rtext').value.trim();
+      if (!text) { document.getElementById('rtext').focus(); return; }
+      var btn = this; btn.disabled = true; btn.textContent = '提交中…';
+      fetch('/api/report', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ name: me.name, sid: me.sid, token: me.token || '', text: text })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        btn.disabled = false; btn.textContent = '提交';
+        if (!j.ok) throw new Error(j.error || '提交失败');
+        load(me.name, me.sid, me.token);
+        toast('已提交，管理员处理后会有结果');
+      }).catch(function (e) {
+        btn.disabled = false; btn.textContent = '提交';
+        document.getElementById('rerr').innerHTML = '<div class="err"><div class="sm">' + esc(e.message || '网络不通') + '</div></div>';
+      });
+    };
+    requestAnimationFrame(hideBootSkeleton);
+  }
+
+  function memberSig(j) {
+    return JSON.stringify({
+      me: j.me,
+      meetings: j.meetings,
+      weeks: j.weeks,
+      reports: j.reports,
+      pendingReports: j.pendingReports,
+      swaps: j.swaps,
+      day: String((j.now || '').slice(0, 10))
+    });
+  }
+
+  function memberAutoTick() {
+    if (!me || busy || document.hidden) return;
+    if (mask && mask.classList.contains('on')) return;
+    var ae = document.activeElement;
+    if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
+    var rt = document.getElementById('rtext');
+    if (rt && String(rt.value || '').trim()) return;
+    var name = me.name, sid = me.sid, token = me.token || '';
+    if (!name || !sid) return;
+    var url = '/api/member?name=' + encodeURIComponent(name) + '&sid=' + encodeURIComponent(sid) +
+      '&token=' + encodeURIComponent(token);
+    fetch(url, { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) {
+          if (j && j.kicked) kickout(j.error);
+          return;
+        }
+        if (checkBuild(j.build)) return;
+        stampRefresh();
+        var sig = memberSig(j);
+        if (sig === lastMemberSig) { data.now = j.now; return; }
+        var y = window.scrollY;
+        j.me.token = j.token || token;
+        me = j.me; data = j;
+        lastMemberSig = sig;
+        render();
+        window.scrollTo(0, y);
+      }).catch(function () { });
+  }
+
+  [].forEach.call(document.getElementById('nav').querySelectorAll('button'), function (b) {
+    var handledAt = 0;
+    var goNav = function () {
+      var v = b.getAttribute('data-v');
+      if (location.hash === '#/' + v) { render(); return; }
+      location.hash = '#/' + v;
+    };
+    // 手机浏览器（如夸克）会先做双击缩放判定再派发 click，且不一定派发 pointer 事件，
+    // 表现就是「有按下高亮但页面不切」。改为触摸一开始就切页，click 只作桌面兜底并去重。
+    b.addEventListener('touchstart', function () {
+      handledAt = Date.now();
+      goNav();
+    }, { capture: true, passive: true });
+    b.onclick = function () {
+      if (Date.now() - handledAt < 900) return;   // 触摸时已处理
+      goNav();
+    };
+  });
+  window.addEventListener('hashchange', function () { if (me) render(); });
+
+  startClock();
+  setInterval(memberAutoTick, 60000);
+  setInterval(updatePollRemain, 30000);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) memberAutoTick();
+  });
+  // 从后台恢复、页面重新获得焦点或从往返缓存恢复时立即补一次刷新；
+  // 后台计时器会被浏览器节流，不能只依赖 60 秒定时器。
+  window.addEventListener('focus', function () { if (!document.hidden) memberAutoTick(); });
+  window.addEventListener('pageshow', function (e) { if (!document.hidden && !e.persisted) memberAutoTick(); });
+  var b = saved();
+  if (b && b.name && b.sid) {
+    showBootSkeleton();
+    if (b.token) load(b.name, b.sid, b.token);
+    else login(b.name, b.sid);
+  } else render();
+})();
+</script>
+<script>
+(function(){
+  function warm(){
+    try{
+      if(navigator.connection&&navigator.connection.saveData) return;
+      if(!document.getElementById('go')) return;
+      var l=document.createElement('link');
+      l.rel='prefetch'; l.href='/admin';
+      document.head.appendChild(l);
+    }catch(e){}
+  }
+  if(document.readyState==='complete') warm(); else window.addEventListener('load',warm,{once:true});
+})();
+</script>
+<script>
+(function(){
+  var KEY = 'xqd_guide_member_seen_20261130';
+  var COOKIE = 'xqd_gmem_seen';
+  // 旧版本按日期换 key，历史上“看过”的记录散在那几个键里；先认一下再清掉，避免老设备又弹一遍。
+  var legacySeen = false;
+  try{
+    if(localStorage.getItem('xqd_guide_member_reset_20261119') ||
+       localStorage.getItem('xqd_guide_member_20261114') ||
+       localStorage.getItem('xqd_guide_member_reset_20261114')) legacySeen = true;
+  }catch(e){}
+  try{ localStorage.removeItem('xqd_guide_member_reset_20261119'); }catch(e){}
+  try{ localStorage.removeItem('xqd_guide_member_20261114'); }catch(e){}
+  try{ localStorage.removeItem('xqd_guide_member_reset_20261114'); }catch(e){}
+  // localStorage 在夸克、无痕、“退出即清”这类环境里会被抹掉，所以 cookie 与 sessionStorage 各留一份兜底。
+  function mark(){
+    try{ localStorage.setItem(KEY, '1'); }catch(e){}
+    try{ sessionStorage.setItem(KEY, '1'); }catch(e){}
+    try{ document.cookie = COOKIE + '=1; path=/; max-age=34560000; SameSite=Lax'; }catch(e){}
+  }
+  function seen(){
+    var v = legacySeen;
+    try{ if(localStorage.getItem(KEY)) v = true; }catch(e){}
+    try{ if(sessionStorage.getItem(KEY)) v = true; }catch(e){}
+    try{ if(new RegExp('(^|;\\s*)' + COOKIE + '=1').test(document.cookie)) v = true; }catch(e){}
+    if(v) mark();
+    return v;
+  }
+  function show(){
+    if(seen()) return;
+    if(document.getElementById('xqd-guide-frame')) return;
+    // 加载过渡：先盖一层半透明的提示，等引导真的画出来了再整块淡入，避免中间那段纯黑被当成卡死。
+    var veil = document.createElement('div');
+    veil.id = 'xqd-guide-veil';
+    veil.style.cssText = 'position:fixed;inset:0;z-index:2147483645;background:rgba(14,22,33,.42);opacity:0;transition:opacity .18s ease;pointer-events:none;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)';
+    var spin = document.createElement('div');
+    spin.style.cssText = 'position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid rgba(255,255,255,.22);border-top-color:#4fd1c5;animation:xqd-guide-spin .9s linear infinite';
+    veil.appendChild(spin);
+    var st = document.createElement('style');
+    st.textContent = '@keyframes xqd-guide-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion: reduce){#xqd-guide-veil *{animation:none}}';
+    document.head.appendChild(st);
+
+    var f = document.createElement('iframe');
+    f.id = 'xqd-guide-frame';
+    f.title = '成员新手引导';
+    // 用不带 .html 的地址（省掉一次 308 跳转），并带上版本号避开手机里的旧缓存。
+    f.src = '/guide-member-20261114?embed=1&v=383';
+    f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483646;background:transparent;opacity:0;transition:opacity .22s ease';
+    var ready = false, guard = 0, watchdog = 0, revealed = false;
+    function clearAll(){
+      if(guard){ clearTimeout(guard); guard = 0; }
+      if(watchdog){ clearTimeout(watchdog); watchdog = 0; }
+    }
+    function reveal(){
+      if(revealed) return;
+      revealed = true;
+      f.style.opacity = '1';
+      veil.style.opacity = '0';
+      setTimeout(function(){ if(veil.parentNode) veil.parentNode.removeChild(veil); }, 260);
+    }
+    function done(){
+      clearAll();
+      if(ready) mark();
+      window.removeEventListener('message', onMsg);
+      f.style.opacity = '0';
+      veil.style.opacity = '0';
+      setTimeout(function(){
+        if(f.parentNode) f.parentNode.removeChild(f);
+        if(veil.parentNode) veil.parentNode.removeChild(veil);
+        if(st.parentNode) st.parentNode.removeChild(st);
+      }, 220);
+      try{ document.body.focus(); }catch(err){}
+    }
+    function onMsg(e){
+      if(!e || e.source !== f.contentWindow || !e.data) return;
+      if(e.data.type === 'xqd-guide-ready'){ ready = true; clearAll(); reveal(); mark(); return; }
+      if(e.data.type === 'xqd-guide-done') done();
+    }
+    window.addEventListener('message', onMsg);
+    // 引导页加载完再给它 6 秒绑定按钮，绑不上就这一轮先放弃，别无限盖着。
+    f.addEventListener('load', function(){
+      if(ready) return;
+      if(watchdog) clearTimeout(watchdog);
+      watchdog = setTimeout(function(){ if(!ready) done(); }, 6000);
+    });
+    guard = setTimeout(function(){ if(!ready) done(); }, 25000);
+    document.body.appendChild(veil);
+    document.body.appendChild(f);
+    requestAnimationFrame(function(){ veil.style.opacity = '1'; });
+  }
+  window.xqdShowMemberGuide = show;
+})();
+</script>
+</body>
+</html>

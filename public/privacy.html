@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>隐私政策 · 电视台</title>
+<link rel="canonical" href="https://xqd-tv.pages.dev/privacy">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#EDF2F6; --card:#FFFFFF; --ink:#14202E; --ink2:#57657A; --ink3:#8B96A8;
+  --line:#DCE3EE; --fill:#F3F6FB; --brand:#163E6B;
+  --sans:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Hiragino Sans GB","Source Han Sans SC",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --bg:#1E1E1E; --card:#343D4A; --ink:#E8EFF8; --ink2:#ADB9C9; --ink3:#7D8B9E;
+    --line:#2B3747; --fill:#202B39; --brand:#8AB4E8;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-text-size-adjust:100%}
+body{min-height:100vh;padding:22px 14px 40px;line-height:1.75}
+.wrap{width:min(760px,100%);margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 2px 14px}
+.brand{display:inline-flex;align-items:center;gap:9px;color:var(--brand);font-size:14px;font-weight:700;letter-spacing:.02em;text-decoration:none}
+.brand svg{width:22px;height:26px;flex:0 0 auto}
+.top-link{color:var(--ink3);font-size:12px;text-decoration:underline;text-underline-offset:2px}
+.top-link:hover{color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:30px 28px;box-shadow:0 10px 32px rgba(16,24,40,.10)}
+h1{margin:0 0 6px;font-size:26px;line-height:1.3;letter-spacing:-.01em}
+.meta{margin:0 0 24px;color:var(--ink3);font-size:12px}
+h2{margin:26px 0 8px;font-size:16px;line-height:1.45;letter-spacing:.01em}
+h2:first-of-type{margin-top:0}
+p{margin:0 0 10px;color:var(--ink2);font-size:14px}
+ul{margin:0 0 10px;padding-left:1.25em;color:var(--ink2);font-size:14px}
+li{margin:0 0 6px}
+a{color:var(--brand)}
+a:hover{text-decoration-thickness:2px}
+.note{margin-top:22px;padding:13px 15px;background:var(--fill);border:1px solid var(--line);border-radius:12px;color:var(--ink2);font-size:13px}
+.foot{margin:18px 2px 0;display:flex;justify-content:space-between;gap:16px;color:var(--ink3);font-size:12px}
+.foot a{color:var(--ink3)}
+@media (max-width:520px){
+  body{padding:14px 10px 28px}
+  .card{padding:24px 18px;border-radius:20px}
+  h1{font-size:23px}
+  .top{margin-bottom:10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="/login" aria-label="返回电视台登录">
+      <svg viewBox="0 0 100 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="32" width="52" height="44" rx="6"/><path d="M70 44.8 L85 40.6 Q88 39.8 88 42.8 L88 65.2 Q88 68.2 85 67.4 L70 63.2"/><path d="M38.00 49.40 Q38.00 46.00 40.95 47.69 L49.05 52.31 Q52.00 54.00 49.05 55.69 L40.95 60.31 Q38.00 62.00 38.00 58.60 Z"/><path d="M32 76 L24 104"/><path d="M56 76 L64 104"/></svg>
+      电视台
+    </a>
+    <a class="top-link" href="/login">返回登录</a>
+  </div>
+
+  <main class="card">
+    <h1>隐私政策</h1>
+    <p class="meta">最后更新：2026 年 11 月 15 日</p>
+
+    <p>本政策适用于电视台工作台的登录页、成员端和管理端（<strong>xqd-tv</strong>）。我们只处理完成身份核对、登录和工作台功能所必需的信息。</p>
+
+    <h2>我们收集哪些信息</h2>
+    <ul>
+      <li><strong>登录身份信息</strong>：成员姓名、学号；管理员部门、部门口令。部门口令在登录时发送到服务器校验，浏览器可能在本地记住它以便自动恢复登录。</li>
+      <li><strong>设备与会话信息</strong>：随机生成的设备标识、登录令牌、登录时间、会话有效期。它们用于识别登录设备、维持会话和替换失效会话。</li>
+      <li><strong>工作台业务数据</strong>：排班、活动、签到、请假、调班、投票等由电视台成员和管理员录入的数据。</li>
+      <li><strong>人机验证信息</strong>：登录提交时，Cloudflare Turnstile 会处理验证令牌及必要的浏览器/设备技术信息；服务器还会把访问来源 IP 一并提交给 Cloudflare 用于验证。</li>
+    </ul>
+
+    <h2>这些信息用来做什么</h2>
+    <p>用于核对成员或管理员身份、创建和维护登录会话、区分不同设备、显示与本人相关的工作台内容、保障登录接口不被自动化脚本滥用，以及处理电视台内部的工作安排。</p>
+    <p>我们不会出售个人信息，也不会把这些信息用于广告投放或与本工作台无关的用途。</p>
+
+    <h2>保存在哪里、保存多久</h2>
+    <p>登录信息、业务数据和会话记录保存在 Cloudflare Pages、D1 数据库及相关存储中；浏览器会在本地保存登录表单和会话信息，方便下次打开时恢复。登录令牌在系统设定的有效期内保存，过期、退出登录或被新设备替换后失效。业务台账由电视台按其工作安排管理。</p>
+
+    <h2>与谁共享</h2>
+    <p>除完成托管、数据库、存储和人机验证所必需的服务商（Cloudflare）外，我们不会向无关第三方提供个人信息。法律法规另有要求，或为处理安全事件所必需时除外。</p>
+
+    <h2>Cloudflare Turnstile</h2>
+    <p>登录提交、以及从签到页点「进入个人端」时，都会使用 Cloudflare Turnstile 的静默人机验证。Turnstile 可能处理 IP 地址、浏览器与设备信号、验证令牌等信息，用于判断请求是否来自自动化脚本。其处理规则见 Cloudflare 的 <a href="https://www.cloudflare.com/en-gb/turnstile-privacy-policy" target="_blank" rel="noopener noreferrer">Turnstile Privacy Addendum</a>。</p>
+
+    <h2>你的权利</h2>
+    <p>你可以向电视台台长申请查询、更正或删除与你有关的登录信息和业务数据；也可以在浏览器中清除本站的本地存储，以移除本机保存的登录表单和会话。清除后需要重新登录。</p>
+
+    <h2>安全与更新</h2>
+    <p>我们通过 HTTPS、登录校验、会话令牌和访问控制保护信息，但任何系统都无法保证绝对安全。政策发生重要变化时，会在本页更新并调整“最后更新”日期。</p>
+
+    <div class="note">如对本站的个人信息处理有疑问，请通过电视台台长联系；涉及 Cloudflare Turnstile 的问题，也可参考上方 Turnstile Privacy Addendum 中的联系方式。</div>
+  </main>
+
+  <div class="foot">
+    <span>电视台工作台</span>
+    <a href="/login">返回登录</a>
+  </div>
+</div>
+</body>
+</html>

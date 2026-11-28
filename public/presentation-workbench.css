@@ -1,0 +1,94 @@
+html[data-presentation] {
+  color-scheme: light;
+  --paper: #eef3f7;
+  --ink: #172a3a;
+  --ink2: #486579;
+  --ink3: #526b7c;
+  --line: #d8e2e9;
+  --line2: #e6edf2;
+  --brand: #185c85;
+  --brand-solid: #185c85;
+  --brand2: #133450;
+  --brand-d: #133450;
+  --sans: "Microsoft YaHei", "PingFang SC", sans-serif;
+  --serif: var(--sans);
+}
+html[data-presentation] body,
+html[data-presentation] .shell,
+html[data-presentation] .main { background: #eef3f7 !important; }
+html[data-presentation] .rail { background: #133450; }
+html[data-presentation] .nav .on { background: #26567a; color: #fff; }
+html[data-presentation] .ph h1 { font-size: 30px; font-weight: 750; }
+html[data-presentation] .panel { border-radius: 14px; box-shadow: 0 4px 12px #1c46600e; }
+html[data-presentation] .presentation-ripple {
+  position: fixed; z-index: 2147483647; width: 94px; height: 94px; border-radius: 50%;
+  pointer-events: none; border: 4px solid #009599; background: #38d9d124;
+  box-shadow: 0 0 0 2px #fff, inset 0 0 0 2px #fff8;
+}
+html[data-presentation] .mcard { border-bottom-color: #e4edf2; }
+html[data-presentation] .rail-out,
+html[data-presentation] .rail-out2,
+html[data-presentation] .rail-stamp,
+html[data-presentation] .rail-stamp--mobile,
+html[data-presentation] #logoutBtn,
+html[data-presentation] #refreshStamp { display: none !important; }
+html[data-presentation] .sheet { margin: 0 auto; border: none; box-shadow: none; }
+html[data-presentation] .sheet.logged header { padding-top: 14px; }
+html[data-presentation] .focus-row,
+html[data-presentation] .focus-row > td { background: #d7f2ea !important; }
+html[data-presentation] .focus-row { box-shadow: inset 4px 0 #236e67; }
+html[data-presentation] .focus-control { outline: 3px solid #177b73; outline-offset: 3px; }
+html[data-presentation] .receipt-transit > td { opacity: .24; border-top: 1px dashed #6ea5a0; }
+html[data-presentation] .receipt-destination {
+  min-height: 120px; padding: 16px; border: 1px solid #8dd4bf;
+}
+html[data-presentation] .receipt-destination .m { font-size: 17px; }
+html[data-presentation] .receipt-destination .tag { font-size: 17px; }
+html[data-presentation] .archive-proof {
+  padding: 12px 14px; color: #176552; background: #e2f6ee;
+  border-left-color: #258270; font-size: 22px; font-weight: 700;
+}
+html[data-presentation] .main .wrap { max-width: min(1450px, 100%); }
+html[data-presentation] .screen-dashboard .shell { grid-template-columns: 255px minmax(0, 1fr); }
+html[data-presentation] .screen-dashboard .main { padding: 58px 64px 34px; background: #dceaf3 !important; }
+html[data-presentation] .screen-dashboard .main .wrap { max-width: none; }
+html[data-presentation] .screen-dashboard .rail {
+  background: linear-gradient(158deg, #16516b, #102844 63%, #07192c);
+}
+html[data-presentation] .screen-dashboard .rail .brand { padding-top: 36px; padding-bottom: 20px; }
+html[data-presentation] .screen-dashboard .rail .nav { padding-inline: 16px; }
+html[data-presentation] .screen-dashboard .rail .nav a { font-size: 18px; min-height: 56px; }
+html[data-presentation] .screen-dashboard .ph {
+  padding: 32px 34px; margin: 0 0 24px; border-radius: 19px;
+  background: linear-gradient(110deg, #173b59, #235d6a); color: #f3f9ff;
+}
+html[data-presentation] .screen-dashboard .ph h1 { font-size: 48px; }
+html[data-presentation] .screen-dashboard .ph .sub { color: #acd8e4; font-size: 18px; }
+html[data-presentation] .screen-grid {
+  display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+  grid-template-areas: "schedule alerts" "schedule duty" "week week";
+  grid-template-rows: minmax(216px,auto) minmax(180px,auto) auto; gap: 21px;
+}
+html[data-presentation] .screen-grid [data-area="schedule"] { grid-area: schedule; }
+html[data-presentation] .screen-grid [data-area="alerts"] { grid-area: alerts; }
+html[data-presentation] .screen-grid [data-area="duty"] { grid-area: duty; }
+html[data-presentation] .screen-grid [data-area="week"] { grid-area: week; }
+html[data-presentation] .screen-grid section {
+  min-width: 0; padding: 0 18px 18px; border-radius: 20px; background: white; box-shadow: 0 12px 28px #163d5912;
+}
+html[data-presentation] .screen-grid .sec-title { padding: 13px 4px 10px; }
+html[data-presentation] .screen-grid .sec-title h2, html[data-presentation] .screen-grid .panel-h h3 { font-size: 21px; }
+html[data-presentation] .screen-grid section .panel { margin: 0; border-color: #e9f1f5; box-shadow: none; }
+html[data-presentation] .screen-grid .mcard--upcoming { min-height: 64px; }
+html[data-presentation] .screen-grid [data-area="week"] { margin: 0; border-radius: 20px; padding: 7px 10px 11px; }
+html[data-presentation] #qrMask.on { background: #10283ae0; }
+html[data-presentation] #qrMask.on svg { border-radius: 14px; }
+html[data-presentation] *, html[data-presentation] *::before, html[data-presentation] *::after {
+  animation-duration: 0s !important;
+  transition-duration: 0s !important;
+  scroll-behavior: auto !important;
+}
+@media (min-width: 900px) {
+  html[data-presentation] .shell { grid-template-columns: 195px minmax(0, 1fr); }
+  html[data-presentation] .main { padding-inline: 24px; }
+}

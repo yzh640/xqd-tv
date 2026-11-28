@@ -1,0 +1,17 @@
+name = "xqd-tv"
+pages_build_output_dir = "public"
+compatibility_date = "2026-11-01"
+
+# 全台后台：整份台账存在这个 D1 库里；绑定变量名必须是 DB（接口代码里写死的）
+[[d1_databases]]
+binding = "DB"
+database_name = "xqd-tv"
+database_id = "9c565342-38bb-4ffb-b418-ed29f350f060"
+# Pages 发布 Functions 时必须提供预览库映射，否则会报
+# binding DB of type d1 failed to generate；本项目预览也指向同一库
+preview_database_id = "9c565342-38bb-4ffb-b418-ed29f350f060"
+
+# 值日现场照片存 R2；D1 只留 id / 排班 / 时间等元数据
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "xqd-tv-photos"

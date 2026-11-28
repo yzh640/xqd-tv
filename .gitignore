@@ -1,0 +1,13 @@
+/.env
+/.env.*
+!/.env.example
+/data/
+/.wrangler/
+/node_modules/
+**/node_modules/
+**/__pycache__/
+*.bak_*
+/制作工程/public/clips/
+/制作工程/review/
+/制作工程/src/timeline.mjs
+/参赛成片/

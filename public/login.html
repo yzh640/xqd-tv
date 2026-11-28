@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#163E6B">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="电视台">
+<script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('/sw.js').catch(function(){})}catch(e){}};</script>
+<title>登录 · 电视台</title>
+<link rel="preconnect" href="https://challenges.cloudflare.com">
+<link rel="privacy-policy" href="/privacy">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22%23163E6B%22%2F%3E%3Cg%20transform%3D%22translate%282.75%2C-1%29%20scale%280.25%29%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2218%22%20y%3D%2232%22%20width%3D%2252%22%20height%3D%2244%22%20rx%3D%226%22%2F%3E%3Cpath%20d%3D%22M70%2044.8%20L85%2040.6%20Q88%2039.8%2088%2042.8%20L88%2065.2%20Q88%2068.2%2085%2067.4%20L70%2063.2%22%2F%3E%3Cpath%20d%3D%22M38%2049.4%20Q38%2046%2040.95%2047.69%20L49.05%2052.31%20Q52%2054%2049.05%2055.69%20L40.95%2060.31%20Q38%2062%2038%2058.6%20Z%22%2F%3E%3Cpath%20d%3D%22M32%2076%20L24%20104%22%2F%3E%3Cpath%20d%3D%22M56%2076%20L64%20104%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#EDF2F6; --card:#FFFFFF; --ink:#14202E; --ink2:#57657A; --ink3:#8B96A8;
+  --line:#DCE3EE; --fill:#F3F6FB; --brand:#163E6B; --brand-d:#0B2A4C; --stamp:#C8342A;
+  --radius:24px;
+  --sans:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Hiragino Sans GB","Source Han Sans SC",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --bg:#1E1E1E; --card:#343D4A; --ink:#E8EFF8; --ink2:#ADB9C9; --ink3:#7D8B9E;
+    --line:#2B3747; --fill:#202B39; --brand:#2B5C91; --brand-d:#071320; --stamp:#F0897B;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;display:flex;align-items:flex-start;justify-content:center;padding:16px 12px;overflow-x:hidden;overflow-y:auto;background:var(--bg)}
+.login-aura{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+#sandCv{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges;transition:opacity .25s ease}
+
+/* 右上角：开/关流沙 */
+.sand-toggle{position:absolute;top:12px;right:14px;z-index:6;display:inline-flex;align-items:center;
+  height:30px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--fill);color:var(--ink3);
+  font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.02em;cursor:pointer;
+  transition:background .2s,color .2s,border-color .2s}
+.sand-toggle:hover{color:var(--ink);border-color:var(--ink3)}
+.sand-toggle:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.stage{position:relative;z-index:2;width:min(440px,calc(100vw - 24px));height:400px;margin:auto;perspective:1400px}
+.flip{position:absolute;inset:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;will-change:transform}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius);background-color:var(--card);box-shadow:0 10px 32px rgba(16,24,40,.10);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face-clip{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;border-radius:inherit}
+.face.frost{background-color:rgba(255,255,255,.12);border-color:rgba(255,255,255,.32);box-shadow:0 22px 56px rgba(16,24,40,.12),inset 0 1px 0 rgba(255,255,255,.34);-webkit-backdrop-filter:blur(10px) saturate(1.35);backdrop-filter:blur(10px) saturate(1.35)}
+@media (prefers-color-scheme:dark){.face.frost{background-color:rgba(52,61,74,.16);border-color:rgba(173,185,201,.16);box-shadow:0 22px 56px rgba(0,0,0,.40),inset 0 1px 0 rgba(255,255,255,.05)}}
+@media (prefers-color-scheme:dark){.face{box-shadow:0 18px 42px rgba(0,0,0,.42)}}
+.face.back{transform:rotateY(180deg);-webkit-transform:rotateY(180deg)}
+@supports (-webkit-touch-callout:none){.face{overflow:visible}}
+.face-head{display:flex;align-items:center;gap:6px;padding:18px 22px 0;color:var(--ink2);font-size:14px;letter-spacing:.02em}
+.face-logo{width:22px;height:27px;flex:0 0 22px;stroke:currentColor}
+.face-body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:0 28px 44px}
+h1{font-size:23px;font-weight:600;text-align:center;letter-spacing:.02em;margin:0 0 14px;font-family:var(--sans)}
+.q{font-size:16px;font-weight:600;margin:0 0 8px;display:flex;gap:4px}
+.req{color:var(--stamp)}
+input,select{width:100%;height:48px;font-family:inherit;font-size:16px;color:var(--ink);background:var(--fill);border:1px solid transparent;border-radius:12px;padding:14px;outline:none}
+select{padding:0 14px;cursor:pointer}
+input:focus,select:focus{border-color:#BFD3CD;background:#fff}
+@media (prefers-color-scheme:dark){input:focus,select:focus{border-color:#4A6A7A;background:#263443}}
+.gap{height:14px}
+.submit{width:100%;height:46px;border:0;border-radius:12px;background:var(--brand);color:#fff;font-family:inherit;font-size:16px;font-weight:600;letter-spacing:.04em;cursor:pointer}
+.submit:active{background:var(--brand-d)}
+.submit[disabled]{opacity:.62;cursor:default}
+.err{min-height:18px;margin-top:8px;font-size:12px;line-height:1.45;color:var(--stamp);text-align:center}
+.face-foot{position:absolute;left:0;right:0;bottom:14px;display:flex;align-items:center;justify-content:center;gap:16px;padding:0 22px;font-size:12px}
+.linkish{background:none;border:0;padding:0;color:var(--ink3);font-size:12px;text-decoration:underline;cursor:pointer;font-family:inherit}
+.hint{position:absolute;left:22px;right:22px;bottom:42px;min-height:16px;text-align:center;font-size:12px;line-height:1.4;color:var(--ink3);margin:0}
+
+/* ===== 点击登录后立即出现的目标页骨架（按 role 区分） ===== */
+.boot-skel{position:fixed;inset:0;z-index:90;display:none;overflow:hidden;background:var(--bg);--boot-base:#C3CEDB;--boot-glow:rgba(255,255,255,.62)}
+.boot-skel.on{display:block}
+.boot-skel .sb{display:block;position:relative;overflow:hidden;border-radius:8px;background:var(--boot-base)}
+.boot-skel .sb::after{content:"";position:absolute;top:0;bottom:0;left:-45%;width:45%;background:linear-gradient(90deg,rgba(255,255,255,0),var(--boot-glow),rgba(255,255,255,0));transform:skewX(-12deg);animation:bootShimmer 1.35s ease-in-out infinite}
+@keyframes bootShimmer{0%{transform:translateX(-80%) skewX(-12deg)}100%{transform:translateX(320%) skewX(-12deg)}}
+.boot-member.on{padding:16px 12px 40px}
+.bs-sheet{width:100%;max-width:560px;margin:0 auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);box-shadow:0 10px 32px rgba(16,24,40,.08);overflow:hidden}
+.bs-mtop{background:var(--brand-d);padding:18px 18px 10px}
+.bs-mhead{display:flex;align-items:center;gap:8px;height:40px}
+.bs-mhead .sb{background:rgba(255,255,255,.17);--boot-glow:rgba(255,255,255,.34)}
+.bs-mlogo{width:22px;height:27px;flex:0 0 22px;border-radius:6px}
+.bs-mword{width:78px;height:14px}
+.bs-mact{width:52px;height:30px;margin-left:auto;border-radius:8px;background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.34)}
+.bs-mnav{display:block;margin-top:16px}
+.bs-mnav .sb{width:100%;height:44px;background:rgba(255,255,255,.16);--boot-glow:rgba(255,255,255,.34)}
+.bs-mbody{padding:14px 18px 26px}
+.bs-mtitle{width:104px;height:24px;margin-bottom:6px}
+.bs-mline{width:46px;height:12px;margin-bottom:8px}
+.bs-msec{width:96px;height:15px;margin-bottom:26px}
+.bs-mbar{width:100%;height:92px;border-radius:10px;margin-bottom:12px}
+.bs-mbar--sm{height:70px}
+.bs-rail{position:absolute;left:0;top:0;bottom:0;width:212px;padding:18px 16px 22px;background:var(--brand2,var(--brand-d));display:flex;flex-direction:column}
+.bs-rail .sb{background:rgba(255,255,255,.17);--boot-glow:rgba(255,255,255,.34)}
+.bs-brand{display:flex;align-items:center;gap:10px;height:32px;margin:0 0 14px}
+.bs-logo{width:26px;height:32px;flex:0 0 26px;border-radius:6px}
+.bs-word{width:78px;height:15px}
+.bs-nav{display:flex;flex-direction:column;gap:1px;margin:10px -8px 0}
+.bs-navitem{width:100%;height:44px;border-radius:8px}
+.bs-navitem:first-child{background:rgba(255,255,255,.3);--boot-glow:rgba(255,255,255,.4)}
+.bs-railfoot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.bs-btn{width:100%;height:30px;border-radius:8px;background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.34)}
+.bs-main{position:absolute;left:212px;right:0;top:0;bottom:0;padding:0 26px 80px;overflow:hidden}
+.bs-head{min-height:78px;padding:16px 0 9px;box-sizing:border-box}
+.bs-title{width:92px;height:24px}
+.bs-sub{width:190px;height:12px;margin-top:3px}
+.bs-sec{width:132px;height:22px;margin:22px 0 26px 2px}
+.bs-sec--2{width:96px}
+.bs-bar{width:100%;height:65px;border-radius:8px}
+.bs-bar--sm{height:52px}
+@media (max-width:899px){
+  .bs-rail{position:static;width:auto;height:108px;padding:0 12px;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:54px 54px;grid-template-areas:"brand . foot" "nav nav nav";align-items:center;gap:0 10px}
+  .bs-brand{grid-area:brand;height:32px;margin:0;gap:6px}
+  .bs-nav{grid-area:nav;display:block;height:44px;margin:0;align-self:center;overflow:hidden}
+  .bs-navitem{display:none!important}
+  .bs-navitem:first-child{display:block!important;width:100%;height:44px;background:rgba(255,255,255,.16);--boot-glow:rgba(255,255,255,.34)}
+  .bs-railfoot{grid-area:foot;margin:0;flex-direction:row;gap:6px;align-self:center}
+  .bs-btn{width:78px;height:30px}
+  .bs-main{position:static;padding:0 12px 60px}
+  .bs-head{padding:16px 0 9px}
+}
+@media (max-width:699px){
+  .bs-rail{height:108px;padding:0 10px;grid-template-rows:53px 55px;gap:0 6px}
+  .bs-brand{gap:6px}
+  .bs-btn{width:66px;height:30px}
+  .bs-nav{align-self:center;margin:0}
+  .bs-main{padding:0 10px 48px}
+  .bs-head{min-height:74px;padding:12px 0 8px}
+}
+@media (prefers-color-scheme:dark){
+  .boot-skel{--boot-base:#465365;--boot-glow:rgba(255,255,255,.26);background:#1E1E1E}
+  .boot-skel .bs-mtop{background:#123553}
+  .boot-skel .bs-rail{background:#0F2D47}
+  .bs-sheet{background:var(--card)}
+}
+@media (prefers-reduced-motion:reduce){.boot-skel .sb::after{animation:none}}
+
+@media (max-width:820px){
+  .stage{height:400px;max-height:calc(100dvh - 28px)}
+  .face-head{padding:16px 20px 0}
+  .face-body{padding:0 20px 40px}
+  h1{font-size:22px;margin-bottom:14px}
+  input,select{height:46px}
+  .face-foot{bottom:12px}
+  .hint{left:20px;right:20px;bottom:38px}
+}
+@media (max-height:520px){
+  body{overflow:auto}
+  .face-body{justify-content:flex-start;padding-top:12px}
+}
+</style>
+</head>
+<body>
+<div id="loginAura" class="login-aura" aria-hidden="true"><canvas id="sandCv"></canvas></div>
+
+<div class="stage" id="stage">
+  <div class="flip" id="flip">
+    <section class="face front" id="memberFace" aria-label="成员登录">
+      <div class="face-clip">
+      <div class="face-head"><button class="sand-toggle sand-tg" type="button" data-tg="1" aria-pressed="false"><span class="sand-tg-text">开启流沙</span></button>
+        <svg class="face-logo" viewBox="0 0 100 120" aria-hidden="true" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="32" width="52" height="44" rx="6"/><path d="M70 44.8 L85 40.6 Q88 39.8 88 42.8 L88 65.2 Q88 68.2 85 67.4 L70 63.2"/><path d="M38.00 49.40 Q38.00 46.00 40.95 47.69 L49.05 52.31 Q52.00 54.00 49.05 55.69 L40.95 60.31 Q38.00 62.00 38.00 58.60 Z"/><path d="M32 76 L24 104"/><path d="M56 76 L64 104"/></svg>
+        <span class="org-name">电视台</span>
+      </div>
+      <div class="face-body">
+        <h1>登录</h1>
+        <form id="memberForm" autocomplete="off">
+          <div class="q"><span class="req">*</span>1.姓名</div>
+          <input id="mName" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="填你自己的姓名">
+          <div class="gap"></div>
+          <div class="q"><span class="req">*</span>2.学号</div>
+          <input id="mSid" type="tel" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20" placeholder="填完整学号">
+          <div class="gap"></div>
+          <button class="submit" id="mGo" type="submit">进入</button>
+          <div class="err" id="mErr"></div>
+        </form>
+      </div>
+      <div class="face-foot"><button class="linkish" type="button" id="toAdmin">管理员入口</button><a class="linkish" href="/privacy">隐私政策</a></div>
+          </div>
+    </section>
+
+    <section class="face back" id="adminFace" aria-label="管理员登录" aria-hidden="true">
+      <div class="face-clip">
+      <div class="face-head"><button class="sand-toggle sand-tg" type="button" data-tg="1" aria-pressed="false"><span class="sand-tg-text">开启流沙</span></button>
+        <svg class="face-logo" viewBox="0 0 100 120" aria-hidden="true" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="32" width="52" height="44" rx="6"/><path d="M70 44.8 L85 40.6 Q88 39.8 88 42.8 L88 65.2 Q88 68.2 85 67.4 L70 63.2"/><path d="M38.00 49.40 Q38.00 46.00 40.95 47.69 L49.05 52.31 Q52.00 54.00 49.05 55.69 L40.95 60.31 Q38.00 62.00 38.00 58.60 Z"/><path d="M32 76 L24 104"/><path d="M56 76 L64 104"/></svg>
+        <span class="org-name">电视台</span>
+      </div>
+      <div class="face-body">
+        <h1>管理员入口</h1>
+        <form id="adminForm" autocomplete="off">
+          <div class="q"><span class="req">*</span>1.部门</div>
+          <select id="aDept" aria-label="选择部门">
+            <option value="" selected disabled>请选择部门</option>
+            <option value="station">全台</option>
+            <option value="wenti">电视台 / 文体部</option>
+            <option value="xw">电视台 / 影讯部</option>
+            <option value="jx">电视台 / 影像部</option>
+          </select>
+          <div class="gap"></div>
+          <div class="q"><span class="req">*</span>2.部门口令</div>
+          <input id="aKey" type="password" autocomplete="current-password" placeholder="填部门口令">
+          <div class="gap"></div>
+          <button class="submit" id="aGo" type="submit">进入</button>
+          <div class="err" id="aErr"></div>
+        </form>
+      </div>
+      <div class="face-foot">
+        <button class="linkish" type="button" id="toMember">成员入口</button>
+        <button class="linkish" type="button" id="checkDeploy">检查部署</button>
+        <a class="linkish" href="/privacy">隐私政策</a>
+      </div>
+      <div class="hint" id="deployHint"></div>
+          </div>
+    </section>
+  </div>
+</div>
+
+<!-- 点击登录后立即覆盖显示，按 role 直接选中对应目标页骨架 -->
+<div class="boot-skel boot-member" id="bootMember" aria-hidden="true">
+  <div class="bs-sheet">
+    <div class="bs-mtop">
+      <div class="bs-mhead"><i class="sb bs-mlogo"></i><i class="sb bs-mword"></i><i class="sb bs-mact"></i></div>
+      <div class="bs-mnav"><i class="sb"></i></div>
+    </div>
+    <div class="bs-mbody">
+      <i class="sb bs-mtitle"></i><i class="sb bs-mline"></i>
+      <i class="sb bs-msec"></i>
+      <i class="sb bs-mbar"></i>
+      <i class="sb bs-mbar bs-mbar--sm"></i>
+    </div>
+  </div>
+</div>
+<div class="boot-skel boot-admin" id="bootAdmin" aria-hidden="true">
+  <div class="bs-rail">
+    <div class="bs-brand"><i class="sb bs-logo"></i><i class="sb bs-word"></i></div>
+    <div class="bs-nav">
+      <i class="sb bs-navitem"></i><i class="sb bs-navitem"></i><i class="sb bs-navitem"></i>
+      <i class="sb bs-navitem"></i><i class="sb bs-navitem"></i><i class="sb bs-navitem"></i>
+    </div>
+    <div class="bs-railfoot"><i class="sb bs-btn"></i><i class="sb bs-btn"></i></div>
+  </div>
+  <div class="bs-main">
+    <div class="bs-head"><i class="sb bs-title"></i><i class="sb bs-sub"></i></div>
+    <i class="sb bs-sec"></i>
+    <i class="sb bs-bar"></i>
+    <i class="sb bs-sec bs-sec--2"></i>
+    <i class="sb bs-bar bs-bar--sm"></i>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ================= 调参区 ================= */
+  var BASE_CELL   = 2;      // 沙粒基准边长（CSS px），越细越"细沙"
+  var NOZZLE_N    = 8;      // 同时工作的沙缕数
+  var INNER_N     = 4;      // 卡片内部顶部额外开几缕沙
+  var INNER_INSET = 0.10;   // 卡内沙缕左右各缩进卡片宽度的 10%，不贴卡片边缘
+  var FLIP_MS     = 420;    // 翻面时长
+  var ROLL_P      = 0.62;   // 斜面滚落概率（越小越"黏"，能堆得越陡）
+  var AV_ROW      = 3;      // 相邻两列高差超过这么多才会整体塌方
+  var AV_P        = 0.35;   // 每次检查的塌方触发概率
+// 卡顶积沙目标厚度（格）
+  var DRAIN_P     = 0.18;   // 窗口侧边每格每帧流失概率
+  /* ========================================== */
+
+  var EMPTY = 0, SAND = 1, CARD = 2, PLATE = 3;
+
+  var cv = document.getElementById('sandCv');
+  if (!cv) return;
+  var ctx = cv.getContext('2d', { alpha: true });
+  var stage = document.getElementById('stage');
+  var flipEl = document.getElementById('flip');
+
+  var cols = 0, rows = 0, mat = null, colv = null, spd = null, ph = null, ghost = null, img = null, buf32 = null;
+  var CELL = BASE_CELL, plateRows = 0, plateTop = 0;
+  var tick = 0, running = false, rafId = 0, lastT = 0, emitOn = false, drainAll = false;
+  var sandN = 0, drained = 0, flowEMA = 3, avTick = 0;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- 调色板：0-2 灰白系，3-5 天蓝系（深色模式下换成蓝 + 深灰） ---- */
+  function hex2px(h){
+    var r = parseInt(h.substr(1,2),16), g = parseInt(h.substr(3,2),16), b = parseInt(h.substr(5,2),16);
+    return (255 << 24) | (b << 16) | (g << 8) | r;
+  }
+  var PAL_LIGHT = ['#E4EDF4','#CBD9E3','#1E6F97','#63B6D6'];
+  var PAL_DARK  = ['#2A3038','#3E4751','#256480','#4E92AD'];
+  var PAL32 = new Uint32Array(4);
+
+  function loadPalette(){
+    var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var src = dark ? PAL_DARK : PAL_LIGHT;
+    for (var i = 0; i < 4; i++) PAL32[i] = hex2px(src[i]);
+  }
+
+  /* ---- 建网格 ---- */
+  function build(){
+    var w = window.innerWidth, h = window.innerHeight;
+    // 大屏用粗格子、小屏用细格子，把总格数控制在 16 万左右，稳 60fps
+    CELL = Math.max(2, Math.min(4, Math.round(Math.sqrt((w * h) / 330000))));
+    cols = Math.ceil(w / CELL);
+    rows = Math.ceil(h / CELL);
+    cv.width = cols; cv.height = rows;
+    mat = new Uint8Array(cols * rows);
+    colv = new Uint8Array(cols * rows);
+    spd = new Uint8Array(cols * rows);
+    ghost = new Uint8Array(cols * rows);
+    ph = new Uint8Array(cols * rows);
+    img = ctx.createImageData(cols, rows);
+    buf32 = new Uint32Array(img.data.buffer);
+
+    // 不画平台：窗口底边本身就是地面，沙直接落在窗口底部
+    plateRows = 0;
+    plateTop = rows;
+
+    // 开场底部是空的，沙子全靠上面落下来自己堆
+    sandN = 0;
+    measureCard();
+    cardBox = null;
+    buildNozzles();
+    render();
+  }
+
+  // 双色：左侧暖沙、右侧品牌蓝，中间平滑过渡
+
+  /* ---- 卡片几何 ---- */
+  var cardCx = 0, cardT = 0, cardW = 0, cardH = 0, cardBox = null;
+  var CARD_R = 24;   // 与 CSS --radius 一致
+  function measureCard(){
+    var r = stage.getBoundingClientRect();
+    cardCx = (r.left + r.right) / 2;
+    cardT = r.top;
+    cardW = r.width;
+    cardH = r.height;
+  }
+
+  function clearCard(){
+    if (!cardBox) return;
+    for (var y = cardBox.y0; y <= cardBox.y1; y++){
+      for (var x = cardBox.x0; x <= cardBox.x1; x++){
+        var i = y * cols + x;
+        if (mat[i] === CARD) mat[i] = EMPTY;
+      }
+    }
+  }
+
+  function paintCard(){
+    clearCard();
+    var half = (cardW * Math.abs(Math.cos(rot * Math.PI / 180))) / 2;
+    var leftX = cardCx - half, rightX = cardCx + half;
+    var topY = cardT, botY = cardT + cardH;
+    var R = Math.min(CARD_R, half, cardH / 2);
+    // 卡片没有体积：只有顶部那条边（含两段圆角）是实心的，其余全是空的
+    var y0 = Math.max(0, Math.floor(topY / CELL));
+    var y1 = Math.min(rows - 1, Math.floor((topY + R) / CELL));
+    var PAD = 1.6;   // 略微外扩：宁可多挡住半格，也不让沙穿进卡片里
+
+    for (var y = y0; y <= y1; y++){
+      var cy = (y + 0.5) * CELL;
+      if (cy < topY - CELL || cy > botY + CELL) continue;   // 边缘那半格也算，宁可多挡
+      var off = y * cols;
+      var cornerL = leftX + R, cornerR = rightX - R;
+      var xa = Math.max(0, Math.floor(leftX / CELL) - 1);
+      var xb = Math.min(cols - 1, Math.ceil(rightX / CELL) + 1);
+      for (var x = xa; x <= xb; x++){
+        var cx = (x + 0.5) * CELL;
+        if (cx < leftX || cx > rightX) continue;
+        // 上下两段圆角：只有"两个圆角之间的直边"才是实心；圆弧以外那一小块挖空
+        if (R > 0.5 && (cy < topY + R || cy > botY - R)){
+          if (cx > cornerL && cx < cornerR){
+            /* 中间直边，实心 */
+          } else {
+            var ccx = (cx <= cornerL) ? cornerL : cornerR;
+            var ccy = (cy < topY + R) ? (topY + R) : (botY - R);
+            var dx = cx - ccx, dy = cy - ccy;
+            if (dx * dx + dy * dy > (R + PAD) * (R + PAD)) continue;
+          }
+        }
+        if (ghost[off + x]) continue;          // 卸沙通道：这一格留给正在穿过的沙
+        if (mat[off + x] === SAND){
+          // 被卡片"挤"出来：先往上找最近的空格（保住每一粒，绝不删沙）
+          var esc = -1;
+          for (var s2 = y - 1; s2 >= 0 && s2 >= y - 48; s2--){
+            var c2 = s2 * cols + x;
+            if (mat[c2] === EMPTY){ esc = c2; break; }
+            if (mat[c2] !== SAND) break;      // 撞到实体就停
+          }
+          if (esc >= 0){
+            mat[esc] = SAND; colv[esc] = colv[off + x]; spd[esc] = spd[off + x] || 1; ph[esc] = ph[off + x]; mat[off + x] = EMPTY;
+          } else {
+            // 上面堵死：往卡片外侧挤一格（同样保量）
+            var side = (cx < cardCx) ? -1 : 1;
+            var nx2 = x + side;
+            if (nx2 >= 0 && nx2 < cols && mat[off + nx2] === EMPTY){ mat[off + nx2] = SAND; colv[off + nx2] = colv[off + x]; spd[off + nx2] = spd[off + x] || 1; ph[off + nx2] = ph[off + x]; mat[off + x] = EMPTY; }
+          }
+          if (mat[off + x] === SAND) continue;   // 实在挤不动就先留着，下一帧再处理（不删除）
+        }
+        mat[off + x] = CARD;
+      }
+    }
+    cardBox = { x0: Math.floor(leftX / CELL), y0: y0, x1: Math.ceil(rightX / CELL), y1: y1 };
+  }
+
+  /* ---- 沙口：随机出现的几缕沙，边落边飘 ---- */
+  var nozzles = [], nozT = 0;
+
+  var innerNoz = [];
+  function innerRange(){
+    var cx0 = Math.round((cardCx - cardW / 2) / CELL);
+    var cx1 = Math.round((cardCx + cardW / 2) / CELL);
+    var pad = Math.max(6, Math.round((cx1 - cx0) * INNER_INSET));
+    return { lo: cx0 + pad, hi: cx1 - pad };
+  }
+  function buildNozzles(){
+    nozzles = [];
+    for (var k = 0; k < NOZZLE_N; k++) nozzles.push(newBurst(true));
+    // 卡片内部顶部：贴顶线下方出生，穿过空心卡体，从卡片下边缘冒出来
+    innerNoz = [];
+    var ir = innerRange();
+    for (var m = 0; m < INNER_N; m++) innerNoz.push(newBurst(true, ir.lo, ir.hi));
+    nozT = 0;
+  }
+
+  function newBurst(seed, xlo, xhi){
+    var life = 40 + Math.floor(Math.random() * 320);
+    var wide = Math.random() < 0.18;
+    var xmin = xlo === undefined ? 1 : xlo;
+    var xmax = xhi === undefined ? cols - 2 : xhi;
+    if (xmax < xmin) xmax = xmin;
+    return {
+      x: xmin + Math.random() * (xmax - xmin),
+      vx: (Math.random() < 0.5 ? -1 : 1) * (0.008 + Math.random() * 0.032),
+      gust: 0,
+      fam: (Math.random() < 0.5) ? 1 : 0,
+      shG: (Math.random() < 0.7) ? 1 : 0,
+      shB: (Math.random() < 0.65) ? 0 : 1,
+      w: wide ? (4 + ((Math.random() * 4) | 0)) : (1 + ((Math.random() * 3) | 0)),
+      rate: 0.38 + Math.random() * 0.30, // 这一缕每帧吐不吐沙，随机（整体调小＝流量更小）
+      life: life,
+      maxLife: life,
+      // 负值 = 先空转一段再开始，节奏才不整齐
+      born: seed ? (Math.random() * 80 | 0) : -(Math.random() * 120 | 0)
+    };
+  }
+
+  // 同一段时间里落下的沙用同一个色号，堆起来才会一层层分明
+  function colorAt(fam, sh){
+    if (fam === undefined) fam = (Math.random() < 0.5) ? 1 : 0;
+    if (sh === undefined) sh = 0;
+    var sh = (Math.random() * 2) | 0;   // 四色：灰白两档 0/1，蓝两档 2/3
+    return fam ? (2 + sh) : sh;
+  }
+
+
+  // 指定行出生：卡片内部顶部那几缕沙用它（inner=1 时记标记，下落时锁在卡宽内）
+  function emitRow(x, row, fam, sh, inner){
+    x = Math.round(x);
+    if (x < 0) x = 0; if (x > cols - 1) x = cols - 1;
+    if (row < 1) row = 1; if (row > rows - 1) row = rows - 1;
+    var i = row * cols + x;
+    if (mat[i] === EMPTY){
+      mat[i] = SAND; colv[i] = colorAt(fam, sh); sandN++;
+      // 所有颜色一视同仁：出生速度相同范围，与颜色无关
+      spd[i] = 60 + ((Math.random() * 150) | 0);
+    }
+  }
+
+  function sizeFlow(){
+    // 以桌面 720 列为基准；屏幕越窄，同时落下的沙越少
+    var k = cols / 560;
+    if (k > 1) k = 1;
+    if (k < 0.3) k = 0.3;
+    return k;
+  }
+
+  function updateNozzles(){
+    nozT++;
+    if (bandOpen > 0){ bandOpen--; }
+    else if (++bandTick > bandLen){
+      bandTick = 0;
+      bandLen = 70 + ((Math.random() * 80) | 0);
+      bandOpen = 24 + ((Math.random() * 22) | 0);
+    }
+    for (var k = 0; k < nozzles.length; k++) tickBurst(nozzles, k, 2, cols - 3, 0);
+    // 卡片内部：x 夹在卡片左右之间，出生行贴顶线下方一格；翻面时先不吐
+    var inRow = Math.floor((cardT + CARD_R + 8) / CELL);   // 顶线条带下方：沙从卡片内部开始落
+    if (!flipping){
+      var ir = innerRange();
+      for (var m = 0; m < innerNoz.length; m++) tickBurst(innerNoz, m, ir.lo, ir.hi, inRow);
+    }
+  }
+
+  // 单缕沙口推进：x 限制在 [xlo,xhi]，出生行为 row
+  function tickBurst(arr, k, xlo, xhi, row){
+    var n = arr[k];
+    n.born++;
+    if (n.born < 14) return;
+    n.life--;
+    if (n.life <= 0){ arr[k] = row > 0 ? newBurst(false, xlo, xhi) : newBurst(false); return; }
+    if (n.life < 30 && Math.random() > n.life / 30) return;
+    if (Math.random() < 0.45) n.gust = 0;
+    n.gust *= 0.92;
+    var vx = n.vx * (1 + Math.abs(n.gust) * 1.0);
+    n.x += vx;
+    if (n.x < xlo || n.x > xhi){ n.vx = -n.vx; n.x += vx * -2; }
+    if (n.x < xlo) n.x = xlo; if (n.x > xhi) n.x = xhi;
+    if (Math.random() < 0.005) n.vx = -n.vx;
+    if (Math.random() < 0.003){ n.vx = (Math.random() < 0.5 ? -1 : 1) * (0.008 + Math.random() * 0.032); n.gust = 0.8; }
+    if (!emitOn) return;                                // 关闭时不再吐新沙，空中的沙照常落完
+    var rateK = row > 0 ? 0.75 : 1.2;                   // 卡内 0.75，外部 1.2
+    if (Math.random() >= n.rate * flowScale * rateK) return;   // 这一帧不吐
+    var x = n.x, dir = n.vx > 0 ? 1 : -1;
+    var ww = n.w + (Math.random() < 0.3 ? (Math.random() < 0.5 ? -1 : 1) : 0);
+    if (ww < 1) ww = 1;
+    // 换色只在"层理窗口"里发生，层与层横向大致对齐
+    if (bandOpen > 0){
+      if (Math.random() < 0.55) n.fam = 1 - n.fam;
+    }
+    for (var wi = 0; wi < ww; wi++){
+      if (Math.random() < 0.02) continue;
+      emitRow(x + dir * wi, row, n.fam, 0, 0);
+    }
+  }
+
+  /* ---- 堆积量统计 ---- */
+  var bandTick = 0, bandLen = 190, bandOpen = 0;
+  var bedH = 0, pileH = 0, statTick = 0, colBed = null, quietUntil = 0, ghostUntil = 0, sweepUntil = 0, flowScale = 1;
+
+  function pileStats(){
+    // 只量"贴着平板的连续沙层"——空中的下落沙线不算，否则永远统计成满高
+    var bedMax = 0;
+    if (!colBed || colBed.length !== cols) colBed = new Uint16Array(cols);
+    for (var x = 0; x < cols; x++){
+      var hh = 0;
+      for (var y = plateTop - 1; y >= 0; y--){
+        if (mat[y * cols + x] !== SAND) break;
+        hh++;
+      }
+      colBed[x] = hh;
+      if (hh > bedMax) bedMax = hh;
+    }
+    bedH = bedMax;
+
+    var cardRow = Math.max(0, Math.floor(cardT / CELL) - 1);
+    var pileMax = 0;
+    var x0 = Math.round((cardCx - cardW / 2) / CELL);
+    var x1 = Math.round((cardCx + cardW / 2) / CELL);
+    for (var xx = x0; xx <= x1; xx += 5){
+      if (xx < 0 || xx >= cols) continue;
+      var ph = 0;
+      for (var yy = cardRow; yy >= 0; yy--){
+        if (mat[yy * cols + xx] !== SAND) break;
+        ph++;
+      }
+      if (ph > pileMax) pileMax = ph;
+    }
+    pileH = pileMax;
+    if (/dbg=1/.test(location.search)){
+      var cc = [];
+      for (var cci = 0; cci < 24; cci++){
+        var h2 = 0;
+        for (var cy = plateTop - 1; cy >= 0; cy--){ if (mat[cy * cols + cci] !== SAND) break; h2++; }
+        cc.push(h2);
+      }
+      document.title = 'n=' + sandN + ' bedH=' + bedH + ' pileH=' + pileH + ' flow=' + flowEMA.toFixed(1) + ' cols=' + cc.join(',');
+    }
+  }
+
+  /* ---- 物理步进 ---- */
+  // 规则：只在"真的悬空"时才动。堆好的沙面一律不动，所以不会一直抖。
+
+  function step(){
+    var parity = tick & 1;
+    var cTop = Math.floor(cardT / CELL);
+    var cBot = Math.floor((cardT + cardH) / CELL);
+    for (var y = rows - 1; y >= 0; y--){
+      var off = y * cols;
+      for (var k = 0; k < cols; k++){
+        var x = parity ? (cols - 1 - k) : k;
+        var i = off + x;
+        if (mat[i] !== SAND) continue;
+
+        // 下落速度：每粒沙随时可能变快或变慢（随机游走，不单调加速）
+        var v = spd[i];
+        v += ((Math.random() * 19) | 0) - 9;          // 每帧 -9 ~ +9 的随机漂移
+        if (Math.random() < 0.035) v += 55;           // 偶尔被"气流"猛地推一下
+        if (Math.random() < 0.030) v -= 45;           // 偶尔被拖一下
+        if (v < 45) v = 45;
+        if (v > 255) v = 255;
+        spd[i] = v;
+        if (Math.random() * 255 > v) continue;
+        // ghost = 翻面时"卸下来"的沙：允许穿过卡体一路落到底，落到卡底以下就恢复普通沙
+        var gh = ghost[i];
+        if (gh && y > cBot + 1){ ghost[i] = 0; gh = 0; }
+        // 关闭流沙时，卡顶那堆沙也一并"放行"穿卡落下去，否则会永远停在卡顶
+        if (drainAll && !gh && y <= cTop + 1 && cardBox && x >= cardBox.x0 && x <= cardBox.x1){
+          ghost[i] = 1; gh = 1;
+        }
+        var pass = gh && y >= cTop - 1;
+
+        var below = (y + 1 < rows) ? mat[i + cols] : CARD;
+        if (y + 1 < rows && (below === EMPTY || (pass && below === CARD))){
+          var sp = spd[i] || 1;
+          var dy = 1;
+          var tx = x;
+          if (Math.random() < 0.05){
+            var d = (Math.random() < 0.5) ? -1 : 1;
+            var step1 = 1;   // 偶尔一次横飘两格
+            var txx = x + d * step1, yy = y + dy;
+            if (txx >= 0 && txx < cols){
+              var tc = mat[yy * cols + txx];
+              if (tc === EMPTY || (pass && tc === CARD)) tx = txx;
+            }
+          }
+          var dst = (y + dy) * cols + tx;
+          mat[dst] = SAND; colv[dst] = colv[i]; spd[dst] = sp; ph[dst] = ph[i]; ghost[dst] = ghost[i];
+          mat[i] = EMPTY; ghost[i] = 0; continue;
+        }
+        // 斜下方（摩擦大，不会一下就滑）
+        if (y + 1 < rows){
+          var sgn = (parity ? 1 : -1);
+          for (var e = 0; e < 2; e++){
+            var sx = x + (e ? -sgn : sgn);
+            if (sx < 0 || sx >= cols) continue;
+            var di = (y + 1) * cols + sx;
+            var dm = mat[di];
+            if (dm === EMPTY || (pass && dm === CARD)){
+              if (Math.random() < ROLL_P){
+                mat[di] = SAND; colv[di] = colv[i]; spd[di] = spd[i] || 1; ph[di] = ph[i]; ghost[di] = ghost[i];
+                mat[i] = EMPTY; ghost[i] = 0; break;
+              }
+            }
+          }
+          if (mat[i] !== SAND) continue;
+        }
+        // 正常吐沙时底边完全封闭；只有关闭流沙（drainAll）时才从底边排空，和之前一样滑落清空
+        if (drainAll && y === rows - 1 && Math.random() < 0.6){ mat[i] = EMPTY; ghost[i] = 0; sandN--; drained++; continue; }
+        // 贴到窗口左右两侧 → 从窗外掉下去
+        if (y === rows - 1 && (x === 0 || x === cols - 1)){ mat[i] = EMPTY; ghost[i] = 0; sandN--; drained++; continue; }
+        if ((x <= 1 || x >= cols - 2) && Math.random() < DRAIN_P){ mat[i] = EMPTY; ghost[i] = 0; sandN--; drained++; }
+      }
+    }
+    tick++;
+  }
+
+  // 整体塌方：相邻沙柱高差过大时，从高的一侧往矮的一侧滑一粒 —— 只在必要时发生
+  function avalanche(){
+    // 整体塌方：逐列检查，高差越大一次塌得越多，防止出现"针状沙柱"
+    if (!colBed || colBed.length !== cols) return 0;
+    var cxA2 = (cardCx - cardW / 2) / CELL, cxB2 = (cardCx + cardW / 2) / CELL;
+    var bod = 0;
+    for (var x = 1; x < cols - 1; x++){
+      var h = colBed[x];
+      if (h < 4) continue;
+      var nL = colBed[x - 1], nR = colBed[x + 1];
+      var low = nL < nR ? nL : nR;
+      if (h - low < AV_ROW) continue;
+      var nx = (nL <= nR) ? x - 1 : x + 1;
+      // 卡片正上方不补沙，否则会顺着高差在卡顶堆出尖包
+      if (nx >= cxA2 - 1 && nx <= cxB2 + 1) continue;
+      if (Math.random() > AV_P) continue;
+      var k = 1 + Math.floor((h - low) / 5);
+      if (k > 6) k = 6;
+      for (var q = 0; q < k; q++){
+        var ty = (rows - colBed[x]) * cols + x;
+        if (mat[ty] !== SAND) break;
+        var gy = (rows - colBed[nx] - 1) * cols + nx;
+        if (gy < 0 || mat[gy] !== EMPTY) break;
+        mat[gy] = SAND; colv[gy] = colv[ty]; spd[gy] = spd[ty] || 1; ph[gy] = ph[ty]; mat[ty] = EMPTY;
+        colBed[x]--; colBed[nx]++; bod++;
+      }
+    }
+    return bod;
+  }
+
+  /* ---- 渲染 ---- */
+  function render(){
+    buf32.fill(0);
+    var len = cols * rows;
+    for (var i = 0; i < len; i++){
+      if (mat[i] === SAND) buf32[i] = PAL32[colv[i]];
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  /* ---- 翻面 ---- */
+  var rot = 0, role = 'member', flipFrom = 0, flipTo = 0, flipAt = 0, flipping = false, flipTurns = 0, flipTimer = 0;
+
+  function bezier(x1, y1, x2, y2){
+    var cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    var cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    return function(x){
+      var t = x;
+      for (var i = 0; i < 8; i++){
+        var xv = ((ax * t + bx) * t + cx) * t - x;
+        var d = (3 * ax * t + 2 * bx) * t + cx;
+        if (Math.abs(xv) < 1e-5 || Math.abs(d) < 1e-6) break;
+        t -= xv / d;
+      }
+      if (t < 0) t = 0; if (t > 1) t = 1;
+      return ((ay * t + by) * t + cy) * t;
+    };
+  }
+  var easeFlip = bezier(0.22, 1, 0.36, 1);
+
+  function paintRole(){
+    var mf = document.getElementById('memberFace'), af = document.getElementById('adminFace');
+    mf.setAttribute('aria-hidden', role === 'admin' ? 'true' : 'false');
+    af.setAttribute('aria-hidden', role === 'member' ? 'true' : 'false');
+    mf.style.pointerEvents = role === 'admin' ? 'none' : '';
+    af.style.pointerEvents = role === 'member' ? 'none' : '';
+  }
+
+  function applyRot(){
+    flipEl.style.transform = 'rotateY(' + rot + 'deg)';
+    // 背面剔除在部分浏览器（含开了 overflow 裁切的 WebKit）不可靠，会以镜像叠在正面；
+    // 这里按角度直接决定哪张面可见，彻底避免镜像残影。
+    var mf = document.getElementById('memberFace'), af = document.getElementById('adminFace');
+    if (mf && af){
+      var facing = Math.cos(rot * Math.PI / 180) > 0;
+      mf.style.visibility = facing ? '' : 'hidden';
+      af.style.visibility = facing ? 'hidden' : '';
+    }
+  }
+
+  function setRole(next){
+    if (next === role) return;
+    if (!running) start();
+    role = next;
+    try { history.replaceState(null, '', location.pathname + '?role=' + role); } catch (e) { }
+    flipTurns++;
+    flipFrom = rot;
+    flipTo = -180 * flipTurns;   // 只按翻了几次算角度，中途打断也不会停在斜角
+    flipAt = performance.now();
+    if (reduced){ rot = flipTo; applyRot(); paintRole(); return; }
+    flipping = true;
+    // 卡顶那层沙整层放下来：标记为 ghost，允许穿过卡体落到下方
+    if (mat && ghost){
+      var ct = Math.floor(cardT / CELL), cb = Math.floor((cardT + cardH) / CELL);
+      var xa = Math.floor((cardCx - cardW / 2) / CELL) - 1, xb = Math.ceil((cardCx + cardW / 2) / CELL) + 1;
+      for (var gy = 0; gy <= ct + 1 && gy < rows; gy++){
+        var goff = gy * cols;
+        for (var gx = xa; gx <= xb; gx++){
+          if (gx < 0 || gx >= cols) continue;
+          if (mat[goff + gx] === SAND) ghost[goff + gx] = 1;
+        }
+      }
+    }
+    // 看门狗：万一 rAF 掉帧/被节流，也到点强制落到正位
+    clearTimeout(flipTimer);
+    flipTimer = setTimeout(function(){
+      if (flipping){ rot = flipTo; flipping = false; try { applyRot(); } catch (_) {} sweepUntil = tick + 55; }
+    }, FLIP_MS + 140);
+    quietUntil = tick + 90;
+    ghostUntil = tick + 90;
+    paintRole();
+  }
+  paintRole();
+  applyRot();
+
+  document.getElementById('toAdmin').onclick = function(){ setRole('admin'); };
+  document.getElementById('toMember').onclick = function(){ setRole('member'); };
+
+  /* ---- 主循环 ---- */
+  function loop(now){
+    rafId = requestAnimationFrame(loop);
+    try { tickFrame(now); }
+    catch (e){
+      // 兜底：卡片永远停在正位，宁可跳一帧也不许卡死
+      flipping = false;
+      if (typeof flipTo === 'number' && isFinite(flipTo)){ rot = flipTo; try { applyRot(); } catch (_) {} }
+    }
+  }
+
+  function tickFrame(now){
+    var dt = lastT ? (now - lastT) : 16.7;
+    if (dt > 60) dt = 60;
+    lastT = now;
+
+    if (flipping){
+      var p = (now - flipAt) / FLIP_MS;
+      if (p >= 1){ rot = flipTo; flipping = false; sweepUntil = tick + 55; }
+      else rot = flipFrom + (flipTo - flipFrom) * easeFlip(p);
+      applyRot();
+    }
+
+    paintCard();
+    nozT++;
+    if (++statTick % 8 === 0) pileStats();
+
+    // 来沙量：沙堆没涨到卡片底部就全开；到量后只剩断续细流，画面不静止
+    var cardBottomRow = Math.floor((cardT + cardH) / CELL);
+    var capScale = ((rows - bedH) > cardBottomRow + 1) ? 1 : 0.3;
+    flowScale = capScale * sizeFlow();   // 小屏少落一点，手机上也别糊成一片
+    updateNozzles();
+
+    drained = 0;
+    step();
+    if ((++avTick % 2) === 0) avalanche();
+    flowEMA = flowEMA * 0.9 + drained * 0.1;
+    render();
+    if (!flipping && !emitOn && sandN === 0) stop();
+  }
+
+  function start(){
+    if (running) return;
+    running = true; lastT = 0;
+    rafId = requestAnimationFrame(loop);
+  }
+  function stop(){
+    running = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = 0;
+  }
+
+  /* ---- 事件 ---- */
+  var rz;
+  window.addEventListener('resize', function(){
+    clearTimeout(rz);
+    rz = setTimeout(function(){ build(); }, 120);
+  });
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(){
+    loadPalette(); render();
+  });
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) stop();
+    else if (emitOn || sandN > 0 || flipping) start();
+  });
+
+  loadPalette();
+  build();
+  var startRole = (location.search.match(/role=admin/) ? 'admin' : 'member');
+  if (startRole === 'admin'){
+    role = 'admin'; rot = -180; flipTurns = 1; paintRole(); applyRot();
+  }
+
+  /* ---- 卡片右上角开关：关＝不再吐新沙、让空中的沙落完；开＝清空重来 ---- */
+  function paintToggle(){
+    var btns = document.querySelectorAll('.sand-tg');
+    var faces = document.querySelectorAll('.face');
+    for (var f = 0; f < faces.length; f++) faces[f].classList.toggle('frost', emitOn);
+    for (var i = 0; i < btns.length; i++){
+      btns[i].setAttribute('aria-pressed', emitOn ? 'true' : 'false');
+      var t = btns[i].querySelector('.sand-tg-text');
+      if (t) t.textContent = emitOn ? '关闭流沙' : '开启流沙';
+    }
+  }
+  function onToggle(){
+    if (emitOn){
+      emitOn = false;       // 不再吐新沙
+      drainAll = true;      // 关闭后不再补新沙，逐步滑落排空
+    } else {
+      emitOn = true;
+      drainAll = false;
+    }
+    paintToggle();
+    render();
+    if (!running) start();
+  }
+  var tgAll = document.querySelectorAll('.sand-tg');
+  for (var i = 0; i < tgAll.length; i++) tgAll[i].onclick = onToggle;
+  paintToggle();
+
+  var msg = '';
+  try { msg = sessionStorage.getItem('wtb_login_msg') || ''; sessionStorage.removeItem('wtb_login_msg'); } catch (e) { }
+  if (msg) {
+    (startRole === 'admin' ? document.getElementById('aErr') : document.getElementById('mErr')).textContent = msg;
+  }
+
+  /* ---------- 点击登录：先显示目标页骨架，再发请求 ---------- */
+  var bootMember = document.getElementById('bootMember');
+  var bootAdmin = document.getElementById('bootAdmin');
+  function showBoot(which){
+    bootMember.classList.toggle('on', which === 'member');
+    bootAdmin.classList.toggle('on', which === 'admin');
+    bootMember.setAttribute('aria-hidden', which === 'member' ? 'false' : 'true');
+    bootAdmin.setAttribute('aria-hidden', which === 'admin' ? 'false' : 'true');
+  }
+  function hideBoot(){
+    bootMember.classList.remove('on');
+    bootAdmin.classList.remove('on');
+    bootMember.setAttribute('aria-hidden', 'true');
+    bootAdmin.setAttribute('aria-hidden', 'true');
+  }
+  function resetButtons(){
+    var mg = document.getElementById('mGo'), ag = document.getElementById('aGo');
+    if (mg) mg.disabled = false;
+    if (ag) ag.disabled = false;
+  }
+  window.addEventListener('pageshow', function(e){
+    if (e.persisted) { hideBoot(); resetButtons(); }
+  });
+
+  /* ---------- 登录前的静默人机验证 ---------- */
+  var TS_SITEKEY = '0x4AAAAAAGBdYZ1V9UScr0EB';
+  var tsWidgetId = null;
+  var tsPending = null;
+  var tsTimer = 0;
+  var tsDisabled = false;
+  // 本地/NAS 部署没有配 Turnstile 时，健康检查会返回 turnstile:false，登录页直接跳过。
+  var tsConfig = fetch('/api/health?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) { if (j && j.turnstile === false) tsDisabled = true; })
+    .catch(function () { });
+
+  function tsFinish(token, message) {
+    if (!tsPending) return;
+    var p = tsPending;
+    tsPending = null;
+    clearTimeout(tsTimer);
+    if (token) p.resolve(token);
+    else p.reject(new Error(message || '人机验证未通过，请重试'));
+  }
+
+  function tsRender() {
+    if (tsWidgetId !== null) return;
+    var box = document.getElementById('cf-ts');
+    if (!window.turnstile || !box) throw new Error('人机验证组件没加载出来，检查网络后重试');
+    tsWidgetId = turnstile.render(box, {
+      sitekey: TS_SITEKEY,
+      action: 'login',
+      execution: 'execute',
+      theme: 'auto',
+      callback: function (token) { tsFinish(token); },
+      'error-callback': function () { tsFinish(null, '人机验证失败，请重试'); },
+      'timeout-callback': function () { tsFinish(null, '人机验证网络慢，正在重试'); }
+    });
+  }
+
+  function tsTokenOnce() {
+    return tsConfig.then(function () {
+      if (tsDisabled) return '';
+      return new Promise(function (resolve, reject) {
+        var started = Date.now();
+        (function waitForApi() {
+          if (window.turnstile) {
+            try {
+              tsRender();
+              turnstile.reset(tsWidgetId);
+              tsPending = { resolve: resolve, reject: reject };
+              clearTimeout(tsTimer);
+              // 移动网络到挑战域名的往返常常超过十几秒，阈值给到 25s，避免误判为失败
+              tsTimer = setTimeout(function () {
+                tsFinish(null, '人机验证网络慢，正在重试');
+              }, 25000);
+              turnstile.execute(tsWidgetId);
+            } catch (e) {
+              tsPending = null;
+              clearTimeout(tsTimer);
+              reject(e);
+            }
+            return;
+          }
+          if (Date.now() - started > 10000) {
+            reject(new Error('人机验证组件没加载出来，检查网络后重试'));
+            return;
+          }
+          setTimeout(waitForApi, 200);
+        })();
+      });
+    });
+  }
+
+  // 网络慢导致的超时自动再试一次，用户不用手动重开页面
+  function tsToken() {
+    return tsTokenOnce().catch(function (err) {
+      if (err && err.message && err.message.indexOf('网络慢') >= 0) {
+        tsPending = null;
+        clearTimeout(tsTimer);
+        if (window.turnstile && tsWidgetId !== null) { try { turnstile.reset(tsWidgetId); } catch (e) { } }
+        return tsTokenOnce();
+      }
+      throw err;
+    });
+  }
+
+  /* ---------- 成员登录 ---------- */
+  var mName = document.getElementById('mName');
+  var mSid = document.getElementById('mSid');
+  var mGo = document.getElementById('mGo');
+  var mErr = document.getElementById('mErr');
+  // 只回填最近一次真实登录；没有记录时保持空白，并清掉浏览器自动填入的旧演示值。
+  var memberTouched = false;
+  function markMemberTouched() { memberTouched = true; }
+  [mName, mSid].forEach(function (el) {
+    el.addEventListener('beforeinput', markMemberTouched);
+    el.addEventListener('keydown', markMemberTouched);
+  });
+  var memberSaved = null;
+  var forceBlankLogin = false;
+  try {
+    forceBlankLogin = sessionStorage.getItem('wtb_force_blank_login') === '1';
+    sessionStorage.removeItem('wtb_force_blank_login');
+  } catch (e) { }
+  if (forceBlankLogin) {
+    try { localStorage.removeItem('wtb_member_v1'); } catch (e) { }
+  } else {
+    try { memberSaved = JSON.parse(localStorage.getItem('wtb_member_v1') || 'null'); } catch (e) { }
+  }
+  // 旧版演示页曾把 demo 账号写进真实登录缓存，这里兜底忽略，避免把演示值带进登录框。
+  if (memberSaved && (String(memberSaved.token || '') === 'demo-token' ||
+    String(memberSaved.sid || '').toUpperCase() === 'DEMO0001')) {
+    memberSaved = null;
+    try { localStorage.removeItem('wtb_member_v1'); } catch (e) { }
+  }
+  if (memberSaved && (memberSaved.name || memberSaved.sid)) {
+    mName.value = memberSaved.name || '';
+    mSid.value = memberSaved.sid || '';
+  } else {
+    var memberGuard = setInterval(function () {
+      if (memberTouched) { clearInterval(memberGuard); return; }
+      if (mName.value) mName.value = '';
+      if (mSid.value) mSid.value = '';
+    }, 300);
+    setTimeout(function () { clearInterval(memberGuard); }, 6000);
+  }
+  document.getElementById('memberForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    if (mGo.disabled) return;
+    var name = String(mName.value || '').trim();
+    var sid = String(mSid.value || '').trim();
+    mErr.textContent = '';
+    if (!name || !sid) { mErr.textContent = '姓名和学号都要填。'; return; }
+    mGo.disabled = true;
+    showBoot('member');
+    setTimeout(function(){
+      tsToken().then(function(tsToken){
+        return fetch('/api/member', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          cache: 'no-store',
+          body: JSON.stringify({ name: name, sid: sid, turnstileToken: tsToken })
+        });
+      }).then(function(r){ return r.text().then(function(t){ var j={}; try{j=JSON.parse(t)||{};}catch(e){} if(!r.ok) throw new Error(j.error||('HTTP '+r.status)); return j; }); })
+        .then(function(j){
+          if (!j.ok || !j.token) throw new Error(j.error || '登录接口没有返回会话');
+          try { localStorage.setItem('wtb_member_v1', JSON.stringify({ name: name, sid: sid, token: j.token })); } catch (e) { }
+          location.replace('/');
+        }).catch(function(err){
+          hideBoot(); mGo.disabled = false;
+          mErr.textContent = err.message || '网络不通';
+        });
+    }, 60);
+  });
+
+  /* ---------- 管理员登录 ---------- */
+  var aKey = document.getElementById('aKey');
+  var aDept = document.getElementById('aDept');
+  var aGo = document.getElementById('aGo');
+  var aErr = document.getElementById('aErr');
+
+  // 部门名称统一读取部门信息：全台仍显示“全台”，部门显示全称。
+  function syncDeptNames(){
+    fetch('/api/health', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      if (!j) return;
+      if (j.stationName) {
+        document.title = '登录 · ' + j.stationName;
+        Array.prototype.forEach.call(document.querySelectorAll('.org-name'), function(el){
+          el.textContent = j.stationName;
+        });
+      }
+      if (aDept && j.depts) {
+        j.depts.forEach(function(d){
+          var opt = aDept.querySelector('option[value="' + d.id + '"]');
+          if (opt && d.name) opt.textContent = d.name;
+        });
+      }
+    }).catch(function(){ });
+  }
+  syncDeptNames();
+
+  function deviceId(){
+    var k = 'hq_admin_device_v1', v = '';
+    try { v = localStorage.getItem(k) || ''; } catch (e) { }
+    if (v) return v;
+    var bytes = new Uint8Array(8), hex = '';
+    if (window.crypto && crypto.getRandomValues) {
+      crypto.getRandomValues(bytes);
+      for (var i = 0; i < bytes.length; i++) hex += bytes[i].toString(16).padStart(2, '0');
+    } else hex = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    v = 'dev_' + hex;
+    try { localStorage.setItem(k, v); } catch (e) { }
+    return v;
+  }
+  document.getElementById('adminForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    if (aGo.disabled) return;
+    var key = String(aKey.value || '').replace(/\s+/g, '');
+    var dept = aDept ? String(aDept.value || '') : '';
+    aErr.textContent = '';
+    if (!dept) { aErr.textContent = '先选部门。'; return; }
+    if (!key) { aErr.textContent = '先填口令。'; return; }
+    aGo.disabled = true;
+    showBoot('admin');
+    var oldToken = '';
+    try { oldToken = localStorage.getItem('hq_admin_token_v1') || ''; } catch (e) { }
+    setTimeout(function(){
+      tsToken().then(function(tsToken){
+        return fetch('/api/admin', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-admin-key': key },
+          cache: 'no-store',
+          body: JSON.stringify({ token: oldToken, device: deviceId(), manual: true, turnstileToken: tsToken })
+        });
+      }).then(function(r){ return r.text().then(function(t){ var j={}; try{j=JSON.parse(t)||{};}catch(e){} if(!r.ok){ var m=j.error||('HTTP '+r.status); if(r.status===401&&j.code!=='session') m='口令不对'; throw new Error(m); } return j; }); })
+        .then(function(j){
+          if (!j.token) throw new Error('登录接口没有返回会话');
+          try {
+            localStorage.setItem('hq_admin_key_v1', key);
+            localStorage.setItem('hq_admin_token_v1', j.token);
+            if (j.expiresAt) { var t = Date.parse(j.expiresAt); if (isFinite(t)) localStorage.setItem('hq_admin_expires_v1', String(t)); }
+            localStorage.setItem('hq_scope_v2', dept);
+          } catch (e) { }
+          location.replace('/admin');
+        }).catch(function(err){
+          hideBoot(); aGo.disabled = false;
+          aErr.textContent = err.message || '连不上云端';
+        });
+    }, 60);
+  });
+
+  document.getElementById('checkDeploy').onclick = function(){
+    var hint = document.getElementById('deployHint');
+    hint.textContent = '检查中…';
+    fetch('/api/health?t=' + Date.now(), { cache: 'no-store' })
+      .then(function(r){ return r.json(); })
+      .then(function(j){ hint.textContent = 'build ' + (j.build || '?') + ' · DB ' + (j.db ? '正常' : '异常') + ' · R2 ' + (j.r2 ? '正常' : '异常'); })
+      .catch(function(){ hint.textContent = '检查失败'; });
+  };
+})();
+</script>
+<div id="cf-ts" aria-hidden="true" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"></div>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+</body>
+</html>

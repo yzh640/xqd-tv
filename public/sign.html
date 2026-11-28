@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文体部签到</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22%23163E6B%22%2F%3E%3Cg%20transform%3D%22translate%282.75%2C-1%29%20scale%280.25%29%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2218%22%20y%3D%2232%22%20width%3D%2252%22%20height%3D%2244%22%20rx%3D%226%22%2F%3E%3Cpath%20d%3D%22M70%2044.8%20L85%2040.6%20Q88%2039.8%2088%2042.8%20L88%2065.2%20Q88%2068.2%2085%2067.4%20L70%2063.2%22%2F%3E%3Cpath%20d%3D%22M38%2049.4%20Q38%2046%2040.95%2047.69%20L49.05%2052.31%20Q52%2054%2049.05%2055.69%20L40.95%2060.31%20Q38%2062%2038%2058.6%20Z%22%2F%3E%3Cpath%20d%3D%22M32%2076%20L24%20104%22%2F%3E%3Cpath%20d%3D%22M56%2076%20L64%20104%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<style>
+  :root{
+    --paper:#fff; --brand:#163E6B; --stamp:#C8342A; --ink:#14202E; --ink2:#57657A; --ink3:#8B96A8;
+    --line:#DCE3EE; --fill:#F3F6FB; --ok:#1F7A5C;
+    --serif:"Songti SC","Noto Serif SC",Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#FFFFFF}
+  body{
+    color:var(--ink);
+    font:14px/1.66 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .sheet{
+    max-width:560px;margin:0 auto;background:var(--paper);
+    min-height:100vh;padding:0 20px 46px;
+  }
+  .top{display:flex;justify-content:space-between;align-items:center;padding:13px 0 11px}
+  .org{font-size:12px;color:var(--ink3);letter-spacing:.02em}
+  .when{font-size:12px;color:var(--ink3)}
+  h1{
+    font-size:24px;line-height:1.4;font-weight:700;text-align:center;
+    margin:30px 0 8px;letter-spacing:.01em;
+  }
+  .sub{text-align:center;font-size:14px;color:var(--ink2);line-height:1.8;margin-bottom:26px}
+  .card{
+    border:1px solid var(--line);border-left:3px solid var(--brand);
+    padding:14px 16px;margin:0 0 22px;background:#FBFCFE;
+  }
+  .card .k{font-size:12px;color:var(--ink3);letter-spacing:.08em}
+  .card .v{font-family:var(--serif);font-size:24px;line-height:1.4;margin-top:2px}
+  .card .m{font-size:12px;color:var(--ink2);margin-top:4px}
+  .q{font-size:16px;font-weight:600;margin:0 0 9px}
+  .q .req{color:var(--stamp);margin-right:3px}
+  input[type=text],input[type=tel]{
+    width:100%;min-height:52px;padding:12px 14px;font-size:18px;color:var(--ink);
+    background:var(--fill);border:1px solid transparent;border-radius:12px;outline:none;
+  }
+  input:focus{border-color:var(--brand);background:#fff}
+  .hint{font-size:12px;color:var(--ink3);margin:7px 0 0;min-height:17px;line-height:1.5}
+  .hint.ok{color:var(--ok)}
+  .hint.bad{color:var(--stamp)}
+  .gap{height:22px}
+  .submit{
+    width:100%;min-height:50px;border:0;border-radius:12px;background:var(--brand);color:#fff;
+    font:inherit;font-size:16px;font-weight:600;letter-spacing:.04em;cursor:pointer;margin-top:6px;
+  }
+  .submit[disabled]{opacity:.6}
+  .submit:active{transform:translateY(1px)}
+  .quick{border:1px solid var(--line);padding:20px;margin-bottom:8px}
+  .quick .k{font-size:12px;color:var(--ink3)}
+  .quick .who{font-size:24px;font-weight:700;margin:6px 0 2px}
+  .quick .sid{font-family:ui-monospace,Consolas,monospace;font-size:14px;color:var(--ink2)}
+  .quick .btns{display:flex;gap:10px;margin-top:18px}
+  .ghost{
+    flex:1 1 0;min-width:0;min-height:48px;border:1px solid var(--brand);border-radius:12px;background:#fff;color:var(--brand);
+    font:inherit;font-size:16px;cursor:pointer;
+  }
+  .solid{
+    flex:1 1 0;min-width:0;min-height:48px;border:0;border-radius:12px;background:var(--brand);color:#fff;
+    font:inherit;font-size:16px;font-weight:600;cursor:pointer;
+  }
+  .done{text-align:center;padding:30px 8px}
+  .done .big{font-size:24px;font-weight:700;color:var(--ok)}
+  .done .big.plain{color:var(--ink)}
+  .done .who{font-family:var(--serif);font-size:24px;margin-top:10px}
+  .done .sm{font-size:14px;color:var(--ink2);margin-top:4px}
+  .done .acts{display:flex;gap:10px;margin-top:22px}
+  .done .acts>button{flex:1 1 0;min-width:0}
+  .err{border:1px solid var(--line);border-left:3px solid var(--stamp);padding:16px;margin-top:14px}
+  .err .big{font-weight:700;margin-bottom:4px}
+  .err .sm{font-size:14px;color:var(--ink2)}
+  .spinner{display:inline-block;width:14px;height:14px;border:2px solid #C5D2E2;border-top-color:#163E6B;border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:6px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .foot{font-size:12px;color:var(--ink3);line-height:1.8;margin-top:26px}
+  .mono{font-family:ui-monospace,Consolas,monospace}
+  @media (max-width:400px){ h1{font-size:24px} .sheet{padding:0 16px 40px} }
+
+  /* 统一界面：白偏灰底 / 白色内容块 / 圆角 / 字体 */
+  html,body{background:#DCE3EC}
+  body{font:14px/1.66 ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Hiragino Sans GB","Source Han Sans SC",sans-serif}
+  .sheet{margin:16px auto;min-height:calc(100vh - 32px);padding:0 24px 40px;
+    background:#fff;border:1px solid #C9D4E1;border-radius:24px;
+    box-shadow:0 10px 32px rgba(16,24,40,.08);overflow:hidden;
+  }
+  .card{background:#fff;border-radius:20px}
+  .quick{border-radius:20px;background:#fff}
+  .err{border-radius:20px}
+  .card .v,.done .who{font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Hiragino Sans GB","Source Han Sans SC",sans-serif}
+  input[type=text],input[type=tel],.submit,.ghost,.solid{border-radius:10px}
+  @media (max-width:400px){ .sheet{margin:10px auto;min-height:calc(100vh - 20px);padding:0 16px 36px;border-radius:24px} }
+  /* 手机上不做悬浮卡片：白底铺满，顶部不留空、不要圆角 */
+  @media (max-width:600px){
+    html,body{background:#FFFFFF}
+    .sheet{margin:0;min-height:100vh;border:0;border-radius:0;box-shadow:none;padding:0 18px 40px}
+  }
+  ::selection{background:#1B9496;color:#fff}
+  ::-moz-selection{background:#1B9496;color:#fff}
+  input::selection,textarea::selection,select::selection,button::selection,label::selection{background:#1B9496;color:#fff}
+  input[type=checkbox],input[type=radio]{accent-color:#1B9496}
+  select option:checked{background:#1B9496;color:#fff}
+  @media (prefers-color-scheme:dark){
+    ::selection{background:#126875;color:#fff}
+    ::-moz-selection{background:#126875;color:#fff}
+    input::selection,textarea::selection,select::selection,button::selection,label::selection{background:#126875;color:#fff}
+    input[type=checkbox],input[type=radio]{accent-color:#126875}
+    select option:checked{background:#126875;color:#fff}
+  }
+</style>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+</head>
+<body>
+<div class="sheet">
+  <div class="top">
+    <div class="org" id="org">电视台 / 文体部</div>
+    <div class="when" id="when"></div>
+  </div>
+  <div id="app" style="padding-top:6px">
+    <div class="sub" style="margin-top:40px"><span class="spinner"></span>正在读取这场活动…</div>
+  </div>
+</div>
+
+<div id="cf-ts" aria-hidden="true" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"></div>
+
+<script>
+(function () {
+  var KEY_SIGNER = 'wtb_signer_v1';
+  var CODE = (new URLSearchParams(location.search)).get('c') || '';
+  var app = document.getElementById('app');
+  var data = null, view = '', busy = false, errText = '', lastSigned = null;
+  var clockOffset = 0, clockTimer = null, meetTimer = null;
+
+  /* ---- 人机验证：签到本身不触发，只有点「进入个人端」时才跑一次静默验证 ---- */
+  var TS_SITEKEY = '0x4AAAAAAGBdYZ1V9UScr0EB';
+  var tsWidgetId = null, tsPending = null, tsTimer = 0, tsDisabled = false;
+  var tsConfig = fetch('/api/health?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) { if (j && j.turnstile === false) tsDisabled = true; })
+    .catch(function () { });
+  function tsFinish(token, message) {
+    if (!tsPending) return;
+    var p = tsPending;
+    tsPending = null;
+    clearTimeout(tsTimer);
+    if (token) p.resolve(token);
+    else p.reject(new Error(message || '人机验证未通过，请重试'));
+  }
+  function tsRender() {
+    if (tsWidgetId !== null) return;
+    var box = document.getElementById('cf-ts');
+    if (!window.turnstile || !box) throw new Error('人机验证组件没加载出来，检查网络后重试');
+    tsWidgetId = turnstile.render(box, {
+      sitekey: TS_SITEKEY,
+      action: 'login',
+      execution: 'execute',
+      theme: 'auto',
+      callback: function (token) { tsFinish(token); },
+      'error-callback': function () { tsFinish(null, '人机验证失败，请重试'); },
+      'timeout-callback': function () { tsFinish(null, '人机验证网络慢，正在重试'); }
+    });
+  }
+  function tsTokenOnce() {
+    return tsConfig.then(function () {
+      if (tsDisabled) return '';
+      return new Promise(function (resolve, reject) {
+        var started = Date.now();
+        (function waitForApi() {
+          if (window.turnstile) {
+            try {
+              tsRender();
+              turnstile.reset(tsWidgetId);
+              tsPending = { resolve: resolve, reject: reject };
+              clearTimeout(tsTimer);
+              tsTimer = setTimeout(function () {
+                tsFinish(null, '人机验证网络慢，正在重试');
+              }, 25000);
+              turnstile.execute(tsWidgetId);
+            } catch (e) {
+              tsPending = null;
+              clearTimeout(tsTimer);
+              reject(e);
+            }
+            return;
+          }
+          if (Date.now() - started > 10000) {
+            reject(new Error('人机验证组件没加载出来，检查网络后重试'));
+            return;
+          }
+          setTimeout(waitForApi, 200);
+        })();
+      });
+    });
+  }
+  function tsToken() {
+    return tsTokenOnce().catch(function (err) {
+      if (err && err.message && err.message.indexOf('网络慢') >= 0) {
+        tsPending = null;
+        clearTimeout(tsTimer);
+        if (window.turnstile && tsWidgetId !== null) { try { turnstile.reset(tsWidgetId); } catch (e) { } }
+        return tsTokenOnce();
+      }
+      throw err;
+    });
+  }
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function clockText() {
+    // 以服务器时间为准，再折算成北京时间（UTC+8），不受手机时区影响
+    var t = new Date(Date.now() + clockOffset + 8 * 3600 * 1000);
+    return t.getUTCFullYear() + '-' + pad2(t.getUTCMonth() + 1) + '-' + pad2(t.getUTCDate()) +
+      ' ' + pad2(t.getUTCHours()) + ':' + pad2(t.getUTCMinutes()) + ':' + pad2(t.getUTCSeconds());
+  }
+  function startClock() {
+    var el = document.getElementById('when');
+    function tick() { if (el) el.textContent = clockText(); }
+    tick();
+    if (!clockTimer) clockTimer = setInterval(tick, 1000);
+    fetch('/api/health', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      var server = Date.parse(j.now);
+      if (!isNaN(server)) { clockOffset = server - Date.now(); tick(); }
+    }).catch(function () { });
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function dayCN(s) {
+    var d = new Date(String(s || '').trim() + 'T00:00:00');
+    if (isNaN(d.getTime())) return '';
+    return '周' + '日一二三四五六'.charAt(d.getDay());
+  }
+  function bind() {
+    try { return JSON.parse(localStorage.getItem(KEY_SIGNER) || 'null'); } catch (e) { return null; }
+  }
+  function remember(obj) {
+    try { localStorage.setItem(KEY_SIGNER, JSON.stringify(obj)); } catch (e) { }
+  }
+  function forget() {
+    try { localStorage.removeItem(KEY_SIGNER); } catch (e) { }
+  }
+
+  function personById(id) {
+    return (data.roster || []).filter(function (r) { return r.id === id; })[0] || null;
+  }
+  function personByName(n) {
+    var hits = (data.roster || []).filter(function (r) { return r.name === n; });
+    return hits.length === 1 ? hits[0] : null;     // 同名时不做自动带出，交给学号判断
+  }
+
+  function meetingHead() {
+    var m = data.meeting;
+    return '<h1>' + esc(m.title) + '</h1>' +
+      '<div class="sub">' + esc(m.date) + ' ' + esc(dayCN(m.date)) + '　' + esc(m.start) + '–' + esc(m.end) + '<br>' +
+      esc(m.place) + '　主持：' + esc(m.host) + '</div>';
+  }
+
+  /* ---- 普通签到表单 ---- */
+  function viewForm(pref) {
+    var roster = data.roster || [];
+    var opts = roster.map(function (r) { return '<option value="' + esc(r.name) + '">'; }).join('');
+    return meetingHead() +
+      '<div id="form">' +
+        '<div class="q"><span class="req">*</span>1.姓名</div>' +
+        '<input type="text" id="nm" autocomplete="name" placeholder="填你自己的姓名" value="' + esc((pref && pref.name) || '') + '">' +
+        '<datalist id="rosterList">' + opts + '</datalist>' +
+        '<div class="gap"></div>' +
+        '<div class="q"><span class="req">*</span>2.学号</div>' +
+        '<input type="tel" id="sid" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="填完整学号，用于核对" value="' + esc((pref && pref.sid) || '') + '">' +
+        '<div class="gap"></div>' +
+        '<button class="submit" id="go">提交签到</button>' +
+        '<div id="errbox"></div>' +
+      '</div>';
+  }
+
+  /* ---- 快速签到（这台手机记住的人，跨活动通用） ---- */
+  function viewQuick(b) {
+    var inRoster = personById(b.id);
+    var who = inRoster ? inRoster.name : b.name;
+    var sid = b.sid || (inRoster ? (inRoster.sid || '') : '');
+    return meetingHead() +
+      '<div class="quick">' +
+        '<div class="k">这台手机记住的是</div>' +
+        '<div class="who">' + esc(who) + '</div>' +
+        '<div class="sid">' + esc(sid) + '</div>' +
+        '<div class="btns">' +
+          '<button class="solid" id="yes">是我，签到</button>' +
+          '<button class="ghost" id="no">不是我</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function viewDone(name, at, already, canEnter) {
+    return '<div class="done">' +
+      '<div class="big' + (already ? ' plain' : '') + '">' + (already ? '你已签到' : '签到成功') + '</div>' +
+      '<div class="who">' + esc(name) + '</div>' +
+      '<div class="sm">' + (at ? esc(at) : '') + '</div>' +
+      '<div class="sm" style="margin-top:14px">' + (already ? '这场活动不用再签一次。' : '这台手机记住了你本人，下次扫别的活动也能一键签到，不用再填姓名。') + '</div>' +
+      '<div class="acts">' +
+        '<button class="ghost" id="switch">不是我，换人签到</button>' +
+        (canEnter ? '<button class="solid" id="enter">进入个人端</button>' : '') +
+      '</div>' +
+      '<div id="enterhint" class="hint" style="margin-top:12px"></div>' +
+      '</div>' +
+      '<div class="foot">签到结果已写入本部门考勤，页面可以关掉了。</div>';
+  }
+
+  /* ---- 签到后直接进个人端：先静默人机验证，再用短时票据换登录令牌 ---- */
+  function enterMember() {
+    if (!lastSigned || !lastSigned.id || !lastSigned.ticket) return;
+    var btn = document.getElementById('enter');
+    var hint = document.getElementById('enterhint');
+    if (btn) { btn.disabled = true; btn.textContent = '正在验证…'; }
+    tsToken().then(function (tsTokenVal) {
+      if (btn) btn.textContent = '正在进入…';
+      return fetch('/api/attend-login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ personId: lastSigned.id, ticket: lastSigned.ticket, turnstileToken: tsTokenVal || '' })
+      }).then(function (r) { return r.json(); });
+    }).then(function (j) {
+      if (!j || !j.ok) throw new Error((j && j.error) || '进入失败');
+      try {
+        localStorage.setItem('wtb_member_v1', JSON.stringify({ id: j.id, name: j.name, sid: j.sid || '', token: j.token }));
+      } catch (e) { }
+      location.href = '/';
+    }).catch(function (e) {
+      try { if (window.turnstile && tsWidgetId !== null) turnstile.reset(tsWidgetId); } catch (err) { }
+      var msg = (e && e.message) || '网络不通';
+      // 票据过期或无效（比如签到后隔太久才点）：不再让人重新扫码，直接回成员端登录页
+      if (/过期|无效|对不上|缺少签到凭证/.test(msg)) {
+        location.replace('/login?role=member');
+        return;
+      }
+      if (btn) { btn.disabled = false; btn.textContent = '进入个人端'; }
+      if (hint) {
+        hint.className = 'hint bad';
+        hint.textContent = msg + '。也可以直接打开成员端，用姓名和学号登录。';
+      }
+    });
+  }
+
+  function viewClosed() {
+    return '<div class="done">' +
+      '<div class="big plain">签到已结束</div>' +
+      '<div class="who">' + esc(data && data.meeting ? data.meeting.title : '') + '</div>' +
+      '<div class="sm" style="margin-top:10px">活动已经结束，签到二维码自动失效，不能再提交签到。</div>' +
+      '</div>' +
+      '<div class="foot">如需补签，请联系活动记录人在管理端手动登记。</div>';
+  }
+
+  function viewError(title, note) {
+    return '<h1 style="font-size:24px;margin-top:34px">' + esc(title) + '</h1>' +
+      '<div class="sub">' + esc(note || '') + '</div>' +
+      '<div class="err"><div class="big">怎么处理</div><div class="sm">重新扫一次签到码；还是不行就告诉登记人，让他在管理端手动补登。</div></div>';
+  }
+
+  function render() {
+    if (view === 'loading') {
+      app.innerHTML = '<div class="sub" style="margin-top:40px"><span class="spinner"></span>正在读取这场活动…</div>';
+      return;
+    }
+    if (view === 'error') {
+      app.innerHTML = viewError(errText, '确认二维码没扫坏，或换一条网络重试。');
+      return;
+    }
+    if (view === 'closed') {
+      app.innerHTML = viewClosed();
+      return;
+    }
+    if (view === 'done') {
+      app.innerHTML = viewDone(lastSigned.name, lastSigned.at, false, !!lastSigned.ticket);
+      document.getElementById('switch').onclick = function () { forget(); lastSigned = null; view = 'form'; render(); bind_autofill(); };
+      var e1 = document.getElementById('enter');
+      if (e1) e1.onclick = enterMember;
+      return;
+    }
+    if (view === 'already') {
+      app.innerHTML = viewDone(lastSigned.name, lastSigned.at, true, !!lastSigned.ticket);
+      document.getElementById('switch').onclick = function () { forget(); lastSigned = null; view = 'form'; render(); bind_autofill(); };
+      var e2 = document.getElementById('enter');
+      if (e2) e2.onclick = enterMember;
+      return;
+    }
+    if (view === 'quick') {
+      var b = bind();
+      if (!b || !b.id || !b.signer) { view = 'form'; render(); bind_autofill(); return; }
+      app.innerHTML = viewQuick(b);
+      var yes = document.getElementById('yes'), no = document.getElementById('no');
+      yes.onclick = function () { doSign({ personId: b.id, signer: b.signer }, b); };
+      no.onclick = function () { forget(); view = 'form'; render(); bind_autofill(); };
+      return;
+    }
+    app.innerHTML = viewForm();
+    bind_autofill();
+  }
+
+  function bind_autofill() {
+    var nm = document.getElementById('nm');
+    var sid = document.getElementById('sid');
+    if (!nm || !sid) return;
+
+    // 姓名与学号都自己填，后台核对，不做任何自动带入
+    document.getElementById('go').addEventListener('click', function () {
+      var n = nm.value.trim(), s = sid.value.trim();
+      if (!n) { nm.focus(); return; }
+      if (!s) { sid.focus(); return; }
+      doSign({ name: n, sid: s }, null);
+    });
+  }
+
+  function doSign(payload, remembered) {
+    if (busy) return;
+    busy = true;
+    var go = document.getElementById('go');
+    if (go) { go.disabled = true; go.textContent = '提交中…'; }
+
+    var body = { code: data.meeting.code };
+    if (payload.personId) { body.personId = payload.personId; body.signer = payload.signer || ''; }
+    else { body.name = payload.name; body.sid = payload.sid; }
+
+    fetch('/api/sign', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      busy = false;
+      if (!j.ok) throw new Error(j.error || '签到失败');
+
+      var who = j.name;
+      var sid = remembered ? (remembered.sid || '') : (payload.sid || '');
+      var id = remembered ? remembered.id : (j.id || (personByName(who) ? personByName(who).id : ''));
+      remember({ id: id, name: who, sid: sid, signer: j.signer || (remembered && remembered.signer) || '' });
+
+      lastSigned = { name: who, at: j.at || '', id: id, sid: sid, ticket: j.ticket || '' };
+      view = j.already ? 'already' : 'done';
+      render();
+    }).catch(function (e) {
+      busy = false;
+      if (/已结束|已关闭|已归档/.test(e.message || '')) { view = 'closed'; render(); return; }
+      // 快速签到凭证过期或换了手机：清掉本机缓存，回到姓名+学号表单重新验证
+      if (/重新验证/.test(e.message || '')) { forget(); view = 'form'; render(); bind_autofill(); return; }
+      var go2 = document.getElementById('go');
+      if (go2) { go2.disabled = false; go2.textContent = '提交签到'; }
+      var box = document.getElementById('errbox');
+      if (box) {
+        box.innerHTML = '<div class="err"><div class="big">没签上</div><div class="sm">' + esc(e.message || '网络不通') + '</div></div>';
+        // 快速签到失败时给个台阶：换成本人重新填写
+        if (view === 'quick') {
+          var qb = document.createElement('button');
+          qb.className = 'ghost';
+          qb.style.marginTop = '14px';
+          qb.textContent = '不是我，重新填写';
+          qb.onclick = function () { forget(); view = 'form'; render(); bind_autofill(); };
+          box.querySelector('.err').appendChild(qb);
+        }
+      } else {
+        app.innerHTML = viewError('没签上', e.message || '网络不通');
+      }
+    });
+  }
+
+  if (!CODE) {
+    view = 'error'; errText = '这个链接没带活动号'; render();
+    return;
+  }
+
+  function applyMeeting(j, first) {
+    data = j;
+    document.getElementById('org').textContent = j.org || '电视台 / 文体部';
+    document.title = '签到 · ' + j.meeting.title;
+
+    if (j.ended) {
+      if (view !== 'done' && view !== 'already') {
+        view = 'closed'; render();
+      }
+      return;
+    }
+
+    // 绑定的是"人"，不是某一场活动：只要这台手机记过人，任何一场活动都先给一键签到
+    var b = bind();
+    var p = b && b.id ? personById(b.id) : null;
+
+    if (first) {
+      if (p && p.signed) { lastSigned = { name: p.name, at: p.at || '', id: p.id, sid: p.sid || '', ticket: '' }; view = 'already'; }
+      else if (b && b.id && b.signer) { view = 'quick'; }
+      else { view = 'form'; }
+      render();
+      return;
+    }
+
+    // 轮询：别人替这台手机的主人签了、或管理员延长了时间，都实时反映，但不打断正在填写的人
+    if (p && p.signed && (view === 'form' || view === 'quick' || view === 'closed')) {
+      lastSigned = { name: p.name, at: p.at || '', id: p.id, sid: p.sid || '', ticket: '' };
+      view = 'already'; render(); return;
+    }
+    if ((view === 'done' || view === 'already') && p) {
+      if (p.at && (!lastSigned || lastSigned.at !== p.at)) {
+        lastSigned = { name: p.name, at: p.at, id: p.id, sid: p.sid || '', ticket: (lastSigned && lastSigned.ticket) || '' };
+        render();
+      }
+      return;
+    }
+    if (view === 'closed') { view = (b && b.id && b.signer) ? 'quick' : 'form'; render(); }
+  }
+
+  function loadMeeting(first) {
+    fetch('/api/meet?c=' + encodeURIComponent(CODE), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j.ok) throw new Error(j.error || '读取失败');
+        applyMeeting(j, !!first);
+      })
+      .catch(function (e) {
+        if (first) {
+          var msg = (e && e.message) || '';
+          if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) msg = '网络连接失败';
+          view = 'error'; errText = msg || '读不到这场活动'; render();
+        }
+      });
+  }
+
+  startClock();
+  loadMeeting(true);
+  if (!meetTimer) meetTimer = setInterval(function () {
+    if (!document.hidden) loadMeeting(false);
+  }, 12000);
+})();
+</script>
+</body>
+</html>

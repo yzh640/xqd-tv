@@ -1,0 +1,22 @@
+{
+  "name": "xqd-tv-workbench",
+  "private": true,
+  "type": "module",
+  "description": "电视台后台（全台版）：Cloudflare Pages 线上版 + NAS 本地运行版",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "presentation:serve": "node 制作工程/capture.mjs --serve",
+    "presentation:check": "node 制作工程/capture.mjs --stills",
+    "presentation:capture": "node 制作工程/capture.mjs",
+    "presentation:export": "node 制作工程/export.mjs"
+  },
+  "devDependencies": {
+    "@remotion/cli": "4.0.484",
+    "playwright-core": "1.65.1",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "remotion": "4.0.484"
+  }
+}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101f2e">
+  <title>校园电视台工作台</title>
+  <link rel="stylesheet" href="presentation.css">
+</head>
+<body>
+  <main class="viewer">
+    <div id="viewport" class="viewport">
+      <div id="stage" class="stage" aria-label="工作台视频"></div>
+    </div>
+    <div class="controls">
+      <button type="button" id="play">播放</button>
+      <button type="button" id="restart">从头播放</button>
+      <a href="demo.html">返回互动演示</a>
+      <span id="error" role="alert"></span>
+    </div>
+  </main>
+  <script type="module" src="presentation.mjs"></script>
+</body>
+</html>
