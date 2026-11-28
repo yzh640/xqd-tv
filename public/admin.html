@@ -123,6 +123,7 @@ input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
 .mcard-t--center{align-items:center}
 .mcard-t--center b{line-height:1.3}
 .mcard-t b{font-weight:700}
+b.nm,.mcard-t b.nm,.mcard-t--center b.nm,.mcard-t--meet b.nm,.mcard--person b.nm,.proj-h b.nm,.projcard .proj-h b.nm,.poll-comment b.nm,.hintline b.nm{font-weight:400;font-size:14px}
 .mcard-t--meet .mcard-t-tags{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;min-width:0;overflow-x:auto;scrollbar-width:none}
 .mcard-t--meet .mcard-t-tags::-webkit-scrollbar{display:none}
 .mcard-t--meet .mcard-t-tags>.chip{flex:0 0 auto}
@@ -1382,7 +1383,7 @@ var SCOPE_KEY = 'hq_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-385';
+var CLIENT_BUILD = '20261126-386';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -3003,7 +3004,7 @@ function viewMeetingRO(m) {
   var planned = (m.projects || []).length ? (m.projects || []).map(function (p, i) {
     var taken = projTaken(p), left = Math.max(0, p.need - taken);
     var names = (p.assigned || []).concat(p.signups || []).map(function (id) { return pWho(id); }).join('、') || '还没人';
-    return '<div class="projcard ' + projTone(i) + '"><div class="proj-h"><b>' + esc(p.name) + '</b>' +
+    return '<div class="projcard ' + projTone(i) + '"><div class="proj-h"><b class="nm">' + esc(p.name) + '</b>' +
       chip(left ? '' : 'ok', '已报 ' + taken + '/' + p.need + (left ? '　还剩 ' + left : '　已满')) + '</div>' +
       '<div class="hintline">' + esc(p.date || m.date) + ' ' + esc(dayCN(p.date || m.date)) + ' ' + esc((p.start || '') + '–' + (p.end || '')) +
       (p.place ? '　' + esc(p.place) : '') + '</div>' +
@@ -3061,7 +3062,7 @@ function projectPanel(m) {
       (freePeople.length ? listOptions(freePeople, '') : '<option value="">没有可指定的人</option>') +
       '</select><button class="btn btn--sm" onclick="projAdd(\'' + m.id + '\',\'' + p.id + '\')">加为指定</button></div>';
     return '<div class="projcard ' + projTone(i) + '">' +
-      '<div class="proj-h"><b>项目 ' + (i + 1) + '　' + esc(p.name) + '</b>' +
+      '<div class="proj-h"><b>项目 ' + (i + 1) + '　</b><b class="nm">' + esc(p.name) + '</b>' +
       '<div class="proj-h-acts">' +
       chip(left ? '' : 'ok', '已报 ' + taken + '/' + p.need + (left ? '　还剩 ' + left : '　已满')) +
       (lock ? '' : '<button class="btn--link" onclick="openEditProj(\'' + m.id + '\',\'' + p.id + '\')">编辑</button>') +
@@ -3174,7 +3175,7 @@ function pollPanel(m, canEdit) {
   var otherVotes = voters.map(function (id) {
     var v = (p.votes || {})[id];
     var t = v && String(v.otherTime || '').trim();
-    return t ? '<b>' + esc(pName(id)) + '</b> ' + esc(t) : '';
+    return t ? '<b class="nm">' + esc(pName(id)) + '</b> ' + esc(t) : '';
   }).filter(Boolean);
   var otherHtml = otherVotes.length
     ? '<div class="poll-row"><div class="poll-row-h"><b>其他期望时间</b><span class="chip">' + otherVotes.length + ' 人</span></div>' +
@@ -3189,7 +3190,7 @@ function pollPanel(m, canEdit) {
   var comments = voters.map(function (id) {
     var v = (p.votes || {})[id];
     if (!v || !v.comment) return '';
-    return '<div class="poll-comment"><b>' + pName(id) + '</b><div>' + esc(v.comment).replace(/\n/g, '<br>') + '</div></div>';
+    return '<div class="poll-comment"><b class="nm">' + pName(id) + '</b><div>' + esc(v.comment).replace(/\n/g, '<br>') + '</div></div>';
   }).filter(Boolean).join('');
   return `
   <div class="poll-status">
@@ -3491,7 +3492,7 @@ function signPanel(m, st) {
       }).join('') + '</div>';
     var signCell = esc(at) + (reason ? (at ? '<br>' : '') + '请假理由：' + esc(reason) : '');
     if (narrowMode) {
-      return '<div class="mcard"><div class="mcard-t mcard-t--center"><b>' + esc(person(pid).name) + pTags(pid) + '</b>' + segs + '</div>' +
+      return '<div class="mcard"><div class="mcard-t mcard-t--center"><b class="nm">' + esc(person(pid).name) + pTags(pid) + '</b>' + segs + '</div>' +
         '<div class="mcard-m">' + esc(person(pid).group || '') + (at ? '　' + esc(at) : '') +
         (reason ? '　请假理由：' + esc(reason) : '') + '</div></div>';
     }
@@ -4131,7 +4132,7 @@ function swapPendingBlock() {
   if (!list.length) return '';
   var narrowMode = narrow();
   var cards = list.map(function (x) {
-    return '<div class="mcard mcard--rowacts"><div class="mcard-t"><b>' + pWho(x.personId) + '</b>' + chip('warn', '待审批') + '</div>' +
+    return '<div class="mcard mcard--rowacts"><div class="mcard-t"><b class="nm">' + pWho(x.personId) + '</b>' + chip('warn', '待审批') + '</div>' +
       '<div class="mcard-m">' + esc(x.date) + '　提交 ' + esc((x.at || '').slice(5, 16)) + '</div>' +
       (x.reason ? '<div class="mcard-m">' + esc(x.reason) + '</div>' : '') +
       '<div class="mcard-a"><button class="btn btn--sm btn--primary" onclick="openApproveSwap(\'' + x.id + '\')">通过</button>' +
@@ -4167,7 +4168,7 @@ function pendingBlock() {
   var narrowMode = narrow();
   var rpCards = reports.map(function (x) {
     var cls = x.status === '处理中' ? 'brand' : 'warn';
-    return '<div class="mcard mcard--rowacts"><div class="mcard-t"><b>' + pWho(x.personId) + '</b>' + chip(cls, x.status || '未处理') + '</div>' +
+    return '<div class="mcard mcard--rowacts"><div class="mcard-t"><b class="nm">' + pWho(x.personId) + '</b>' + chip(cls, x.status || '未处理') + '</div>' +
       '<div class="mcard-m">' + esc((x.at || '').slice(5, 16)) + '</div>' +
       '<div class="mcard-m">' + esc(x.text) + '</div>' +
       '<div class="mcard-a"><button class="btn btn--sm btn--primary" onclick="openHandleReport(\'' + x.id + '\')">处理</button></div></div>';
@@ -4179,7 +4180,7 @@ function pendingBlock() {
       '<td style="white-space:nowrap"><button class="btn btn--sm btn--primary" onclick="openHandleReport(\'' + x.id + '\')">处理</button></td></tr>';
   }).join('');
   var swCards = swaps.map(function (x) {
-    return '<div class="mcard mcard--rowacts"><div class="mcard-t"><b>' + pWho(x.personId) + '</b>' + chip('warn', '待审批') + '</div>' +
+    return '<div class="mcard mcard--rowacts"><div class="mcard-t"><b class="nm">' + pWho(x.personId) + '</b>' + chip('warn', '待审批') + '</div>' +
       '<div class="mcard-m">' + esc(x.date) + '　提交 ' + esc((x.at || '').slice(5, 16)) + '</div>' +
       (x.reason ? '<div class="mcard-m">' + esc(x.reason) + '</div>' : '') +
       '<div class="mcard-a"><button class="btn btn--sm btn--primary" onclick="openApproveSwap(\'' + x.id + '\')">通过</button>' +
@@ -4218,7 +4219,7 @@ function reportPendingBlock(heading) {
   var narrowMode = narrow();
   var cards = list.map(function (x) {
     var cls = x.status === '处理中' ? 'brand' : 'warn';
-    return '<div class="mcard mcard--rowacts"><div class="mcard-t"><b>' + pWho(x.personId) + '</b>' + chip(cls, x.status || '未处理') + '</div>' +
+    return '<div class="mcard mcard--rowacts"><div class="mcard-t"><b class="nm">' + pWho(x.personId) + '</b>' + chip(cls, x.status || '未处理') + '</div>' +
       '<div class="mcard-m">' + esc((x.at || '').slice(5, 16)) + '</div>' +
       '<div class="mcard-m">' + esc(x.text) + '</div>' +
       '<div class="mcard-a"><button class="btn btn--sm btn--primary" onclick="openHandleReport(\'' + x.id + '\')">处理</button></div></div>';
@@ -4380,7 +4381,7 @@ function openSwap(shiftId) {
     return p.active && p.id !== s.personId && (SCOPE === 'station' || deptOfPerson(p) === SCOPE);
   });
   modal('调班 · ' + md(s.date) + ' ' + dayCN(s.date), `
-    <div class="hintline" style="margin-bottom:12px">当前值班人：<b>${pWho(s.personId)}</b></div>
+    <div class="hintline" style="margin-bottom:12px">当前值班人：<b class="nm">${pWho(s.personId)}</b></div>
     <div class="field"><label for="sw-to">换给谁</label><select class="inp" id="sw-to">${others.length ? listOptions(others, '') : '<option value="">没有其他人可换</option>'}</select></div>
     <div class="field" style="margin-top:11px"><label for="sw-reason">原因</label>
       <input class="inp" id="sw-reason" placeholder="如：课程冲突 / 临时出差"></div>`,
@@ -5506,7 +5507,7 @@ function viewInbox() {
       ? '<div class="mcard-a"><button class="btn btn--sm btn--primary" onclick="openApproveSwap(\'' + x.id + '\')">通过</button>' +
         '<button class="btn btn--sm" onclick="openRejectSwap(\'' + x.id + '\')">驳回</button></div>'
       : (x.reply ? '<div class="mcard-m">' + esc(x.reply) + '</div>' : '');
-    return '<div class="mcard mcard--rowacts"><div class="mcard-t"><b>' + pWho(x.personId) + '</b>' + chip(cls, x.status || '待审批') + '</div>' +
+    return '<div class="mcard mcard--rowacts"><div class="mcard-t"><b class="nm">' + pWho(x.personId) + '</b>' + chip(cls, x.status || '待审批') + '</div>' +
       '<div class="mcard-m">' + esc(x.date) + '　提交 ' + esc((x.at || '').slice(5, 16)) + '</div>' +
       (x.reason ? '<div class="mcard-m">' + esc(x.reason) + '</div>' : '') + acts + '</div>';
   }).join('') : '<div class="hintline">还没有已处理的调班申请</div>';
@@ -5702,7 +5703,7 @@ function viewAdmin() {
   try { size = (JSON.stringify(DB).length / 1024).toFixed(1); } catch (e) { size = '—'; }
 
   var pCards = ppl.map(function (p) {
-    return '<div class="mcard mcard--person"><div class="mcard-t"><b>' + esc(p.name) + pTags(p.id) + '</b>' +
+    return '<div class="mcard mcard--person"><div class="mcard-t"><b class="nm">' + esc(p.name) + pTags(p.id) + '</b>' +
       chip(p.active ? 'ok' : '', p.active ? '在岗' : '停用') +
       '<span class="mcard-a"><button class="btn btn--sm" onclick="openPerson(\'' + p.id + '\')">编辑</button>' +
       '<button class="btn btn--sm" onclick="togglePerson(\'' + p.id + '\')">' + (p.active ? '停用' : '启用') + '</button>' +
@@ -6808,7 +6809,7 @@ function inactivePeople() {
 function openInactive() {
   var ppl = inactivePeople();
   var rows = ppl.map(function (p) {
-    return '<div class="ickrow"><div class="ickmain"><b>' + esc(p.name) + pTags(p.id) + '</b>' +
+    return '<div class="ickrow"><div class="ickmain"><b class="nm">' + esc(p.name) + pTags(p.id) + '</b>' +
       '<div class="hintline">' + esc(deptName(p.dept || 'wenti')) +
       (p.group ? '　' + esc(p.group) : '') + (p.sid ? '　' + esc(p.sid) : '') + (p.phone ? '　' + esc(p.phone) : '') +
       '　<span class="chip">' + esc(termLabel(personTerm(p))) + '</span></div></div>' +
@@ -7639,7 +7640,7 @@ if (CLOUD) {
     f.id = 'xqd-guide-frame';
     f.title = '管理员新手引导';
     // 用不带 .html 的地址（省掉一次 308 跳转），并带上版本号避开手机里的旧缓存。
-    f.src = '/guide-admin-20261114?embed=1&v=385';
+    f.src = '/guide-admin-20261114?embed=1&v=386';
     f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483646;background:transparent;opacity:0;transition:opacity .22s ease';
     var ready = false, guard = 0, watchdog = 0, revealed = false;
     function clearAll(){
