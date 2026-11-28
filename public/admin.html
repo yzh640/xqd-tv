@@ -156,6 +156,8 @@ b.nm,.mcard-t b.nm,.mcard-t--center b.nm,.mcard-t--meet b.nm,.mcard--person b.nm
 .tags>.chip{flex:0 0 auto}
 .dutyfb{font-size:12px;color:var(--ink3);line-height:1.55;margin-top:2px}
 .meet-title{font-weight:700}
+.meet-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-width:0}
+.meet-head .meet-head-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .mcard-m{font-size:12px;color:var(--ink2);line-height:1.62;overflow-wrap:anywhere}
 .mcard--meet .mcard-when{font-size:16px;font-weight:600;line-height:1.5;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .mcard-a{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
@@ -1384,7 +1386,7 @@ var SCOPE_KEY = 'hq_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-387';
+var CLIENT_BUILD = '20261126-389';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -2451,7 +2453,7 @@ function meetRowHTML(m) {
   return `<tr${ph.label === '进行中' ? ' class="row-live"' : ''} onclick="go('/meet/${m.id}')" style="cursor:pointer">
     <td class="num meet-when">${meetWhenHTML(m, true)}</td>
     <td><b class="meet-title">${esc(m.title)}</b><br><span class="muted">${esc(m.place)}</span></td>
-    <td>${chip('type', m.type)}${((m.dept || 'wenti') === 'station' && SCOPE !== 'station') ? ' ' + deptTagHTML('station') : ''}</td>
+    <td>${deptTagHTML(m.dept || 'wenti')} ${chip('type', m.type)}</td>
     <td>${pWho(m.host)}</td>
     <td class="num">${st.present}/${st.total}</td>
     <td>${st.rateText}${st.late ? ' <span class="chip chip--warn">迟到' + st.late + '</span>' : ''}</td>
@@ -2463,8 +2465,8 @@ function meetCardHTML(m) {
   var st = meetStats(m), ph = meetPhase(m);
   return '<div class="mcard mcard--meet' + (ph.label === '进行中' ? ' mcard--live' : '') + '" onclick="go(\'/meet/' + m.id + '\')" style="cursor:pointer">' +
     '<div class="mcard-when">' + meetWhenHTML(m, false) + '</div>' +
-    '<div class="mcard-t mcard-t--meet"><b>' + esc(m.title) + '</b><span class="mcard-t-tags">' + (m.type ? chip('type', m.type) : '') +
-    (((m.dept || 'wenti') === 'station' && SCOPE !== 'station') ? deptTagHTML('station') : '') +
+    '<div class="mcard-t mcard-t--meet"><b>' + esc(m.title) + '</b><span class="mcard-t-tags">' + deptTagHTML(m.dept || 'wenti') +
+    (m.type ? chip('type', m.type) : '') +
     (m.archived ? '<span class="stamp">已归档</span>' : chip(ph.kind, ph.label)) + '</span></div>' +
     '<div class="mcard-m">' + (m.place ? esc(m.place) + '　' : '') + '主持：' + pWho(m.host) + '　实到 ' + st.present + '/' + st.total + '　签到率 ' + st.rateText +
     (st.late ? '　迟到 ' + st.late : '') + '</div></div>';
@@ -2489,7 +2491,7 @@ function viewMeetings() {
 
   function meetTableBox(groupRows) {
     return '<div class="panel"><div class="panel-b tight"><div class="tbl-wrap"><table class="tbl">' +
-      '<colgroup><col style="width:18%"><col style="width:22%"><col style="width:10%"><col style="width:14%"><col style="width:9%"><col style="width:12%"><col style="width:13%"></colgroup>' +
+      '<colgroup><col style="width:17%"><col style="width:19%"><col style="width:17%"><col style="width:13%"><col style="width:8%"><col style="width:11%"><col style="width:15%"></colgroup>' +
       '<thead><tr><th>日期</th><th>活动</th><th>类型</th><th>主持人</th><th>实到</th><th>签到率</th><th>状态</th></tr></thead>' +
       '<tbody>' + groupRows + '</tbody></table></div></div></div>';
   }
@@ -2983,7 +2985,7 @@ function viewMeeting(id) {
   <div class="crumb"><a href="#/meetings">返回</a></div>
   <div class="ph ph--stack">
     <div>
-      <h1 class="meet-title">${esc(m.title)}</h1>
+      <div class="meet-head"><h1 class="meet-title">${esc(m.title)}</h1><span class="meet-head-tags">${deptTagHTML(m.dept || 'wenti')}${m.type ? chip('', m.type) : ''}${chip(meetPhase(m).kind, meetPhase(m).label)}</span></div>
       <div class="sub">${pollOpen ? '时间投票中' + (pollRemain ? ' · ' + esc(pollRemain) : (pollDur ? ' · 持续 ' + esc(pollDur) : '')) + ' · ' : ''}${timeText} · ${esc(m.place || (m.type === '拍摄任务' ? '各项目地点见下' : ''))} · 主持 ${pWho(m.host)} · 记录 ${pWho(m.recorder)}</div>
     </div>
     <div class="ph-acts">
@@ -3019,7 +3021,7 @@ function viewMeetingRO(m) {
   return `
   <div class="crumb"><a href="#/meetings">返回</a></div>
   <div class="ph">
-    <div><h1 class="meet-title">${esc(m.title)}</h1>
+    <div><div class="meet-head"><h1 class="meet-title">${esc(m.title)}</h1><span class="meet-head-tags">${deptTagHTML(m.dept || 'wenti')}${m.type ? chip('', m.type) : ''}${chip(meetPhase(m).kind, meetPhase(m).label)}</span></div>
       <div class="sub">${roPollOpen ? '时间投票中' + (roPollRemain ? ' · ' + esc(roPollRemain) : (roPollDur ? ' · 持续 ' + esc(roPollDur) : '')) + ' · ' : ''}${roTimeText} · ${esc(m.place || (m.type === '拍摄任务' ? '各项目地点见下' : ''))} · 主持 ${pWho(m.host)}</div></div>
     <div class="ph-acts"><button class="btn" onclick="printSignSheet('${m.id}')">打印签到表</button></div>
   </div>
@@ -5690,8 +5692,8 @@ function upcomingBlock() {
       place + '</div>' +
       '<div class="mcard-line mcard-line--title">' +
       '<b class="mcard-title">' + esc(m.title) + '</b>' +
-      '<span class="mcard-t-tags">' + chip(ph.kind, ph.label) +
-      (m.type ? chip('', m.type) : '') + deptTagHTML(d) + '</span></div>' +
+      '<span class="mcard-t-tags">' + deptTagHTML(d) +
+      (m.type ? chip('', m.type) : '') + chip(ph.kind, ph.label) + '</span></div>' +
       '</div></div>';
   }).join('') : '<div class="empty" style="padding:18px 0"><b>现在没有正在进行或待开始的活动</b></div>';
   return '<div class="sec-title"><h2>进行中与未来活动</h2><span>' + list.length + ' 场</span></div>' +
@@ -7641,7 +7643,7 @@ if (CLOUD) {
     f.id = 'xqd-guide-frame';
     f.title = '管理员新手引导';
     // 用不带 .html 的地址（省掉一次 308 跳转），并带上版本号避开手机里的旧缓存。
-    f.src = '/guide-admin-20261114?embed=1&v=387';
+    f.src = '/guide-admin-20261114?embed=1&v=389';
     f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483646;background:transparent;opacity:0;transition:opacity .22s ease';
     var ready = false, guard = 0, watchdog = 0, revealed = false;
     function clearAll(){
