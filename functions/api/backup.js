@@ -7,7 +7,7 @@
 import { DB_ID, json } from './_lib.js';
 import { readColdTerm, coldKeyOf, termLabelOf } from './_cold.js';
 
-const APP_BUILD = '20261126-384';
+const APP_BUILD = '20261126-385';
 const KEEP_BACKUPS = 20;
 
 function nowCN() {

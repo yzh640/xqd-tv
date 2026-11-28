@@ -163,6 +163,12 @@ input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
 .mcard--person .mcard-a{margin:0 0 0 auto;flex:0 0 auto;flex-wrap:nowrap}
 .mcard--person .mcard-a .btn--sm{min-height:26px;padding:0 9px;font-size:13px}
 .mcard--person .mcard-a .btn--link{min-height:26px;padding:0 3px;font-size:13px}
+/* 上报 / 调班这类审批卡片：操作按钮放人名同一行，靠右、与名字垂直居中 */
+.mcard--rowacts{grid-template-columns:minmax(0,1fr) auto;column-gap:10px}
+.mcard--rowacts .mcard-t{grid-column:1;grid-row:1;min-width:0;align-items:center;align-self:center}
+.mcard--rowacts .mcard-m{grid-column:1/-1}
+.mcard--rowacts .mcard-a{grid-column:2;grid-row:1;margin-top:0;justify-self:end;align-self:center;flex-wrap:nowrap}
+.mcard--rowacts .mcard-a .btn--sm{min-height:26px;padding:0 9px;font-size:13px}
 /* 历史异常上报卡片：姓名与时间用正文，内容下一行，按钮右侧垂直居中 */
 .mcard--report{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:14px;row-gap:4px;align-items:center}
 .mcard--report .mcard-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;min-width:0;font-size:14px;line-height:1.5}
@@ -1376,7 +1382,7 @@ var SCOPE_KEY = 'hq_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-384';
+var CLIENT_BUILD = '20261126-385';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -4125,7 +4131,7 @@ function swapPendingBlock() {
   if (!list.length) return '';
   var narrowMode = narrow();
   var cards = list.map(function (x) {
-    return '<div class="mcard"><div class="mcard-t"><b>' + pWho(x.personId) + '</b>' + chip('warn', '待审批') + '</div>' +
+    return '<div class="mcard mcard--rowacts"><div class="mcard-t"><b>' + pWho(x.personId) + '</b>' + chip('warn', '待审批') + '</div>' +
       '<div class="mcard-m">' + esc(x.date) + '　提交 ' + esc((x.at || '').slice(5, 16)) + '</div>' +
       (x.reason ? '<div class="mcard-m">' + esc(x.reason) + '</div>' : '') +
       '<div class="mcard-a"><button class="btn btn--sm btn--primary" onclick="openApproveSwap(\'' + x.id + '\')">通过</button>' +
@@ -4161,7 +4167,7 @@ function pendingBlock() {
   var narrowMode = narrow();
   var rpCards = reports.map(function (x) {
     var cls = x.status === '处理中' ? 'brand' : 'warn';
-    return '<div class="mcard"><div class="mcard-t"><b>' + pWho(x.personId) + '</b>' + chip(cls, x.status || '未处理') + '</div>' +
+    return '<div class="mcard mcard--rowacts"><div class="mcard-t"><b>' + pWho(x.personId) + '</b>' + chip(cls, x.status || '未处理') + '</div>' +
       '<div class="mcard-m">' + esc((x.at || '').slice(5, 16)) + '</div>' +
       '<div class="mcard-m">' + esc(x.text) + '</div>' +
       '<div class="mcard-a"><button class="btn btn--sm btn--primary" onclick="openHandleReport(\'' + x.id + '\')">处理</button></div></div>';
@@ -4173,7 +4179,7 @@ function pendingBlock() {
       '<td style="white-space:nowrap"><button class="btn btn--sm btn--primary" onclick="openHandleReport(\'' + x.id + '\')">处理</button></td></tr>';
   }).join('');
   var swCards = swaps.map(function (x) {
-    return '<div class="mcard"><div class="mcard-t"><b>' + pWho(x.personId) + '</b>' + chip('warn', '待审批') + '</div>' +
+    return '<div class="mcard mcard--rowacts"><div class="mcard-t"><b>' + pWho(x.personId) + '</b>' + chip('warn', '待审批') + '</div>' +
       '<div class="mcard-m">' + esc(x.date) + '　提交 ' + esc((x.at || '').slice(5, 16)) + '</div>' +
       (x.reason ? '<div class="mcard-m">' + esc(x.reason) + '</div>' : '') +
       '<div class="mcard-a"><button class="btn btn--sm btn--primary" onclick="openApproveSwap(\'' + x.id + '\')">通过</button>' +
@@ -4212,7 +4218,7 @@ function reportPendingBlock(heading) {
   var narrowMode = narrow();
   var cards = list.map(function (x) {
     var cls = x.status === '处理中' ? 'brand' : 'warn';
-    return '<div class="mcard"><div class="mcard-t"><b>' + pWho(x.personId) + '</b>' + chip(cls, x.status || '未处理') + '</div>' +
+    return '<div class="mcard mcard--rowacts"><div class="mcard-t"><b>' + pWho(x.personId) + '</b>' + chip(cls, x.status || '未处理') + '</div>' +
       '<div class="mcard-m">' + esc((x.at || '').slice(5, 16)) + '</div>' +
       '<div class="mcard-m">' + esc(x.text) + '</div>' +
       '<div class="mcard-a"><button class="btn btn--sm btn--primary" onclick="openHandleReport(\'' + x.id + '\')">处理</button></div></div>';
@@ -5500,7 +5506,7 @@ function viewInbox() {
       ? '<div class="mcard-a"><button class="btn btn--sm btn--primary" onclick="openApproveSwap(\'' + x.id + '\')">通过</button>' +
         '<button class="btn btn--sm" onclick="openRejectSwap(\'' + x.id + '\')">驳回</button></div>'
       : (x.reply ? '<div class="mcard-m">' + esc(x.reply) + '</div>' : '');
-    return '<div class="mcard"><div class="mcard-t"><b>' + pWho(x.personId) + '</b>' + chip(cls, x.status || '待审批') + '</div>' +
+    return '<div class="mcard mcard--rowacts"><div class="mcard-t"><b>' + pWho(x.personId) + '</b>' + chip(cls, x.status || '待审批') + '</div>' +
       '<div class="mcard-m">' + esc(x.date) + '　提交 ' + esc((x.at || '').slice(5, 16)) + '</div>' +
       (x.reason ? '<div class="mcard-m">' + esc(x.reason) + '</div>' : '') + acts + '</div>';
   }).join('') : '<div class="hintline">还没有已处理的调班申请</div>';
@@ -7633,7 +7639,7 @@ if (CLOUD) {
     f.id = 'xqd-guide-frame';
     f.title = '管理员新手引导';
     // 用不带 .html 的地址（省掉一次 308 跳转），并带上版本号避开手机里的旧缓存。
-    f.src = '/guide-admin-20261114?embed=1&v=384';
+    f.src = '/guide-admin-20261114?embed=1&v=385';
     f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483646;background:transparent;opacity:0;transition:opacity .22s ease';
     var ready = false, guard = 0, watchdog = 0, revealed = false;
     function clearAll(){
