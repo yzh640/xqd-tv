@@ -70,6 +70,8 @@ python -m http.server 8123 --bind 127.0.0.1
 
 ## 部署（重要：合并不会自动上线）
 
+**只有本仓库的所有者yzh640才拥有真正的部署权，其余的合作者只能通过PR提交给所有者审核帮忙部署，无需运行此部分命令。**
+
 ```powershell
 npx wrangler pages deploy public --project-name xqd-tv --branch=main --commit-dirty=true
 ```
