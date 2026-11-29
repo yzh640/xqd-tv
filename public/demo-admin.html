@@ -1424,7 +1424,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-398';
+var CLIENT_BUILD = '20261126-399';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -1925,6 +1925,11 @@ function deptOfByName(name) {
   return p ? (p.dept || 'wenti') : 'wenti';
 }
 function normDB() {
+  // 岗位表（posts）是排班建班次时要用到的；历史数据里被导入/覆盖掉过，缺了就补回来，
+  // 否则 ensureShift 会在 DB.posts[0] 上抛 TypeError，排班点了没反应。
+  if (!Array.isArray(DB.posts) || !DB.posts.length) {
+    DB.posts = [{ id: 'd1', name: '日常值班', place: '文体部办公室', slots: ['全天'], days: [1, 2, 3, 4, 5, 6, 7] }];
+  }
   mergeDutyWeeks();
   // 学年：全台默认学年只往前走（8 月一到自动进新学年），各设备自己的学年另存在本机
   var thisYear = termYearOf(todayISO());
@@ -4019,7 +4024,7 @@ function ensureShift(startISO, date) {
   var wk = ensureWeek(startISO);
   var s = wk.shifts.filter(function (x) { return x.date === date; })[0];
   if (!s) {
-    s = { id: uid('sh'), postId: (DB.posts[0] || {}).id || '', slot: '全天', date: date, personId: '' };
+    s = { id: uid('sh'), postId: (((DB.posts || [])[0]) || {}).id || '', slot: '全天', date: date, personId: '' };
     wk.shifts.push(s);
     wk.shifts.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   }
@@ -4206,6 +4211,10 @@ function shiftOwner(shiftId) {
 }
 
 function setShiftPerson(startISO, date, pid) {
+  try { setShiftPersonInner(startISO, date, pid); }
+  catch (e) { toast('排班保存出错：' + (e && e.message ? e.message : e)); }
+}
+function setShiftPersonInner(startISO, date, pid) {
   var owner = dutyOwner(startISO, date);
   if (owner && SCOPE !== 'station' && owner !== SCOPE) {
     toast('这一天已被 ' + deptName(owner) + ' 排班，要去全台或该部门取消');
@@ -7761,7 +7770,7 @@ if (CLOUD) {
     f.id = 'xqd-guide-frame';
     f.title = '管理员新手引导';
     // 用不带 .html 的地址（省掉一次 308 跳转），并带上版本号避开手机里的旧缓存。
-    f.src = '/guide-admin-20261114?embed=1&v=398';
+    f.src = '/guide-admin-20261114?embed=1&v=399';
     f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483646;background:transparent;opacity:0;transition:opacity .22s ease';
     var ready = false, guard = 0, watchdog = 0, revealed = false;
     function clearAll(){
