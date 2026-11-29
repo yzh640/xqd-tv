@@ -606,7 +606,7 @@ textarea.inp{height:auto;min-height:82px;padding:8px 10px;line-height:1.6;resize
 }
 @media (min-width:900px){
   .shell{grid-template-columns:212px 1fr}
-  .rail{position:fixed;left:0;top:0;width:212px;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  .rail{position:sticky;top:0;align-self:start;height:100vh;height:100dvh;display:flex;flex-direction:column}
   .rail .brand{padding:18px 16px 14px}
   .nav{display:flex;flex:1 1 auto;flex-direction:column;overflow:visible;padding:10px 8px;gap:1px;min-height:0}
   .nav a{padding:9px 12px;font-size:14px}
@@ -627,7 +627,7 @@ textarea.inp{height:auto;min-height:82px;padding:8px 10px;line-height:1.6;resize
   .term-info .hintline{line-height:18px}
   .term-row .field > label{line-height:1.5}
   .term-now{display:flex;align-items:center;min-height:38px;margin-top:4px}
-  .main{padding:0 26px 80px;grid-column:2}
+  .main{padding:0 26px 80px}
   .configs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 }
 @media (min-width:900px){
@@ -1424,7 +1424,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-397';
+var CLIENT_BUILD = '20261126-398';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -3970,6 +3970,37 @@ function delDecision(mid, did) {
 /* =========================================================
    9. 每周轮值表
    ========================================================= */
+/* 同一周有可能残留多条周记录（老版本按部门各建过一条），只取第一条会让
+   「刚排进去的人」读不到，看着像被清空。读取时把这些周合成一个视图。 */
+function weeksAt(startISO) {
+  return ((DB.duty && DB.duty.weeks) || []).filter(function (w) { return w && w.start === startISO; });
+}
+function weekView(startISO) {
+  var ws = weeksAt(startISO);
+  if (!ws.length) return weekShell(startISO);
+  if (ws.length === 1) return ws[0];
+  var base = { id: ws[0].id, dept: ws[0].dept, start: ws[0].start, end: ws[0].end, shifts: [], swaps: [], handovers: [] };
+  ws.forEach(function (w) {
+    (w.shifts || []).forEach(function (sh) {
+      var i = -1;
+      for (var k = 0; k < base.shifts.length; k++) { if (base.shifts[k].date === sh.date) { i = k; break; } }
+      if (i < 0) { base.shifts.push(JSON.parse(JSON.stringify(sh))); return; }
+      var cur = base.shifts[i];
+      if (!cur.personId && sh.personId) { base.shifts[i] = JSON.parse(JSON.stringify(sh)); return; }
+      if (cur.personId && sh.personId && String(sh.personSetAt || "") > String(cur.personSetAt || "")) {
+        base.shifts[i] = JSON.parse(JSON.stringify(sh));
+      }
+    });
+    base.swaps = base.swaps.concat(JSON.parse(JSON.stringify(w.swaps || [])));
+    base.handovers = base.handovers.concat(JSON.parse(JSON.stringify(w.handovers || [])));
+  });
+  base.shifts.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  var seenSwap = {};
+  base.swaps = base.swaps.filter(function (x) { var k = (x && x.id) || ""; if (seenSwap[k]) return false; seenSwap[k] = 1; return true; });
+  var seenH = {};
+  base.handovers = base.handovers.filter(function (x) { var k = (x && x.id) || ""; if (seenH[k]) return false; seenH[k] = 1; return true; });
+  return base;
+}
 function weekShell(startISO) {
   var wk = weekAt(startISO);
   return wk || { id: '', dept: 'station', start: startISO, end: addDays(startISO, 6), shifts: [], swaps: [], handovers: [] };
@@ -3995,9 +4026,19 @@ function ensureShift(startISO, date) {
   return s;
 }
 
-/* 全台共用一张轮值表：一周 7 天，每天全台只排一名干事 */
+/* 全台共用一张轮值表：一周 7 天，每天全台只排一名干事。
+   同一周若有多条记录，优先用本范围那条，其次用已经排了人的那条，
+   保证「写进去」和「读出来」落在同一周上。 */
 function weekAt(startISO) {
-  return ((DB.duty && DB.duty.weeks) || []).filter(function (w) { return w.start === startISO; })[0] || null;
+  var ws = weeksAt(startISO);
+  if (!ws.length) return null;
+  var pref = SCOPE === 'station' ? 'station' : SCOPE;
+  var mine = ws.filter(function (w) { return String(w.dept || '') === pref; })[0];
+  if (mine) return mine;
+  var withP = ws.filter(function (w) {
+    return (w.shifts || []).some(function (sh) { return sh.personId; });
+  })[0];
+  return withP || ws[0];
 }
 function mergeDutyWeeks() {
   if (!DB.duty || !DB.duty.weeks) return;
@@ -4053,7 +4094,7 @@ function dutyOwner(startISO, date) {
 }
 
 function dutyBlock(start, today, narrowMode) {
-  var wk = weekShell(start);
+  var wk = weekView(start);
   var filled = wk.shifts.filter(function (x) { return x.personId; }).length;
   var hasOwnShift = SCOPE === 'station' || wk.shifts.some(function (x) {
     return x.personId && deptOfPerson(person(x.personId)) === SCOPE;
@@ -7720,7 +7761,7 @@ if (CLOUD) {
     f.id = 'xqd-guide-frame';
     f.title = '管理员新手引导';
     // 用不带 .html 的地址（省掉一次 308 跳转），并带上版本号避开手机里的旧缓存。
-    f.src = '/guide-admin-20261114?embed=1&v=397';
+    f.src = '/guide-admin-20261114?embed=1&v=398';
     f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483646;background:transparent;opacity:0;transition:opacity .22s ease';
     var ready = false, guard = 0, watchdog = 0, revealed = false;
     function clearAll(){
