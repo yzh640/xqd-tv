@@ -24,7 +24,8 @@
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;background:#FFFFFF;color:var(--ink);font-family:var(--sans);-webkit-text-size-adjust:100%}
-  html,body{overscroll-behavior:none;max-width:100%;overflow-x:hidden}
+  html,body{overscroll-behavior:none;max-width:100%;overflow-x:clip}
+  body{touch-action:pan-y}
   body{padding:14px 12px 40px}
   @media (display-mode: standalone){
     /* 内容延伸到状态栏下，用安全区把正文压下来，状态栏背后是纯白页头，不会被压出玻璃感。
@@ -741,7 +742,7 @@
 <script>
 (function () {
   var KEY = 'wtb_member_v1';
-  var CLIENT_BUILD = '20261126-399';
+  var CLIENT_BUILD = '20261126-400';
   var RELOAD_KEY = 'wtb_member_reload_v1';
   var reloading = false;
   var app = document.getElementById('app');
@@ -2353,7 +2354,7 @@
     f.id = 'xqd-guide-frame';
     f.title = '成员新手引导';
     // 用不带 .html 的地址（省掉一次 308 跳转），并带上版本号避开手机里的旧缓存。
-    f.src = '/guide-member-20261114?embed=1&v=399';
+    f.src = '/guide-member-20261114?embed=1&v=400';
     f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483646;background:transparent;opacity:0;transition:opacity .22s ease';
     var ready = false, guard = 0, watchdog = 0, revealed = false;
     function clearAll(){

@@ -41,8 +41,10 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:#FFFFFF}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{overflow-x:hidden}
+body{overflow-x:clip}
 html,body{overscroll-behavior:none;max-width:100%}
+/* iOS 上 overflow-x:hidden 会把 body 变成滚动容器，手指上下滑有时完全不动；clip 不创建滚动容器 */
+body{touch-action:pan-y}
 html{background:#163E6B}
 body{background:#FFFFFF!important;color:var(--ink);font:14px/1.66 var(--sans);-webkit-font-smoothing:antialiased}
 .shell,.main,.panel,.panel-b,.mcard,.stat,.proj,.projcard,.modal,.modal-b,.modal-f,.doc,.boxed{background:#FFFFFF}
@@ -1416,7 +1418,7 @@ var SCOPE_KEY = 'hq_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-399';
+var CLIENT_BUILD = '20261126-400';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -7741,7 +7743,7 @@ if (CLOUD) {
     f.id = 'xqd-guide-frame';
     f.title = '管理员新手引导';
     // 用不带 .html 的地址（省掉一次 308 跳转），并带上版本号避开手机里的旧缓存。
-    f.src = '/guide-admin-20261114?embed=1&v=399';
+    f.src = '/guide-admin-20261114?embed=1&v=400';
     f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483646;background:transparent;opacity:0;transition:opacity .22s ease';
     var ready = false, guard = 0, watchdog = 0, revealed = false;
     function clearAll(){
