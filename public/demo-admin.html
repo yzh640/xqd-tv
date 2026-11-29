@@ -61,7 +61,8 @@ input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
 .shell{min-height:100vh;display:grid;grid-template-columns:1fr;align-content:start}
 .rail{background:var(--brand2);color:#DCE6F2;position:sticky;top:0;z-index:30}
 @media (display-mode: standalone){
-  .rail{padding-top:env(safe-area-inset-top)}
+  /* 状态栏已改成不透明 black，内容不再伸到状态栏下面，这里不能再补 safe-area，否则侧栏比视口高出一截 */
+  .rail{padding-top:0}
 }
 .rail .brand{display:flex;align-items:center;gap:10px;padding:12px 14px 10px}
 .brand-mark{width:26px;height:32px;flex:0 0 26px}
@@ -1422,7 +1423,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-393';
+var CLIENT_BUILD = '20261126-394';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -7718,7 +7719,7 @@ if (CLOUD) {
     f.id = 'xqd-guide-frame';
     f.title = '管理员新手引导';
     // 用不带 .html 的地址（省掉一次 308 跳转），并带上版本号避开手机里的旧缓存。
-    f.src = '/guide-admin-20261114?embed=1&v=393';
+    f.src = '/guide-admin-20261114?embed=1&v=394';
     f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483646;background:transparent;opacity:0;transition:opacity .22s ease';
     var ready = false, guard = 0, watchdog = 0, revealed = false;
     function clearAll(){
