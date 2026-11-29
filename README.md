@@ -3,7 +3,7 @@
 Cloudflare Pages + D1（单行 JSON 台账）+ R2（归档学年、值日照片）的校园电视台后台。
 
 - 线上地址：https://xqd-tv.pages.dev
-- 代码仓库：https://github.com/yzh640/xqd-tv（**公开**，`main` 开启「必须走 PR」）
+- 代码仓库：https://github.com/yzh640/xqd-tv （**公开**，`main` 开启「必须走 PR」）
 - 管理端 `public/admin.html`，成员端 `public/index.html`，签到页 `public/sign.html`
 - 当前版本号写在 `public/admin.html` 的 `CLIENT_BUILD` 与 `functions/api/health.js` 的 `build`，发布后 `/api/health` 会返回它
 
