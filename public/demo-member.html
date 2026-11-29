@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#163E6B">
 <link rel="apple-touch-icon" href="/icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="电视台">
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('/sw.js').catch(function(){})}catch(e){}};</script>
 <title>成员入口 · 电视台</title>
@@ -26,7 +26,8 @@
   html,body{margin:0;padding:0;background:#FFFFFF;color:var(--ink);font-family:var(--sans);-webkit-text-size-adjust:100%}
   html,body{overscroll-behavior:none;max-width:100%;overflow-x:hidden}
   @media (display-mode: standalone){
-    body{padding-top:0}
+    /* 内容延伸到状态栏下，用安全区把正文压下来，状态栏背后是纯白页头，不会被压出玻璃感 */
+    body{padding-top:calc(env(safe-area-inset-top) + 14px)}
   }
   body{padding:14px 12px 40px}
   .sheet{max-width:560px;margin:0 auto;background:var(--paper);border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.04)}
@@ -748,7 +749,7 @@ window.XQD_DEMO_STATE = window.XQD_DEMO.db();
 <script>
 (function () {
   var KEY = 'wtb_member_v1';
-  var CLIENT_BUILD = '20261126-395';
+  var CLIENT_BUILD = '20261126-396';
   var RELOAD_KEY = 'wtb_member_reload_v1';
   var reloading = false;
   var app = document.getElementById('app');
@@ -2401,7 +2402,7 @@ window.XQD_DEMO_STATE = window.XQD_DEMO.db();
     f.id = 'xqd-guide-frame';
     f.title = '成员新手引导';
     // 用不带 .html 的地址（省掉一次 308 跳转），并带上版本号避开手机里的旧缓存。
-    f.src = '/guide-member-20261114?embed=1&v=395';
+    f.src = '/guide-member-20261114?embed=1&v=396';
     f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483646;background:transparent;opacity:0;transition:opacity .22s ease';
     var ready = false, guard = 0, watchdog = 0, revealed = false;
     function clearAll(){
