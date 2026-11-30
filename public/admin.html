@@ -492,7 +492,7 @@ textarea.inp{height:auto;min-height:82px;padding:8px 10px;line-height:1.6;resize
 .who > span:last-child{display:inline-flex;align-items:center;min-width:0}
 .who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nm-fix{display:inline-block;min-width:3.1em}
-.pwho{display:inline-flex;align-items:center;min-width:0;vertical-align:middle}
+.pwho{display:inline-flex;align-items:center;min-width:0;vertical-align:baseline}
 
 /* ===== modal ===== */
 .mask{position:fixed;inset:0;background:rgba(12,20,17,.46);display:none;z-index:40;padding:14px;overflow:auto}
@@ -1418,7 +1418,7 @@ var SCOPE_KEY = 'hq_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-400';
+var CLIENT_BUILD = '20261126-401';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -4630,7 +4630,7 @@ function troubleSection(ms, sDate, eDate) {
 
 function viewReports() {
   var station = SCOPE === 'station';
-  var kinds = station ? [{ k: 'range', t: '全台汇总（按月区间）' }, { k: 'term', t: '学年汇总' }, { k: 'minutes', t: '活动纪要单' }]
+  var kinds = station ? [{ k: 'minutes', t: '活动纪要单' }, { k: 'range', t: '全台汇总（按月区间）' }, { k: 'term', t: '学年汇总' }]
     : [{ k: 'minutes', t: '活动纪要单' }, { k: 'weekly', t: '周工作报告' }, { k: 'monthly', t: '月度汇总' }, { k: 'term', t: '学年汇总' }];
   if (!repKind || kinds.map(function (x) { return x.k; }).indexOf(repKind) < 0) repKind = kinds[0].k;
 
@@ -4736,7 +4736,9 @@ function orgLine(dp, recorderId, term) {
   var dm = deptMeta(dp, term);
   var org = dm.org || (dp === 'station' ? stationName(term) : deptName(dp, term));
   var who = recorderId ? pName(recorderId) : (deptChiefName(dp, term) || '　　');
-  return esc(org) + '　记录人：' + esc(who) + '　日期：' + todayISO();
+  // 会议纪要有明确的记录人；签到表、值班表没有，落款的是部门负责人
+  var role = recorderId ? '记录人' : '负责人';
+  return esc(org) + '　' + role + '：' + esc(who) + '　日期：' + todayISO();
 }
 // 当前这份报告属于哪个学年：落款、部门全称都按那一年取
 function reportViewTerm() {
