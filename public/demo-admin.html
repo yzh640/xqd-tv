@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -344,9 +344,9 @@ html:has(#mask.on),html:has(#qrMask.on),body:has(#mask.on),body:has(#qrMask.on){
 .chip--warn{color:var(--warn);border-color:#E4D3AF;background:var(--warn-wash)}
 .chip--bad{color:var(--stamp);border-color:#E2C3BC;background:var(--stamp-wash)}
 .chip--brand{color:var(--brand);border-color:#B9CBE0;background:var(--brand-wash)}
-.chip--dept-wenti{background:#DFEAE4;color:#1B463F;border-color:#B9CFC4}
-.chip--dept-xw{background:#DFE8F0;color:#24465F;border-color:#B6C9D9}
-.chip--dept-jx{background:#EFE6DA;color:#6B4A2C;border-color:#D8C4AB}
+.chip--dept-wenti{background:#2F6B57;color:#fff;border-color:#2F6B57}
+.chip--dept-xw{background:#2C5C86;color:#fff;border-color:#2C5C86}
+.chip--dept-jx{background:#7A5427;color:#fff;border-color:#7A5427}
 .chip--dept-station{background:#4B3D7E;color:#fff;border-color:#4B3D7E}
 .chip--type{width:auto;min-width:0;padding:0 6px;white-space:nowrap}
 .qr-off{width:100%;height:100%;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px dashed var(--line);color:var(--ink2);font-size:14px}
@@ -1041,9 +1041,9 @@ h1,h2,h3,h4{letter-spacing:.01em}
   .pchip.lead,.pchip--lead{background:var(--brand-solid);color:#fff;border-color:var(--brand-solid)}
   .pchip.vice,.pchip--vice{background:#4A739B;color:#fff;border-color:#6D95BE}
   .pchip.mem,.pchip--mem{background:#2B3849;color:#DCE7F3;border-color:#5A6F86}
-  .chip--dept-wenti{background:#244031;color:#C9EEDB;border-color:#4F7B63}
-  .chip--dept-xw{background:#233A52;color:#D6E9FF;border-color:#4C6E91}
-  .chip--dept-jx{background:#423322;color:#F6D8B3;border-color:#7A5F3F}
+  .chip--dept-wenti{background:#356B58;color:#fff;border-color:#356B58}
+  .chip--dept-xw{background:#2F5C82;color:#fff;border-color:#2F5C82}
+  .chip--dept-jx{background:#6E4D28;color:#fff;border-color:#6E4D28}
   .chip--dept-station{background:#5E4C9A;color:#fff;border-color:#5E4C9A}
 
   /* 活动卡状态：按浅色版提亮，保留色相 */
@@ -1426,7 +1426,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-401';
+var CLIENT_BUILD = '20261126-402';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -5264,7 +5264,7 @@ function buildDutySheet(startISO) {
   <h1>${esc(stationName())}值班签到表</h1>
   <div class="doc-no">${esc(startISO)} — ${esc(addDays(startISO, 6))}　第 ${weekNo(startISO)} 周</div>
   <table>
-    <colgroup><col style="width:18%"><col style="width:28%"><col style="width:14%"><col style="width:28%"><col style="width:12%"></colgroup>
+    <colgroup><col style="width:16%"><col style="width:18%"><col style="width:12%"><col style="width:20%"><col style="width:34%"></colgroup>
     <tr><th>日期</th><th>值班人</th><th>部门</th><th>签到</th><th>备注</th></tr>
     ${rows}
   </table>
