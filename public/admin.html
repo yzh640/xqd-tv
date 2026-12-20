@@ -1432,7 +1432,7 @@ var SCOPE_KEY = 'hq_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-409';
+var CLIENT_BUILD = '20261126-410';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -1716,6 +1716,20 @@ function ensureMeetingExpected(m) {
   m.expected = ids;
   return m;
 }
+// 统计口径的「应到名单」：活动保存的应到 + 主持人 + 全台活动当学年的在岗台长。
+// 和成员端/签到端一致（台长属于全台，不写回活动本身，只动态算进名单）。
+function effectiveExpectedIds(m) {
+  var ids = (m && m.expected ? m.expected : []).map(function (x) { return typeof x === 'string' ? x : ((x && x.id) || ''); }).filter(Boolean);
+  function add(id) { if (id && ids.indexOf(id) < 0) ids.push(id); }
+  if (m && m.host) add(m.host);
+  if (m && (m.dept || '') === 'station') {
+    var t = (m.date ? termOfDate(m.date) : '') || curTerm();
+    (DB.people || []).forEach(function (p) {
+      if (p && p.active !== false && isChief(p) && personTerm(p) === t) add(p.id);
+    });
+  }
+  return ids;
+}
 function meeting(id) {
   var m = (DB.meetings || []).filter(function (x) { return x.id === id; })[0] || null;
   return ensureMeetingExpected(m);
@@ -1811,9 +1825,9 @@ function meetEnded(m) {
   return nowStamp() > (day + ' ' + en);
 }
 function meetStats(m) {
-  ensureMeetingExpected(m);
+  var expIds = effectiveExpectedIds(m);
   var leave = 0, present = 0, late = 0, absent = 0;
-  (m.expected || []).forEach(function (id) {
+  expIds.forEach(function (id) {
     var st = attStatus(m, id);
     if (st === 'leave') leave++;
     else if (st === 'present') present++;
@@ -1821,7 +1835,7 @@ function meetStats(m) {
     else absent++;
   });
   // 请假的人计入应到，但不算签到；没有应到人员时不显示 0%
-  var total = (m.expected || []).length;
+  var total = expIds.length;
   var rate = total ? Math.round(present * 100 / total) : null;
   return { total: total, present: present, late: late, leave: leave, absent: absent,
     rate: rate, rateText: rate === null ? '—' : rate + '%' };
@@ -4841,7 +4855,7 @@ function dutyEntries(weeks, sDate, eDate, dept) {
   (weeks || []).forEach(function (w) {
     (w.shifts || []).forEach(function (sh) {
       if (!sh.personId || !inRange(sh.date, sDate, eDate)) return;
-      if (dept && dept !== 'station' && deptOfPerson(person(sh.personId)) !== dept) return;
+      if (dept && dept !== 'station' && deptAt(sh.personId, sh.date) !== dept) return;
       var r = dutyResult(w, sh);
       out.push({ wk: w, s: sh, result: r, label: dutyLabel(r) });
     });
@@ -5250,7 +5264,7 @@ function buildDutySheet(startISO) {
     var p = s && s.personId ? person(s.personId) : null;
     return '<tr><td>' + esc(md(d)) + ' ' + esc(dayCN(d)) + '</td>' +
       '<td>' + (p ? esc(p.name) : '未排') + '</td>' +
-      '<td>' + (p ? esc(deptName(deptOfPerson(p))) : '—') + '</td>' +
+      '<td>' + (p ? esc(deptName(deptAt(p.id, d))) : '—') + '</td>' +
       '<td style="height:32pt"></td><td></td></tr>';
   }).join('');
   return `
@@ -6071,9 +6085,8 @@ function attGather() {
     var isShoot = (m.type || '') === '拍摄任务';
     var isStation = (m.dept || '') === 'station';
     if (isShoot) shootCount++; else meetCount++;
-    ensureMeetingExpected(m);
     var ids = {};
-    (m.expected || []).forEach(function (id) { if (id) ids[id] = 1; });
+    effectiveExpectedIds(m).forEach(function (id) { if (id) ids[id] = 1; });
     Object.keys(m.attendance || {}).forEach(function (id) { ids[id] = 1; });
     Object.keys(m.signAt || {}).forEach(function (id) { ids[id] = 1; });
     Object.keys(ids).forEach(function (id) {
@@ -6298,8 +6311,8 @@ function renderAttendance() {
       var cells = cols.map(function (c) {
         return '<td class="num">' + c.get(x) + '</td>';
       }).join('');
-      body += '<tr class="att-row" onclick="openPersonStats(\'' + x.id + '\')" title="点开查看具体参与情况"><td class="num">' + x.rank + '</td><td>' + attWho(x) + '</td>' + cells +
-        '<td class="num"><button class="att-go" onclick="event.stopPropagation();openPersonStats(\'' + x.id + '\')" aria-label="查看参与情况" title="查看具体参与情况">›</button></td></tr>';
+      body += '<tr class="att-row" onclick="openPersonStats(\'' + x.id + '\', \'' + x.dept + '\')" title="点开查看具体参与情况"><td class="num">' + x.rank + '</td><td>' + attWho(x) + '</td>' + cells +
+        '<td class="num"><button class="att-go" onclick="event.stopPropagation();openPersonStats(\'' + x.id + '\', \'' + x.dept + '\')" aria-label="查看参与情况" title="查看具体参与情况">›</button></td></tr>';
     });
   });
 
@@ -6516,17 +6529,39 @@ function nameFromReply(text) {
   return best ? best.id : '';
 }
 
-function personStats(id, range) {
+// opt（可选）：{ cats: ATT_SET, want: 当前部门筛选, rowDept: 这一行归档到的部门 }
+// 从出勤统计点开个人详情时带上当前页面筛选，保证弹窗数字和表格这一行对得上。
+function personStats(id, range, opt) {
   var out = { need: 0, attend: 0, late: 0, leave: 0, miss: 0, dutyTotal: 0, done: 0, gain: 0, loss: 0 };
   var doneKeys = {};
   range = range || { start: '0000-01-01', end: '9999-12-31' };
+  opt = opt || null;
+  function meetInOpt(m) {
+    if (!opt) return true;
+    if (opt.cats) {
+      var cat = (m.type || '') === '拍摄任务' ? 'shoot' : ((m.dept || '') === 'station' ? 'station' : 'dept');
+      if (!opt.cats[cat]) return false;
+    }
+    if (opt.want) {
+      var md = m.dept || 'wenti';
+      if (md !== opt.want && md !== 'station') return false;
+    }
+    if (opt.rowDept && deptAt(id, m.date) !== opt.rowDept) return false;
+    return true;
+  }
+  function dutyInOpt(d) {
+    if (!opt) return true;
+    if (opt.cats && !opt.cats.duty) return false;
+    if (opt.rowDept && deptAt(id, d) !== opt.rowDept) return false;
+    return true;
+  }
 
   // 出勤只算已结束的活动；迟到算到，请假与缺勤不算
   (DB.meetings || []).forEach(function (m) {
-    ensureMeetingExpected(m);
-    if (!pExpected(m, id)) return;
+    if (effectiveExpectedIds(m).indexOf(id) < 0) return;
     if (!m.date || m.date < range.start || m.date > range.end) return;
     if (meetPhase(m).label !== '已结束') return;
+    if (!meetInOpt(m)) return;
     var a = attStatus(m, id);
     // 请假计入应到（不算出勤），所以会拉低出勤率
     if (a === 'leave') { out.leave++; out.need++; return; }
@@ -6537,7 +6572,11 @@ function personStats(id, range) {
   });
 
   // 排班只算已经判定过结果的班次（未开始、未确认都不进），与出勤统计的「需值日班次」同一口径
-  ((DB.duty && DB.duty.weeks) || []).forEach(function (w) {
+  var seenWk = {};
+  ((DB.duty && DB.duty.weeks) || []).forEach(function (rawW) {
+    if (!rawW || !rawW.start || seenWk[rawW.start]) return;
+    seenWk[rawW.start] = 1;
+    var w = weekView(rawW.start);
     (w.swaps || []).forEach(function (sw) {
       if (sw.status !== '已确认') return;
       if (sw.toId === id) out.gain++;
@@ -6546,6 +6585,7 @@ function personStats(id, range) {
     (w.shifts || []).forEach(function (sh) {
       if (sh.personId !== id || !sh.date || sh.date > todayISO()) return;
       if (sh.date < range.start || sh.date > range.end) return;
+      if (!dutyInOpt(sh.date)) return;
       var r = dutyResult(w, sh);
       if (r !== 'done' && r !== 'miss') return;
       out.dutyTotal++;
@@ -6566,14 +6606,28 @@ function personStats(id, range) {
   return out;
 }
 
-function personAttDetail(id, range) {
+function personAttDetail(id, range, opt) {
   var late = [], absent = [], leave = [], dutyMiss = [];
   range = range || { start: '0000-01-01', end: '9999-12-31' };
+  opt = opt || null;
+  function meetInOpt(m) {
+    if (!opt) return true;
+    if (opt.cats) {
+      var cat = (m.type || '') === '拍摄任务' ? 'shoot' : ((m.dept || '') === 'station' ? 'station' : 'dept');
+      if (!opt.cats[cat]) return false;
+    }
+    if (opt.want) {
+      var md = m.dept || 'wenti';
+      if (md !== opt.want && md !== 'station') return false;
+    }
+    if (opt.rowDept && deptAt(id, m.date) !== opt.rowDept) return false;
+    return true;
+  }
   (DB.meetings || []).forEach(function (m) {
-    ensureMeetingExpected(m);
-    if (!pExpected(m, id)) return;
+    if (effectiveExpectedIds(m).indexOf(id) < 0) return;
     if (!m.date || m.date < range.start || m.date > range.end) return;
     if (meetPhase(m).label !== '已结束') return;
+    if (!meetInOpt(m)) return;
     var a = attStatus(m, id);
     if (a === 'leave') {
       var lv = (m.leaves || {})[id];
@@ -6582,10 +6636,15 @@ function personAttDetail(id, range) {
     else if (a === 'absent') absent.push({ d: m.date, t: m.title || '（无标题）' });
   });
   var today = todayISO();
-  ((DB.duty && DB.duty.weeks) || []).forEach(function (w) {
+  var seenW = {};
+  ((DB.duty && DB.duty.weeks) || []).forEach(function (rawW) {
+    if (!rawW || !rawW.start || seenW[rawW.start]) return;
+    seenW[rawW.start] = 1;
+    var w = weekView(rawW.start);
     (w.shifts || []).forEach(function (sh) {
       if (sh.personId !== id || !sh.date || sh.date > today) return;
       if (sh.date < range.start || sh.date > range.end) return;
+      if (opt && ((opt.cats && !opt.cats.duty) || (opt.rowDept && deptAt(id, sh.date) !== opt.rowDept))) return;
       if (dutyResult(w, sh) === 'miss') dutyMiss.push({ d: sh.date });
     });
   });
@@ -6597,18 +6656,24 @@ function attDetailBlock(label, items, fmt) {
   return '<div style="margin-top:12px"><div class="hintline" style="margin-bottom:6px"><b>' + label + ' ' + items.length + ' 次</b></div>' +
     '<ul class="list-flat">' + items.map(function (x) { return '<li>' + fmt(x) + '</li>'; }).join('') + '</ul></div>';
 }
-function openPersonStats(id) {
+function openPersonStats(id, rowDept) {
   var p = person(id);
   var nm = p ? p.name : personNameStable(id);
   if (!nm) return;
   if (!ATT_MODE) ATT_MODE = 'week';
   if (!ATT_REF) ATT_REF = ATT_MODE === 'year' ? attTermAnchor() : new Date();
   var range = attRange(ATT_MODE, ATT_REF);
-  var st = personStats(id, range);
+  if (!rowDept) rowDept = deptAt(id, todayISO());
+  var opt = {
+    cats: { dept: !!ATT_SET.dept, station: !!ATT_SET.station, shoot: !!ATT_SET.shoot, duty: !!ATT_SET.duty },
+    want: SCOPE === 'station' ? (ATT_DEPT || '') : SCOPE,
+    rowDept: rowDept
+  };
+  var st = personStats(id, range, opt);
   var ar = st.need ? Math.round(st.attend * 100 / st.need) : null;
   var dr = st.dutyTotal ? Math.round(st.done * 100 / st.dutyTotal) : null;
   modal('具体参与情况 · ' + esc(nm), `
-    <div class="hintline" style="margin-bottom:10px">统计范围：${esc(range.start)} 至 ${esc(range.end)}（当前页面所选时间）</div>
+    <div class="hintline" style="margin-bottom:10px">统计范围：${esc(range.start)} 至 ${esc(range.end)}（当前页面所选时间与筛选）</div>
     <div class="stats">
       <div class="stat"><div class="k">出勤次数 / 应出勤次数</div>
         <div class="v">${st.attend}<small>/ ${st.need} 次</small></div>
@@ -6622,7 +6687,7 @@ function openPersonStats(id) {
       <dt>换班调整</dt><dd>接替 +${st.gain} 次　让出 −${st.loss} 次（已计入排班）</dd>
     </dl>
     ${(function () {
-      var d = personAttDetail(id, range);
+      var d = personAttDetail(id, range, opt);
       return attDetailBlock('迟到', d.late, function (x) { return esc(x.d) + '　' + esc(dayCN(x.d)) + '　' + esc(x.t); }) +
         attDetailBlock('缺勤', d.absent, function (x) { return esc(x.d) + '　' + esc(dayCN(x.d)) + '　' + esc(x.t); }) +
         attDetailBlock('请假', d.leave, function (x) { return esc(x.d) + '　' + esc(dayCN(x.d)) + '　' + esc(x.t) + (x.r ? '　理由：' + esc(x.r) : ''); }) +
