@@ -43,7 +43,7 @@
   .q .req{color:var(--stamp);margin-right:3px}
   input[type=text],input[type=tel]{
     width:100%;min-height:52px;padding:12px 14px;font-size:18px;color:var(--ink);
-    background:var(--fill);border:1px solid transparent;border-radius:12px;outline:none;
+    background:var(--fill);border:1px solid transparent;border-radius:18px;outline:none;
   }
   input:focus{border-color:var(--brand);background:#fff}
   .hint{font-size:12px;color:var(--ink3);margin:7px 0 0;min-height:17px;line-height:1.5}
@@ -51,7 +51,7 @@
   .hint.bad{color:var(--stamp)}
   .gap{height:22px}
   .submit{
-    width:100%;min-height:50px;border:0;border-radius:12px;background:var(--brand);color:#fff;
+    width:100%;min-height:50px;border:0;border-radius:18px;background:var(--brand);color:#fff;
     font:inherit;font-size:16px;font-weight:600;letter-spacing:.04em;cursor:pointer;margin-top:6px;
   }
   .submit[disabled]{opacity:.6}
@@ -62,11 +62,11 @@
   .quick .sid{font-family:ui-monospace,Consolas,monospace;font-size:14px;color:var(--ink2)}
   .quick .btns{display:flex;gap:10px;margin-top:18px}
   .ghost{
-    flex:1 1 0;min-width:0;min-height:48px;border:1px solid var(--brand);border-radius:12px;background:#fff;color:var(--brand);
+    flex:1 1 0;min-width:0;min-height:48px;border:1px solid var(--brand);border-radius:18px;background:#fff;color:var(--brand);
     font:inherit;font-size:16px;cursor:pointer;
   }
   .solid{
-    flex:1 1 0;min-width:0;min-height:48px;border:0;border-radius:12px;background:var(--brand);color:#fff;
+    flex:1 1 0;min-width:0;min-height:48px;border:0;border-radius:18px;background:var(--brand);color:#fff;
     font:inherit;font-size:16px;font-weight:600;cursor:pointer;
   }
   .done{text-align:center;padding:30px 8px}
@@ -89,15 +89,15 @@
   html,body{background:#DCE3EC}
   body{font:14px/1.66 ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Hiragino Sans GB","Source Han Sans SC",sans-serif}
   .sheet{margin:16px auto;min-height:calc(100vh - 32px);padding:0 24px 40px;
-    background:#fff;border:1px solid #C9D4E1;border-radius:24px;
+    background:#fff;border:1px solid #C9D4E1;border-radius:36px;
     box-shadow:0 10px 32px rgba(16,24,40,.08);overflow:hidden;
   }
-  .card{background:#fff;border-radius:20px}
-  .quick{border-radius:20px;background:#fff}
-  .err{border-radius:20px}
+  .card{background:#fff;border-radius:30px}
+  .quick{border-radius:30px;background:#fff}
+  .err{border-radius:30px}
   .card .v,.done .who{font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Hiragino Sans GB","Source Han Sans SC",sans-serif}
-  input[type=text],input[type=tel],.submit,.ghost,.solid{border-radius:10px}
-  @media (max-width:400px){ .sheet{margin:10px auto;min-height:calc(100vh - 20px);padding:0 16px 36px;border-radius:24px} }
+  input[type=text],input[type=tel],.submit,.ghost,.solid{border-radius:15px}
+  @media (max-width:400px){ .sheet{margin:10px auto;min-height:calc(100vh - 20px);padding:0 16px 36px;border-radius:36px} }
   /* 手机上不做悬浮卡片：白底铺满，顶部不留空、不要圆角 */
   @media (max-width:600px){
     html,body{background:#FFFFFF}
