@@ -5,7 +5,7 @@
 // 同一管理员最多 8 台设备同时在线；第 9 台登录时替换最早登录的一台。
 // 会话有效期 1 天；到期前 10 秒内允许点「继续工作」再延长 1 天，超时强制重新登录。
 
-import { json, verifyTurnstile } from './_lib.js';
+import { json } from './_lib.js';
 const LIMIT = 8;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const GRACE_MS = 10 * 1000;
@@ -147,13 +147,6 @@ export async function onRequestPost({ request, env }) {
   const kick = String(body.kick || '').trim().slice(0, 80);
   const label = deviceLabel(request);
 
-  // 手动登录先做人机验证，再校验口令；否则错误口令会绕过挑战。
-  // 已持有有效令牌的自动恢复/续期/踢设备仍然不重复挑战。
-  if (manual) {
-    const ts = await verifyTurnstile(request, env, body.turnstileToken);
-    if (!ts.ok) return json({ error: ts.error, code: 'turnstile' }, 403);
-  }
-
   if (normKey(request.headers.get('x-admin-key')) !== normKey(env.ADMIN_KEY)) {
     return json({ error: '口令不对' }, 401);
   }
@@ -211,7 +204,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   // 自动恢复/续期必须走到上面的已存在会话分支；没有会话时不能靠口令直接签发，
-  // 否则 manual=false 会绕过人机验证，等于给登录接口留了一个免验证入口。
+  // 否则不带 manual 的请求就能用口令换出新会话。
   if (!manual) return json({ error: '会话已失效，请重新登录', code: 'session' }, 401);
 
   // 同一设备重新登录时，先清掉这台设备遗留的旧令牌

@@ -10,40 +10,6 @@ export function json(body, status = 200) {
   });
 }
 
-// 登录用 Turnstile 校验：token 一次有效，必须由服务端向 Cloudflare 换取结果。
-export async function verifyTurnstile(request, env, token) {
-  if (!env.TURNSTILE_SECRET) {
-    // NAS / 内网自托管可以显式关闭人机验证；Cloudflare 线上没有这个开关时仍按未配置处理。
-    if (env.ALLOW_NO_TURNSTILE) return { ok: true };
-    return { ok: false, error: '人机验证未配置，请联系管理员' };
-  }
-  const value = String(token || '').trim();
-  if (!value) return { ok: false, error: '请先完成人机验证' };
-
-  const form = new FormData();
-  form.append('secret', env.TURNSTILE_SECRET);
-  form.append('response', value);
-  const remoteip = request.headers.get('CF-Connecting-IP');
-  if (remoteip) form.append('remoteip', remoteip);
-
-  try {
-    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-      method: 'POST',
-      body: form
-    });
-    const data = await res.json();
-    if (!data || data.success !== true) {
-      return { ok: false, error: '人机验证未通过，请重试' };
-    }
-    if (data.action && data.action !== 'login') {
-      return { ok: false, error: '人机验证未通过，请重试' };
-    }
-    return { ok: true };
-  } catch (e) {
-    return { ok: false, error: '人机验证服务暂不可用，请重试' };
-  }
-}
-
 export async function readState(env) {
   const row = await env.DB.prepare('SELECT json FROM state WHERE id = ?').bind(DB_ID).first();
   if (!row) return null;
@@ -94,8 +60,7 @@ export function chiefsOfTerm(people, term, fallbackTerm) {
 
 /* ---- 签到后免二次登录的票据 ----
    签到成功时由服务端签发（只对某个 personId 有效、10 分钟内有效）。
-   成员端拿到它就能直接换登录令牌，不需要再填姓名+学号、也不再走人机验证：
-   走完签到校验这件事本身，就充当了一次无感人机验证。 */
+   成员端拿到它就能直接换登录令牌，不需要再填姓名+学号。 */
 function b64url(bytes) {
   let s = '';
   for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);

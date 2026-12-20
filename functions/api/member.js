@@ -6,9 +6,9 @@
 // 绑定：D1 变量名 DB
 
 import { readSettledState, tallyPoll, voteOptionIds, expectedIds, nowCN } from './_poll.js';
-import { DB_ID, json, readState, findPerson, verifyTurnstile } from './_lib.js';
+import { DB_ID, json, readState, findPerson } from './_lib.js';
 
-const APP_BUILD = '20261126-402';
+const APP_BUILD = '20261126-403';
 
 function newToken() {
   const bytes = new Uint8Array(16);
@@ -60,9 +60,6 @@ export async function onRequestPost({ request, env }) {
   const name = String((body && body.name) || '').trim();
   const sid = String((body && body.sid) || '').trim();
   if (!name || !sid) return json({ ok: false, error: '请填姓名和学号' }, 400);
-
-  const ts = await verifyTurnstile(request, env, body.turnstileToken);
-  if (!ts.ok) return json({ ok: false, error: ts.error, code: 'turnstile' }, 403);
 
   const state = await readState(env);
   if (!state) return json({ ok: false, error: '还没有任何数据' }, 404);

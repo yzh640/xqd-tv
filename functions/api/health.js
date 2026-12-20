@@ -12,11 +12,11 @@ const DEFAULT_DEPTS = {
 export async function onRequestGet({ env }) {
   const info = {
     ok: true,
-    build: '20261126-402',
+    build: '20261126-403',
     adminKey: !!env.ADMIN_KEY,
     db: !!env.DB,
     r2: !!env.PHOTOS,
-    turnstile: !!env.TURNSTILE_SECRET,
+    turnstile: false, // 人机验证已移除，保留字段让旧版页面直接跳过
     tables: null,
     rows: null,
     stationName: null,

@@ -93,7 +93,6 @@ Invoke-RestMethod "https://xqd-tv.pages.dev/api/health?t=<随机数>"
 仓库里不含任何口令和密钥。以下都配在 Cloudflare Pages 项目的环境变量里（本地开发放 `.env`，已被 `.gitignore` 忽略）：
 
 - `ADMIN_KEY`：管理员口令
-- `TURNSTILE_SECRET`：人机验证 secret（`ALLOW_NO_TURNSTILE=1` 时不启用）
 - D1 / R2 通过 `wrangler.toml` 的 binding 绑定，不需要单独密钥
 
 `.env.example` 只是模板，可以提交；`.env` 绝对不要提交。
@@ -115,7 +114,7 @@ Invoke-RestMethod "https://xqd-tv.pages.dev/api/health?t=<随机数>"
 - `functions/api/*` 的全部接口路径、参数、签到与管理员会话机制：等于把后台结构摊开。
 - `修改记录…md` 与审计清单：能看到历史改动和已修/未修的问题。
 
-口令与 Turnstile secret 只存在 Cloudflare 环境变量里，仓库里没有。哪天想收回这些信息，把仓库改回私有即可（已经 Fork 出去的公开副本会继续存在，这是 fork 的固有限制）。
+口令只存在 Cloudflare 环境变量里，仓库里没有。哪天想收回这些信息，把仓库改回私有即可（已经 Fork 出去的公开副本会继续存在，这是 fork 的固有限制）。
 
 ### 关于两份目录
 

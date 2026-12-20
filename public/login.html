@@ -894,89 +894,6 @@ input:focus,select:focus{border-color:#BFD3CD;background:#fff}
     if (e.persisted) { hideBoot(); resetButtons(); }
   });
 
-  /* ---------- 登录前的静默人机验证 ---------- */
-  var TS_SITEKEY = '0x4AAAAAAGBdYZ1V9UScr0EB';
-  var tsWidgetId = null;
-  var tsPending = null;
-  var tsTimer = 0;
-  var tsDisabled = false;
-  // 本地/NAS 部署没有配 Turnstile 时，健康检查会返回 turnstile:false，登录页直接跳过。
-  var tsConfig = fetch('/api/health?t=' + Date.now(), { cache: 'no-store' })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (j) { if (j && j.turnstile === false) tsDisabled = true; })
-    .catch(function () { });
-
-  function tsFinish(token, message) {
-    if (!tsPending) return;
-    var p = tsPending;
-    tsPending = null;
-    clearTimeout(tsTimer);
-    if (token) p.resolve(token);
-    else p.reject(new Error(message || '人机验证未通过，请重试'));
-  }
-
-  function tsRender() {
-    if (tsWidgetId !== null) return;
-    var box = document.getElementById('cf-ts');
-    if (!window.turnstile || !box) throw new Error('人机验证组件没加载出来，检查网络后重试');
-    tsWidgetId = turnstile.render(box, {
-      sitekey: TS_SITEKEY,
-      action: 'login',
-      execution: 'execute',
-      theme: 'auto',
-      callback: function (token) { tsFinish(token); },
-      'error-callback': function () { tsFinish(null, '人机验证失败，请重试'); },
-      'timeout-callback': function () { tsFinish(null, '人机验证网络慢，正在重试'); }
-    });
-  }
-
-  function tsTokenOnce() {
-    return tsConfig.then(function () {
-      if (tsDisabled) return '';
-      return new Promise(function (resolve, reject) {
-        var started = Date.now();
-        (function waitForApi() {
-          if (window.turnstile) {
-            try {
-              tsRender();
-              turnstile.reset(tsWidgetId);
-              tsPending = { resolve: resolve, reject: reject };
-              clearTimeout(tsTimer);
-              // 移动网络到挑战域名的往返常常超过十几秒，阈值给到 25s，避免误判为失败
-              tsTimer = setTimeout(function () {
-                tsFinish(null, '人机验证网络慢，正在重试');
-              }, 25000);
-              turnstile.execute(tsWidgetId);
-            } catch (e) {
-              tsPending = null;
-              clearTimeout(tsTimer);
-              reject(e);
-            }
-            return;
-          }
-          if (Date.now() - started > 10000) {
-            reject(new Error('人机验证组件没加载出来，检查网络后重试'));
-            return;
-          }
-          setTimeout(waitForApi, 200);
-        })();
-      });
-    });
-  }
-
-  // 网络慢导致的超时自动再试一次，用户不用手动重开页面
-  function tsToken() {
-    return tsTokenOnce().catch(function (err) {
-      if (err && err.message && err.message.indexOf('网络慢') >= 0) {
-        tsPending = null;
-        clearTimeout(tsTimer);
-        if (window.turnstile && tsWidgetId !== null) { try { turnstile.reset(tsWidgetId); } catch (e) { } }
-        return tsTokenOnce();
-      }
-      throw err;
-    });
-  }
-
   /* ---------- 成员登录 ---------- */
   var mName = document.getElementById('mName');
   var mSid = document.getElementById('mSid');
@@ -1027,13 +944,11 @@ input:focus,select:focus{border-color:#BFD3CD;background:#fff}
     mGo.disabled = true;
     showBoot('member');
     setTimeout(function(){
-      tsToken().then(function(tsToken){
-        return fetch('/api/member', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          cache: 'no-store',
-          body: JSON.stringify({ name: name, sid: sid, turnstileToken: tsToken })
-        });
+      fetch('/api/member', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        cache: 'no-store',
+        body: JSON.stringify({ name: name, sid: sid })
       }).then(function(r){ return r.text().then(function(t){ var j={}; try{j=JSON.parse(t)||{};}catch(e){} if(!r.ok) throw new Error(j.error||('HTTP '+r.status)); return j; }); })
         .then(function(j){
           if (!j.ok || !j.token) throw new Error(j.error || '登录接口没有返回会话');
@@ -1098,13 +1013,11 @@ input:focus,select:focus{border-color:#BFD3CD;background:#fff}
     var oldToken = '';
     try { oldToken = localStorage.getItem('hq_admin_token_v1') || ''; } catch (e) { }
     setTimeout(function(){
-      tsToken().then(function(tsToken){
-        return fetch('/api/admin', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', 'x-admin-key': key },
-          cache: 'no-store',
-          body: JSON.stringify({ token: oldToken, device: deviceId(), manual: true, turnstileToken: tsToken })
-        });
+      fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-admin-key': key },
+        cache: 'no-store',
+        body: JSON.stringify({ token: oldToken, device: deviceId(), manual: true })
       }).then(function(r){ return r.text().then(function(t){ var j={}; try{j=JSON.parse(t)||{};}catch(e){} if(!r.ok){ var m=j.error||('HTTP '+r.status); if(r.status===401&&j.code!=='session') m='口令不对'; throw new Error(m); } return j; }); })
         .then(function(j){
           if (!j.token) throw new Error('登录接口没有返回会话');
@@ -1132,7 +1045,5 @@ input:focus,select:focus{border-color:#BFD3CD;background:#fff}
   };
 })();
 </script>
-<div id="cf-ts" aria-hidden="true" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"></div>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </body>
 </html>

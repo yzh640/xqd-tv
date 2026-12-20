@@ -126,9 +126,7 @@ const env = {
   DB: db,
   PHOTOS: photos,
   ADMIN_KEY: adminKey,
-  LOCAL_MODE: '1',
-  ALLOW_NO_TURNSTILE: process.env.ALLOW_NO_TURNSTILE || '1',
-  ...(process.env.TURNSTILE_SECRET ? { TURNSTILE_SECRET: process.env.TURNSTILE_SECRET } : {})
+  LOCAL_MODE: '1'
 };
 
 const server = http.createServer(async (req, res) => {

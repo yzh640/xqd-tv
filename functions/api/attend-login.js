@@ -1,10 +1,10 @@
 // POST /api/attend-login  { personId, ticket }
 // 签到页「进入个人端」专用：用 /api/sign 成功时下发的短时票据换成员端登录令牌。
 // 票据由服务端 HMAC 签发、只对某个 personId 有效、10 分钟过期，
-// 因此这一步等价于「无感人机验证」——没有走完签到的人拿不到票据。
+// 没有走完签到的人拿不到票据。
 // 绑定：D1 变量名 DB
 
-import { DB_ID, json, readState, verifyAttendTicket, verifyTurnstile } from './_lib.js';
+import { DB_ID, json, readState, verifyAttendTicket } from './_lib.js';
 
 function newToken() {
   const bytes = new Uint8Array(16);
@@ -44,10 +44,6 @@ export async function onRequestPost({ request, env }) {
 
   const check = await verifyAttendTicket(env, personId, ticket);
   if (!check.ok) return json({ ok: false, error: check.error, code: 'ticket' }, 403);
-
-  // 签到本身不查人机验证，点「进入个人端」这一步才换令牌，所以验证只在这里做一次
-  const ts = await verifyTurnstile(request, env, body && body.turnstileToken);
-  if (!ts.ok) return json({ ok: false, error: ts.error, code: 'turnstile' }, 403);
 
   const state = await readState(env);
   if (!state) return json({ ok: false, error: '还没有任何数据' }, 404);

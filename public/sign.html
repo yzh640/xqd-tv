@@ -117,7 +117,6 @@
     select option:checked{background:#126875;color:#fff}
   }
 </style>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body>
 <div class="sheet">
@@ -130,7 +129,6 @@
   </div>
 </div>
 
-<div id="cf-ts" aria-hidden="true" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"></div>
 
 <script>
 (function () {
@@ -139,79 +137,6 @@
   var app = document.getElementById('app');
   var data = null, view = '', busy = false, errText = '', lastSigned = null;
   var clockOffset = 0, clockTimer = null, meetTimer = null;
-
-  /* ---- 人机验证：签到本身不触发，只有点「进入个人端」时才跑一次静默验证 ---- */
-  var TS_SITEKEY = '0x4AAAAAAGBdYZ1V9UScr0EB';
-  var tsWidgetId = null, tsPending = null, tsTimer = 0, tsDisabled = false;
-  var tsConfig = fetch('/api/health?t=' + Date.now(), { cache: 'no-store' })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (j) { if (j && j.turnstile === false) tsDisabled = true; })
-    .catch(function () { });
-  function tsFinish(token, message) {
-    if (!tsPending) return;
-    var p = tsPending;
-    tsPending = null;
-    clearTimeout(tsTimer);
-    if (token) p.resolve(token);
-    else p.reject(new Error(message || '人机验证未通过，请重试'));
-  }
-  function tsRender() {
-    if (tsWidgetId !== null) return;
-    var box = document.getElementById('cf-ts');
-    if (!window.turnstile || !box) throw new Error('人机验证组件没加载出来，检查网络后重试');
-    tsWidgetId = turnstile.render(box, {
-      sitekey: TS_SITEKEY,
-      action: 'login',
-      execution: 'execute',
-      theme: 'auto',
-      callback: function (token) { tsFinish(token); },
-      'error-callback': function () { tsFinish(null, '人机验证失败，请重试'); },
-      'timeout-callback': function () { tsFinish(null, '人机验证网络慢，正在重试'); }
-    });
-  }
-  function tsTokenOnce() {
-    return tsConfig.then(function () {
-      if (tsDisabled) return '';
-      return new Promise(function (resolve, reject) {
-        var started = Date.now();
-        (function waitForApi() {
-          if (window.turnstile) {
-            try {
-              tsRender();
-              turnstile.reset(tsWidgetId);
-              tsPending = { resolve: resolve, reject: reject };
-              clearTimeout(tsTimer);
-              tsTimer = setTimeout(function () {
-                tsFinish(null, '人机验证网络慢，正在重试');
-              }, 25000);
-              turnstile.execute(tsWidgetId);
-            } catch (e) {
-              tsPending = null;
-              clearTimeout(tsTimer);
-              reject(e);
-            }
-            return;
-          }
-          if (Date.now() - started > 10000) {
-            reject(new Error('人机验证组件没加载出来，检查网络后重试'));
-            return;
-          }
-          setTimeout(waitForApi, 200);
-        })();
-      });
-    });
-  }
-  function tsToken() {
-    return tsTokenOnce().catch(function (err) {
-      if (err && err.message && err.message.indexOf('网络慢') >= 0) {
-        tsPending = null;
-        clearTimeout(tsTimer);
-        if (window.turnstile && tsWidgetId !== null) { try { turnstile.reset(tsWidgetId); } catch (e) { } }
-        return tsTokenOnce();
-      }
-      throw err;
-    });
-  }
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function clockText() {
@@ -316,27 +241,23 @@
       '<div class="foot">签到结果已写入本部门考勤，页面可以关掉了。</div>';
   }
 
-  /* ---- 签到后直接进个人端：先静默人机验证，再用短时票据换登录令牌 ---- */
+  /* ---- 签到后直接进个人端：用短时票据换登录令牌 ---- */
   function enterMember() {
     if (!lastSigned || !lastSigned.id || !lastSigned.ticket) return;
     var btn = document.getElementById('enter');
     var hint = document.getElementById('enterhint');
-    if (btn) { btn.disabled = true; btn.textContent = '正在验证…'; }
-    tsToken().then(function (tsTokenVal) {
-      if (btn) btn.textContent = '正在进入…';
-      return fetch('/api/attend-login', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ personId: lastSigned.id, ticket: lastSigned.ticket, turnstileToken: tsTokenVal || '' })
-      }).then(function (r) { return r.json(); });
-    }).then(function (j) {
+    if (btn) { btn.disabled = true; btn.textContent = '正在进入…'; }
+    fetch('/api/attend-login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ personId: lastSigned.id, ticket: lastSigned.ticket })
+    }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j || !j.ok) throw new Error((j && j.error) || '进入失败');
       try {
         localStorage.setItem('wtb_member_v1', JSON.stringify({ id: j.id, name: j.name, sid: j.sid || '', token: j.token }));
       } catch (e) { }
       location.href = '/';
     }).catch(function (e) {
-      try { if (window.turnstile && tsWidgetId !== null) turnstile.reset(tsWidgetId); } catch (err) { }
       var msg = (e && e.message) || '网络不通';
       // 票据过期或无效（比如签到后隔太久才点）：不再让人重新扫码，直接回成员端登录页
       if (/过期|无效|对不上|缺少签到凭证/.test(msg)) {

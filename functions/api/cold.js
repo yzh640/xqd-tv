@@ -5,7 +5,7 @@
 import { json } from './_lib.js';
 import { readColdTerm, curTermNow } from './_cold.js';
 
-const APP_BUILD = '20261126-402';
+const APP_BUILD = '20261126-403';
 
 function normKey(v) { return String(v || '').replace(/\s+/g, '').toLowerCase(); }
 

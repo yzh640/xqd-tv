@@ -156,7 +156,7 @@ export async function onRequestPost({ request, env }) {
     const cur = m.attendance[p.id];
     const signerOut = await signerFor(env, p.id);
     // 签到成功即签发「直接进个人端」的短时票据：身份刚才已经核对过，
-    // 成员端用它换登录令牌时不再需要人机验证。
+    // 成员端用它换登录令牌时不用再填姓名和学号。
     const ticketOut = await issueAttendTicket(env, p.id);
 
     if (cur === 'present' || cur === 'late') {
