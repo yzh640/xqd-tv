@@ -6,9 +6,9 @@
 // 绑定：D1 变量名 DB
 
 import { readSettledState, tallyPoll, voteOptionIds, expectedIds, nowCN } from './_poll.js';
-import { DB_ID, json, readState, findPerson } from './_lib.js';
+import { DB_ID, json, readState, findPerson, chiefsOfTerm, termOfDateStr } from './_lib.js';
 
-const APP_BUILD = '20261126-411';
+const APP_BUILD = '20261126-412';
 
 function newToken() {
   const bytes = new Uint8Array(16);
@@ -136,22 +136,19 @@ export async function onRequestGet({ request, env }) {
   })();
   const isChief = /台长/.test(me.role || '');
 
-  // 活动可见范围：应到名单内、项目指定/已报名的人可见；拍摄任务还有空位时，
-  // 同部门的人也能看到去报名（报名后会自动进入应到名单）。已归档或已结束的活动不下发。
-  const expectsMe = m => expectedIds(m).indexOf(me.id) >= 0 || m.host === me.id ||
-    ((m.dept || '') === 'station' && /台长/.test(me.role || ''));
+  // 应到口径：活动保存的应到 + 主持人 + 全台活动所属学年的在岗台长（与签到/报名/管理端一致）
   const effectiveExpectedIds = m => {
-    // 投票人数按活动保存的应到名单；全台活动再补当前在岗台长，
-    // 只用于计算和展示，不写回历史活动。
     const ids = expectedIds(m).slice();
     const add = id => { if (id && ids.indexOf(id) < 0) ids.push(id); };
     add(m.host);
     if ((m.dept || '') === 'station') {
-      (state.people || []).filter(p => p.active !== false && /台长/.test(p.role || '') &&
-        (!metaTerm || String(p.term || '') === metaTerm)).forEach(p => add(p.id));
+      chiefsOfTerm(state.people || [], termOfDateStr(m.date), metaTerm).forEach(p => add(p.id));
     }
     return ids;
   };
+  // 活动可见范围：应到名单内、项目指定/已报名的人可见；拍摄任务还有空位时，
+  // 同部门的人也能看到去报名（报名后会自动进入应到名单）。已归档或已结束的活动不下发。
+  const expectsMe = m => effectiveExpectedIds(m).indexOf(me.id) >= 0;
   const joinsProject = m => (m.projects || []).some(p =>
     (p.assigned || []).indexOf(me.id) >= 0 || (p.signups || []).indexOf(me.id) >= 0);
   const meetingEnded = m => {
@@ -281,7 +278,29 @@ export async function onRequestGet({ request, env }) {
   const weekStarts = [mondayISO(today), addDaysISO(mondayISO(today), 7)];
   const storedWeeks = (state.duty && state.duty.weeks) || [];
   const weeks = weekStarts.map(start => {
-    const w = storedWeeks.filter(x => x.start === start)[0] || { start: start, end: addDaysISO(start, 6), shifts: [] };
+    const matched = storedWeeks.filter(x => x && x.start === start);
+    let w;
+    if (matched.length === 1) {
+      w = matched[0];
+    } else {
+      // 同一周残留多条旧记录时按 personSetAt 合并出当天最新班次（与后台 weekView 口径一致）
+      w = { start: start, end: addDaysISO(start, 6), shifts: [] };
+      matched.forEach(rec => {
+        (rec.shifts || []).forEach(sh => {
+          if (!sh || !sh.date) return;
+          const idx = w.shifts.findIndex(x => x.date === sh.date);
+          if (idx < 0) { w.shifts.push(sh); return; }
+          const cur = w.shifts[idx];
+          const ct = String(cur.personSetAt || ''), st = String(sh.personSetAt || '');
+          let useSh = false;
+          if (ct && st) useSh = st > ct;
+          else if (st) useSh = true;
+          else if (ct) useSh = false;
+          else useSh = !cur.personId && !!sh.personId;
+          if (useSh) w.shifts[idx] = sh;
+        });
+      });
+    }
     const byDate = {};
     (w.shifts || []).forEach(s => { byDate[s.date] = s; });
     return {

@@ -111,6 +111,17 @@ export async function onRequestPost({ request, env }) {
 
     const people = state.people || [];
 
+    // 应到名单在数据库里存的是 id 字符串（老数据也可能是 {id}），两种都认
+    const expIds = (m.expected || []).map(x => (typeof x === 'string' ? x : (x && x.id) || '')).filter(Boolean);
+    const addExpected = id => { if (id && expIds.indexOf(id) < 0) expIds.push(id); };
+    addExpected(m.host);
+    (m.projects || []).forEach(pr => {
+      (pr.assigned || []).concat(pr.signups || []).forEach(addExpected);
+    });
+    if ((m.dept || 'wenti') === 'station') {
+      chiefsOfTerm(people, termOfDateStr(m.date), (state.meta && state.meta.term) || '').forEach(x => addExpected(x.id));
+    }
+
     // 1) 快速签到：带 personId + 本机凭证；凭证由服务端在第一次姓名+学号签到时签发。
     // 2) 普通签到：姓名 + 学号，必须对得上同一个人。
     let p = null;
@@ -126,8 +137,10 @@ export async function onRequestPost({ request, env }) {
       if (!same.length) return json({ ok: false, error: '名单里没有这个名字，检查一下是否打错' }, 404);
       if (same.length > 1) {
         if (!sid) return json({ ok: false, error: '部门里有同名的人，请填学号区分' }, 400);
-        p = same.find(x => String(x.sid || '') === sid) || null;
-        if (!p) return json({ ok: false, error: '姓名和学号对不上' }, 400);
+        const withSid = same.filter(x => String(x.sid || '') === sid);
+        if (!withSid.length) return json({ ok: false, error: '姓名和学号对不上' }, 400);
+        // 不同学年可能复制出同名同学号的新旧两条记录：优先选这场活动应到名单里的那条
+        p = withSid.find(x => expIds.indexOf(x.id) >= 0) || withSid.find(x => x.active !== false) || withSid[0];
       } else {
         p = same[0];
         if (p.sid && !sid) return json({ ok: false, error: '请填学号' }, 400);
@@ -135,16 +148,6 @@ export async function onRequestPost({ request, env }) {
       }
     }
 
-    // 应到名单在数据库里存的是 id 字符串（老数据也可能是 {id}），两种都认
-    const expIds = (m.expected || []).map(x => (typeof x === 'string' ? x : (x && x.id) || '')).filter(Boolean);
-    const addExpected = id => { if (id && expIds.indexOf(id) < 0) expIds.push(id); };
-    addExpected(m.host);
-    (m.projects || []).forEach(pr => {
-      (pr.assigned || []).concat(pr.signups || []).forEach(addExpected);
-    });
-    if ((m.dept || 'wenti') === 'station') {
-      chiefsOfTerm(people, termOfDateStr(m.date), (state.meta && state.meta.term) || '').forEach(x => addExpected(x.id));
-    }
     if (expIds.indexOf(p.id) < 0) return json({ ok: false, error: '不在本场应到名单里' }, 403);
     if (p.active === false) return json({ ok: false, error: '这个账号已停用' }, 403);
 

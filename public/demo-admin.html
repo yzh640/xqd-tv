@@ -1440,7 +1440,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-411';
+var CLIENT_BUILD = '20261126-412';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -1732,12 +1732,15 @@ function ensureMeetingExpected(m) {
   m.expected = ids;
   return m;
 }
-// 统计口径的「应到名单」：活动保存的应到 + 主持人 + 全台活动当学年的在岗台长。
+// 统计口径的「应到名单」：活动保存的应到 + 主持人 + 项目参与人 + 全台活动当学年的在岗台长。
 // 和成员端/签到端一致（台长属于全台，不写回活动本身，只动态算进名单）。
 function effectiveExpectedIds(m) {
   var ids = (m && m.expected ? m.expected : []).map(function (x) { return typeof x === 'string' ? x : ((x && x.id) || ''); }).filter(Boolean);
   function add(id) { if (id && ids.indexOf(id) < 0) ids.push(id); }
   if (m && m.host) add(m.host);
+  ((m && m.projects) || []).forEach(function (pr) {
+    ((pr && pr.assigned) || []).concat((pr && pr.signups) || []).forEach(add);
+  });
   if (m && (m.dept || '') === 'station') {
     var t = (m.date ? termOfDate(m.date) : '') || curTerm();
     (DB.people || []).forEach(function (p) {
@@ -2458,8 +2461,7 @@ function chip(tone, text) {
 }
 function demoNote() { return ''; }
 function signedInfo(m) {
-  ensureMeetingExpected(m);
-  return (m.expected || []).filter(function (id) {
+  return effectiveExpectedIds(m).filter(function (id) {
     var st = attStatus(m, id);
     return st === 'present' || st === 'late';
   });
@@ -2469,7 +2471,7 @@ function signedInfo(m) {
    5. 总览
    ========================================================= */
 function homeWeeks() {
-  return [{ dept: 'station', wk: weekShell(mondayOf(todayISO())) }];
+  return [{ dept: 'station', wk: weekView(mondayOf(todayISO())) }];
 }
 
 function viewHome() {
@@ -3103,7 +3105,7 @@ function viewMeetingRO(m) {
   var roTimeText = pollTimePending(m) ? '—' : esc(m.date) + ' ' + dayCN(m.date) + ' ' + esc(m.start) + '–' + esc(m.end) +
     (m.endDate && m.endDate !== m.date ? '（次日 ' + esc(m.endDate.slice(5)) + ' 结束）' : '');
   // 请假理由单独成块，不塞进应到名单的小标签里
-  var roLeaveList = (m.expected || []).map(function (pid) {
+  var roLeaveList = effectiveExpectedIds(m).map(function (pid) {
     var lv = (m.leaves || {})[pid];
     return lv && lv.reason ? { id: pid, reason: lv.reason, at: lv.at || '' } : null;
   }).filter(Boolean).sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
@@ -3132,7 +3134,7 @@ function viewMeetingRO(m) {
   <div class="roster-sec">
   <div class="sec-title"><h2>应到名单</h2><span>${st.present}/${st.total} 已到</span></div>
   <div class="panel roster-panel"><div class="panel-b roster-body">
-    <div class="tags roster-tags">${(m.expected || []).map(function (id) {
+    <div class="tags roster-tags">${effectiveExpectedIds(m).map(function (id) {
       var att = attStatus(m, id);
       var roEnded = meetPhase(m).label === '已结束';
       var state = att === 'present' || att === 'late' ? ' 已到' : att === 'leave' ? ' 请假' : (roEnded ? ' 未到' : '');
@@ -3226,12 +3228,8 @@ function pollTimePending(m) {
 }
 
 function pollVoterIds(m) {
-  var ids = (m.expected || []).map(function (x) { return typeof x === 'string' ? x : ((x && x.id) || ''); }).filter(Boolean);
-  // 全台活动按当前在岗台长补齐；只用于计票，不写回活动。
-  if ((m.dept || 'wenti') === 'station') {
-    chiefIds().filter(function (id) { return person(id).active !== false; }).forEach(function (id) { if (id && ids.indexOf(id) < 0) ids.push(id); });
-  }
-  return ids.filter(function (id) { return id !== m.host && (m.attendance || {})[id] !== 'leave'; });
+  // 全台活动按活动所属学年的在岗台长补齐；只用于计票，不写回活动。
+  return effectiveExpectedIds(m).filter(function (id) { return id !== m.host && (m.attendance || {})[id] !== 'leave'; });
 }
 
 function pollPanel(m, canEdit) {
@@ -3602,7 +3600,7 @@ function signPanel(m, st) {
 
   var groups = [];
   if (m.type === '拍摄任务' && (m.projects || []).length) {
-    var expected = m.expected || [];
+    var expected = effectiveExpectedIds(m);
     var seen = {};
     (m.projects || []).forEach(function (p, i) {
       var ids = [];
@@ -3620,7 +3618,7 @@ function signPanel(m, st) {
     var rest = expected.filter(function (pid) { return !seen[pid]; });
     if (rest.length) groups.push({ title: '未分项目', meta: rest.length + ' 人', rows: rest.map(attRow).join('') });
   } else {
-    groups.push({ title: '', meta: '', rows: (m.expected || []).map(attRow).join('') });
+    groups.push({ title: '', meta: '', rows: effectiveExpectedIds(m).map(attRow).join('') });
   }
   var rows = groups.map(function (g) {
     if (!g.title) return g.rows;
@@ -3629,7 +3627,7 @@ function signPanel(m, st) {
       : '<tr class="att-group"><td colspan="4"><div class="att-group-h"><b>' + esc(g.title) + '</b><span>' + esc(g.meta) + '</span></div></td></tr>' + g.rows;
   }).join('');
 
-  var leaveList = (m.expected || []).map(function (pid) {
+  var leaveList = effectiveExpectedIds(m).map(function (pid) {
     var lv = (m.leaves || {})[pid];
     return lv && lv.reason ? { id: pid, reason: lv.reason, at: lv.at || '' } : null;
   }).filter(Boolean).sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
@@ -3916,7 +3914,8 @@ function editExpected(mid) {
   var cand = meetingCandidates(m.dept || 'wenti', m.host, m.expected);
   // 拍摄任务的应到名单同样允许手动勾上台长
   if (m.type === '拍摄任务') cand = withChiefs(cand);
-  var allOn = cand.length > 0 && cand.every(function (p) { return (m.expected || []).indexOf(p.id) >= 0; });
+  var curIds = effectiveExpectedIds(m);
+  var allOn = cand.length > 0 && cand.every(function (p) { return curIds.indexOf(p.id) >= 0; });
   modal('调整应到名单', `
     <div class="check-all-bar">
       <label>应到人员</label>
@@ -3924,7 +3923,7 @@ function editExpected(mid) {
     </div>
     <div style="max-height:300px;overflow:auto;border:1px solid var(--line);padding:10px">
       ${checkGroups(cand, function (p) {
-        var on = (m.expected || []).indexOf(p.id) >= 0;
+        var on = curIds.indexOf(p.id) >= 0;
         return '<label><input type="checkbox" class="exp-cb" value="' + p.id + '"' + (on ? ' checked' : '') + ' onchange="syncCheckAll(\'.exp-cb\',\'exp-all\')"> ' +
           esc(p.name) + (p.id === m.host ? '<span class="hintline" style="display:inline;margin-left:5px;font-weight:400">主持人</span>' : '') + pTags(p.id) + '</label>';
       })}
@@ -4021,8 +4020,16 @@ function weekView(startISO) {
       for (var k = 0; k < base.shifts.length; k++) { if (base.shifts[k].date === sh.date) { i = k; break; } }
       if (i < 0) { base.shifts.push(JSON.parse(JSON.stringify(sh))); return; }
       var cur = base.shifts[i];
-      if (!cur.personId && sh.personId) { base.shifts[i] = JSON.parse(JSON.stringify(sh)); return; }
-      if (cur.personId && sh.personId && String(sh.personSetAt || "") > String(cur.personSetAt || "")) {
+      // 同一天在残留的多条周记录里都有班次时，按 personSetAt 取最新一份；
+      // 「清空值班人」也带 personSetAt，不能因为旧记录里还有人就把旧人复活。
+      var ct = String(cur.personSetAt || '');
+      var st2 = String(sh.personSetAt || '');
+      var useSh = false;
+      if (ct && st2) useSh = st2 > ct;
+      else if (st2) useSh = true;
+      else if (ct) useSh = false;
+      else useSh = !cur.personId && !!sh.personId;
+      if (useSh) {
         base.shifts[i] = JSON.parse(JSON.stringify(sh));
       }
     });
@@ -4121,7 +4128,7 @@ function dutyStateChip(wk, s) {
 }
 
 function dutyOwner(startISO, date) {
-  var wk = weekAt(startISO);
+  var wk = weekView(startISO);
   if (!wk) return '';
   var s = (wk.shifts || []).filter(function (x) { return x.date === date; })[0];
   if (!s || !s.personId) return '';
@@ -4565,7 +4572,7 @@ function confirmSwap(swId) {
 }
 
 function publishWeek(startISO) {
-  var wk = weekShell(startISO);
+  var wk = weekView(startISO);
   var rows = weekDates(startISO).map(function (d) {
     var s = wk.shifts.filter(function (x) { return x.date === d; })[0];
     if (!s) return '';
@@ -4640,7 +4647,7 @@ function attTrouble(ms, sDate, eDate) {
     if (!inRange(m.date, sDate, eDate)) return;
     ensureMeetingExpected(m);
     if (meetPhase(m).label !== '已结束') return;          // 还没结束、也没归档的活动不算缺勤
-    (m.expected || []).forEach(function (id) {
+    effectiveExpectedIds(m).forEach(function (id) {
       var r = map[id] || (map[id] = { id: id, total: 0, late: 0, miss: 0, leave: 0 });
       r.total++;
       var a = attStatus(m, id);
@@ -4800,7 +4807,7 @@ function reportViewTerm() {
 
 function buildMinutes(m) {
   var st = meetStats(m);
-  var attRows = (m.expected || []).map(function (pid, i) {
+  var attRows = effectiveExpectedIds(m).map(function (pid, i) {
     var a = attStatus(m, pid);
     var label = a === 'present' ? '已到' : a === 'late' ? '迟到' : a === 'leave' ? '请假' : '未到';
     var at = (m.signAt || {})[pid] || (isHostAutoPresent(m, pid) ? (m.start || '') : '');
@@ -4841,7 +4848,7 @@ function buildMinutes(m) {
 
 function buildSignSheet(m) {
   var st = meetStats(m);
-  var rows = (m.expected || []).map(function (pid, i) {
+  var rows = effectiveExpectedIds(m).map(function (pid, i) {
     return '<tr><td>' + (i + 1) + '</td><td>' + esc(person(pid).name) + '</td><td>' + esc(person(pid).group || '') +
       '</td><td style="height:28pt"></td><td></td></tr>';
   }).join('');
@@ -4860,9 +4867,14 @@ function buildSignSheet(m) {
 function inRange(dateStr, start, end) { return dateStr && dateStr >= start && dateStr <= end; }
 
 function dutyWeeksIn(sDate, eDate) {
-  return ((DB.duty && DB.duty.weeks) || []).filter(function (w) {
-    return inRange(w.start, sDate, eDate) || inRange(w.end, sDate, eDate);
+  var starts = {};
+  ((DB.duty && DB.duty.weeks) || []).forEach(function (w) {
+    if (!w || !w.start) return;
+    var end = w.end || addDays(w.start, 6);
+    if (inRange(w.start, sDate, eDate) || inRange(end, sDate, eDate)) starts[w.start] = 1;
   });
+  // 同一周残留多条旧记录时按 weekView 合并，避免报告里同一天值班重复统计
+  return Object.keys(starts).sort().map(function (s) { return weekView(s); });
 }
 function dutyLabel(r) {
   if (r === 'done') return '已值日';
@@ -4883,6 +4895,21 @@ function dutyEntries(weeks, sDate, eDate, dept) {
   });
   out.sort(function (a, b) { return a.s.date < b.s.date ? -1 : a.s.date > b.s.date ? 1 : 0; });
   return out;
+}
+// 确认调班次数：只数落在这些值班记录（按部门筛选后）上的调班，并在多条周记录间按 id 去重
+function confirmedSwapCount(weeks, ents) {
+  var shiftIds = {};
+  (ents || []).forEach(function (e) { if (e.s && e.s.id) shiftIds[e.s.id] = 1; });
+  var seen = {}, n = 0;
+  (weeks || []).forEach(function (w) {
+    (w.swaps || []).forEach(function (x) {
+      if (!x || x.status !== '已确认' || !shiftIds[x.shiftId]) return;
+      var k = x.id || (String(x.shiftId) + '|' + String(x.at || '') + '|' + String(x.fromId || '') + '|' + String(x.toId || ''));
+      if (seen[k]) return;
+      seen[k] = 1; n++;
+    });
+  });
+  return n;
 }
 function dutyMissingTableHTML(entries) {
   var map = {};
@@ -4922,8 +4949,8 @@ function buildWeekly(startISO, dept) {
   if (!wk) return '<div class="empty"><b>这一周还没有排班</b>先去轮值表排一下</div>';
   var ms = deptMeetings(dept).filter(function (m) { return inRange(m.date, wk.start, wk.end); })
     .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
-  var swapCount = (wk.swaps || []).filter(function (s) { return s.status === '已确认'; }).length;
   var ents = dutyEntries([wk], wk.start, wk.end, dept);
+  var swapCount = confirmedSwapCount([wk], ents);
   var undoCount = ents.filter(function (e) { return e.result === 'miss'; }).length;
 
   var meetRows = ms.map(function (m) {
@@ -4957,17 +4984,18 @@ function buildMonthly(month, dept) {
     .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   var ws = dutyWeeksIn(sDate, eDate);
   var ents = dutyEntries(ws, sDate, eDate, dept);
-  var shifts = ents.length, swaps = 0;
-  ws.forEach(function (w) {
-    swaps += (w.swaps || []).filter(function (x) { return x.status === '已确认'; }).length;
-  });
+  var shifts = ents.length, swaps = confirmedSwapCount(ws, ents);
   var unDone = ents.filter(function (e) { return e.result === 'miss'; }).length;
   var ended = ms.filter(function (m) { return meetPhase(m).label === '已结束'; });
   var rated = ended.map(meetStats).filter(function (st) { return st.rate !== null; });
   var avgRate = rated.length ? Math.round(rated.reduce(function (a, st) { return a + st.rate; }, 0) / rated.length) : null;
   var avgRateText = avgRate === null ? '—' : avgRate + '%';
   var archCount = ms.filter(function (m) { return m.archived; }).length;
-  var pendCount = (DB.reports || []).filter(function (r) { return r.status !== '处理完成' && (r.dept || 'wenti') === dept; }).length;
+  var pendCount = (DB.reports || []).filter(function (r) {
+    if (r.status === '处理完成' || recDept(r) !== dept) return false;
+    var d = String(r.at || '').slice(0, 10);
+    return d && inRange(d, sDate, eDate);
+  }).length;
   var meetRows = ms.map(function (m) {
     var st = meetStats(m);
     return '<tr><td>' + esc(m.date) + ' ' + esc(dayCN(m.date)) + '</td><td>' + esc(m.title) + '</td><td>' + st.total + ' 人</td><td>' +
@@ -5173,8 +5201,7 @@ function buildTerm(dept, year) {
   var ws = dutyWeeksIn(sDate, eDate);
   var ents = dutyEntries(ws, sDate, eDate, dept);
   var undo = ents.filter(function (e) { return e.result === 'miss'; }).length;
-  var swaps = 0;
-  ws.forEach(function (w) { swaps += (w.swaps || []).filter(function (x) { return x.status === '已确认'; }).length; });
+  var swaps = confirmedSwapCount(ws, ents);
 
   function monthRow(mo) {
     var dm = ms.filter(function (m) { return String(m.date || '').slice(0, 7) === mo; });
@@ -6050,9 +6077,9 @@ function logPersonSnapshot(id, name, dept) {
   var arr = book[id] || (book[id] = []);
   var d = todayISO();
   var last = arr[arr.length - 1];
-  if (last && last.d === d) { last.name = name; last.dept = dept; return; }
+  if (last && last.d === d) { last.name = name; last.dept = dept; last.at = nowStamp(); return; }
   if (last && last.name === name && last.dept === dept) return;
-  arr.push({ d: d, name: name, dept: dept });
+  arr.push({ d: d, name: name, dept: dept, at: nowStamp() });
 }
 function seedPersonLog(id, name, dept) {
   var book = peopleLogBook();
@@ -6800,14 +6827,31 @@ function coldIdxOf(y) {
   return c[String(y || '')] || null;
 }
 function coldToDB(pack, term) {
+  var hot = DB_HOT || DB || {};
+  var hm = hot.meta || {};
   var depts = {};
+  // 部门信息按学年合并：归档包里的这一学年优先，其它学年的也带上供部门改名等回退查询
+  Object.keys(hm.termDepts || {}).forEach(function (y) { depts[y] = hm.termDepts[y]; });
   if (pack.termDepts) depts[term] = pack.termDepts;
+  // 调班/上报/日志主行没有跟着搬进归档，按日期筛出这一学年的记录只读展示
+  var swaps = (hot.swaps || []).filter(function (x) { return x && termOfDate(String(x.date || '')) === term; });
+  var reports = (hot.reports || []).filter(function (x) { return x && termOfDate(String(x.at || '').slice(0, 10)) === term; });
+  var logs = (hot.logs || []).filter(function (x) { return x && termOfDate(String(x.at || '').slice(0, 10)) === term; });
   return {
-    meta: { term: term, termDepts: depts, updatedAt: String(pack.movedAt || ''), coldView: true, seedId: (DB && DB.meta && DB.meta.seedId) },
+    meta: {
+      term: term, termDepts: depts, updatedAt: String(pack.movedAt || ''), coldView: true,
+      seedId: hm.seedId,
+      coldTerms: hm.coldTerms || {},
+      peopleLog: hm.peopleLog || {},
+      deletedPeople: hm.deletedPeople || {},
+      deletedMeetings: hm.deletedMeetings || {},
+      termLog: hm.termLog || [],
+      termLogBook: hm.termLogBook || {}
+    },
     people: pack.people || [],
     meetings: pack.meetings || [],
     duty: { weeks: pack.dutyWeeks || [] },
-    swaps: [], reports: [], logs: []
+    swaps: swaps, reports: reports, logs: logs
   };
 }
 function enterColdView(term) {

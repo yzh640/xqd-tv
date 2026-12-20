@@ -9,7 +9,7 @@ import { readSettledState } from './_poll.js';
 import { DB_ID, json } from './_lib.js';
 import { archiveOnce } from './_cold.js';
 
-const APP_BUILD = '20261126-411';
+const APP_BUILD = '20261126-412';
 const MAX_CAS = 6;
 
 function unauthorized() {
@@ -72,19 +72,6 @@ function mergeOldIntoNew(state, oldState) {
     });
   });
   if (state.meta) state.meta.deletedPeople = deletedPeople;
-  // 人员历史快照（姓名 / 部门随时间）只追加、不去掉：两台设备交替保存时不能丢条目
-  const peopleLog = {};
-  [oldMeta.peopleLog || {}, (state.meta && state.meta.peopleLog) || {}].forEach(src => {
-    Object.keys(src).forEach(id => {
-      const arr = peopleLog[id] = peopleLog[id] || [];
-      (src[id] || []).forEach(e => {
-        if (!e || !e.d) return;
-        if (!arr.some(x => x.d === e.d)) arr.push(e);
-      });
-    });
-  });
-  Object.keys(peopleLog).forEach(id => { peopleLog[id].sort((a, b) => (a.d < b.d ? -1 : 1)); });
-  if (state.meta) state.meta.peopleLog = peopleLog;
   if (state.people.length) {
     state.people = state.people.filter(p => {
       if (!p || !p.id) return true;
@@ -152,6 +139,25 @@ function mergeOldIntoNew(state, oldState) {
     });
   });
   if (state.meta && Object.keys(tdMerge).length) state.meta.termDepts = tdMerge;
+  // 归档学年索引按学年合并：旧设备快照没带或带的是旧版 coldTerms，不能把服务器刚写进去的
+  // 归档索引抹掉，否则下一次归档会以为 R2 里没有旧包而整包覆盖，丢掉历史学年。
+  const coldOld = oldMeta.coldTerms || {};
+  const coldNew = (state.meta && state.meta.coldTerms) || {};
+  const coldMerge = {};
+  [coldOld, coldNew].forEach(src => {
+    Object.keys(src || {}).forEach(t => {
+      if (!/^20\d\d$/.test(t)) return;
+      const e = src[t];
+      if (!e || typeof e !== 'object') return;
+      const cur = coldMerge[t];
+      if (!cur) { coldMerge[t] = e; return; }
+      const atE = String(e.movedAt || ''), atC = String(cur.movedAt || '');
+      const cntE = Number(e.people || 0) + Number(e.meetings || 0) + Number(e.dutyWeeks || 0);
+      const cntC = Number(cur.people || 0) + Number(cur.meetings || 0) + Number(cur.dutyWeeks || 0);
+      if (atE > atC || (atE === atC && cntE >= cntC)) coldMerge[t] = e;
+    });
+  });
+  if (state.meta) state.meta.coldTerms = coldMerge;
   const oldPeople = {};
   (oldState.people || []).forEach(p => { if (p && p.id) oldPeople[p.id] = p; });
   (state.people || []).forEach(p => {
@@ -175,12 +181,52 @@ function mergeOldIntoNew(state, oldState) {
     newPeopleIds.add(op.id);
   });
 
+  // 人员历史快照（姓名 / 部门随时间）：两边按日期合并；同一天冲突时以合并后的
+  // 人员当前部门 / 姓名对应的那条为准，带 at 时间戳的取较新，避免旧快照把当天刚改的部门顶回去。
+  const peopleLogRaw = {};
+  [oldMeta.peopleLog || {}, (state.meta && state.meta.peopleLog) || {}].forEach(src => {
+    Object.keys(src || {}).forEach(id => {
+      const days = peopleLogRaw[id] = peopleLogRaw[id] || {};
+      (src[id] || []).forEach(e => {
+        if (!e || !e.d) return;
+        const list = days[e.d] = days[e.d] || [];
+        const sig = JSON.stringify([e.name || '', e.dept || '', e.at || '']);
+        if (!list.some(x => JSON.stringify([x.name || '', x.dept || '', x.at || '']) === sig)) list.push(e);
+      });
+    });
+  });
+  const finalPeople = {};
+  state.people.forEach(p => { if (p && p.id) finalPeople[p.id] = p; });
+  function latestOf(list) {
+    const timed = list.filter(e => e.at).sort((a, b) => (String(a.at) < String(b.at) ? 1 : -1));
+    return timed.length ? timed[0] : list[list.length - 1];
+  }
+  const peopleLog = {};
+  Object.keys(peopleLogRaw).forEach(id => {
+    const days = peopleLogRaw[id];
+    peopleLog[id] = Object.keys(days).sort().map(d => {
+      const list = days[d];
+      if (list.length === 1) return list[0];
+      const fp = finalPeople[id];
+      if (fp) {
+        const curDept = /台长/.test(fp.role || '') ? 'station' : (fp.dept || 'wenti');
+        const exact = list.filter(e => e.dept === curDept && e.name === fp.name);
+        if (exact.length) return latestOf(exact);
+        const sameDept = list.filter(e => e.dept === curDept);
+        if (sameDept.length) return latestOf(sameDept);
+      }
+      return latestOf(list);
+    });
+  });
+  if (state.meta) state.meta.peopleLog = peopleLog;
+
   // 报名合并：signups 取「旧 ∪ 新」再去掉 removedSignups 里的人
   const oldMeets = {};
   (oldState.meetings || []).forEach(m => { oldMeets[m.id] = m; });
   // 活动基本字段合并：两台设备同时改同一活动时，旧快照不能把服务器上更新的
   // 标题/日期/地点/部门/归档等基本内容顶回去。以 updatedAt 较新的那版为基准；
   // 签到、请假、投票、报名等成员写的内容仍在后面的步骤里逐项合并。
+  const oldNewerMeets = {};
   (state.meetings || []).forEach(m => {
     const om = oldMeets[m.id];
     if (!om) return;
@@ -188,15 +234,39 @@ function mergeOldIntoNew(state, oldState) {
     const newAt = String(m.updatedAt || '');
     if (oldAt && (!newAt || oldAt > newAt)) {
       ['title', 'type', 'date', 'start', 'end', 'endDate', 'place', 'host', 'recorder',
-       'dept', 'timeMode', 'archived', 'code', 'agenda', 'decisions'].forEach(k => {
+       'dept', 'timeMode', 'archived', 'archivedAt', 'unarchivedAt', 'code', 'agenda', 'decisions'].forEach(k => {
         m[k] = om[k];
       });
+      // 应到名单、项目结构（名称/人数/时间/指派人）属于后台改的内容，旧快照不能把它们顶回旧版；
+      // 报名和 removedSignups 仍在下面的项目合并里取并集，不会丢成员的操作。
+      if (Array.isArray(om.expected)) m.expected = om.expected.slice();
+      else if (om.expected) m.expected = om.expected;
+      oldNewerMeets[m.id] = 1;
       m.updatedAt = oldAt;
     }
   });
   (state.meetings || []).forEach(m => {
     const om = oldMeets[m.id];
     if (!om) return;
+    if (oldNewerMeets[m.id]) {
+      // 服务器那版（旧快照）更新：项目和指派以它为准，仅把两边的报名名单取并集。
+      const newProjs = {};
+      (m.projects || []).forEach(p => { if (p && p.id) newProjs[p.id] = p; });
+      m.projects = (om.projects || []).map(op => {
+        const cp = JSON.parse(JSON.stringify(op));
+        const np = newProjs[op.id];
+        const removed = Array.from(new Set([].concat(op.removedSignups || [], (np && np.removedSignups) || [])));
+        const keep = [];
+        [].concat(op.signups || [], (np && np.signups) || []).forEach(id => {
+          if (!id) return;
+          if (keep.indexOf(id) < 0 && removed.indexOf(id) < 0) keep.push(id);
+        });
+        cp.signups = keep;
+        cp.removedSignups = removed;
+        return cp;
+      });
+      return;
+    }
     const oldProjs = {};
     (om.projects || []).forEach(p => { oldProjs[p.id] = p; });
     (m.projects || []).forEach(p => {
@@ -211,6 +281,15 @@ function mergeOldIntoNew(state, oldState) {
       p.signups = keep;
       // 删除标记以服务端为准：后台的旧快照不能把已取消的人复活
       p.removedSignups = removed;
+    });
+    // 已有活动没有「删除整个项目」的入口，旧数据里独有、这次快照没有的项目
+    // 只能是另一台设备刚加的，补回来（否则一台旧页面保存就会把新项目丢掉）。
+    const haveProj = new Set((m.projects || []).map(p => p && p.id).filter(Boolean));
+    (om.projects || []).forEach(op => {
+      if (!op || !op.id || haveProj.has(op.id)) return;
+      m.projects = m.projects || [];
+      m.projects.push(JSON.parse(JSON.stringify(op)));
+      haveProj.add(op.id);
     });
   });
 

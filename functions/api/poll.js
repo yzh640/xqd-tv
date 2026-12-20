@@ -71,15 +71,13 @@ export async function onRequestPost({ request, env }) {
 
     if (me.id === m.host) return json({ ok: false, error: '主持人不需要参与时间投票' }, 403);
 
-    if (expectedIds(m).indexOf(me.id) < 0 &&
-      !((m.dept || '') === 'station' && /台长/.test(me.role || ''))) {
-      return json({ ok: false, error: '你不在这次活动的应到名单里，不能投票' }, 403);
-    }
-
-    // 全台活动：当前在岗台长也算参与人；只用于计票，不写回活动应到名单。
+    // 全台活动：活动所属学年的在岗台长也算参与人；只用于计票，不写回活动应到名单。
     const extraVoters = ((m.dept || '') === 'station')
       ? chiefsOfTerm(state.people || [], termOfDateStr(m.date), (state.meta && state.meta.term) || '').map(p => p.id)
       : [];
+    if (expectedIds(m).indexOf(me.id) < 0 && extraVoters.indexOf(me.id) < 0) {
+      return json({ ok: false, error: '你不在这次活动的应到名单里，不能投票' }, 403);
+    }
 
     // 先结算已经到期的投票；到截止时间就不再接受新票。
     if (settleOne(m, nowCN(), extraVoters)) {
