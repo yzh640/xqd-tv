@@ -218,6 +218,18 @@ b.nm,.mcard-t b.nm,.mcard-t--center b.nm,.mcard-t--meet b.nm,.mcard--person b.nm
 .att-group-h{display:flex;align-items:baseline;justify-content:flex-start;gap:8px;min-width:0;padding:9px 12px;background:var(--brand-wash);border-bottom:1px solid var(--line)}
 .att-group-h b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600;color:var(--ink)}
 .att-group-h span{flex:0 0 auto;font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums}
+/* 待处理面板内的分组头：比外面的 .sec-title 小一档，用浅底横条表示它是面板的下级 */
+.p-sub-h{display:flex;align-items:baseline;gap:8px;padding:11px 16px;background:var(--brand-wash);border-bottom:1px solid var(--line)}
+.p-sub-h h3{font-family:var(--sans);font-size:15px;font-weight:600;letter-spacing:.01em;color:var(--ink)}
+.p-sub-h span{font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.p-sub-h~.p-sub-h{border-top:1px solid var(--line)}
+.p-sub-h+.tbl-wrap,.p-sub-h+.p-sub-b{border-radius:0}
+.p-sub-b .mcard{padding-left:16px;padding-right:16px}
+@media (max-width:899.9px){
+  .p-sub-h{padding:10px 12px}
+  .p-sub-h h3{font-size:14px}
+  .p-sub-b .mcard{padding-left:12px;padding-right:12px}
+}
 .tbl .att-group td{background:var(--brand-wash);border-bottom:1px solid var(--line);padding:0}
 .tbl .att-group:hover td{background:var(--brand-wash)}
 .tbl .att-group .att-group-h{padding:8px 10px}
@@ -1428,7 +1440,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-406';
+var CLIENT_BUILD = '20261126-407';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -4316,14 +4328,14 @@ function pendingBlock() {
   }).join('');
   var body = '';
   if (reports.length) {
-    body += '<div class="sec-title"><h2>异常上报</h2><span>' + reports.length + ' 条未完成</span></div>' +
-      (narrowMode ? rpCards : '<div class="tbl-wrap"><table class="tbl" style="table-layout:fixed">' +
+    body += '<div class="p-sub-h"><h3>异常上报</h3><span>' + reports.length + ' 条未完成</span></div>' +
+      (narrowMode ? '<div class="p-sub-b">' + rpCards + '</div>' : '<div class="tbl-wrap"><table class="tbl" style="table-layout:fixed">' +
         '<colgroup><col style="width:18%"><col style="width:14%"><col style="width:46%"><col style="width:12%"><col style="width:10%"></colgroup>' +
         '<thead><tr><th>提交人</th><th>时间</th><th>内容</th><th>状态</th><th>操作</th></tr></thead><tbody>' + rpRows + '</tbody></table></div>');
   }
   if (swaps.length) {
-    body += '<div class="sec-title"><h2>调班申请</h2><span>' + swaps.length + ' 条待审批</span></div>' +
-      (narrowMode ? swCards : '<div class="tbl-wrap"><table class="tbl" style="table-layout:fixed">' +
+    body += '<div class="p-sub-h"><h3>调班申请</h3><span>' + swaps.length + ' 条待审批</span></div>' +
+      (narrowMode ? '<div class="p-sub-b">' + swCards + '</div>' : '<div class="tbl-wrap"><table class="tbl" style="table-layout:fixed">' +
         '<colgroup><col style="width:12%"><col style="width:18%"><col style="width:38%"><col style="width:14%"><col style="width:18%"></colgroup>' +
         '<thead><tr><th>日期</th><th>申请人</th><th>事由</th><th>提交</th><th>操作</th></tr></thead><tbody>' + swRows + '</tbody></table></div>');
   }
