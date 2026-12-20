@@ -1440,7 +1440,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-408';
+var CLIENT_BUILD = '20261126-409';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -1736,7 +1736,7 @@ function meeting(id) {
   var m = (DB.meetings || []).filter(function (x) { return x.id === id; })[0] || null;
   return ensureMeetingExpected(m);
 }
-function weekOf(startISO) { return (DB.duty.weeks || []).filter(function (w) { return w.start === startISO; })[0] || null; }
+function weekOf(startISO) { return weeksAt(startISO).length ? weekView(startISO) : null; }
 function meetPhase(m) {
   // 按活动当天的时间点算：开始前=待开始，进行中=开始到结束之间，结束后=已结束；已归档一律算结束
   if (m && m.archived) return { label: '已结束', kind: 'ok' };
@@ -6114,7 +6114,9 @@ function attGather() {
         if (isStation) {
           c.stationDue++; if (ok) c.stationOk++;
           if (isLate) c.stationLate++; if (isAbsent) c.stationAbsent++;
-        } else if (pd === (m.dept || 'wenti')) {
+        } else {
+          // 部门会议统一记进「部门会议」列：即使应到人当天不属于这个部门（台长、换部门的人），
+          // 也不能只进合计/出勤率却不进任何一列，否则合计和出勤率对不上。
           c.deptDue++; if (ok) c.deptOk++;
           if (isLate) c.deptLate++; if (isAbsent) c.deptAbsent++;
         }
