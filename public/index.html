@@ -14,6 +14,8 @@
 <title>成员入口 · 电视台</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22%23163E6B%22%2F%3E%3Cg%20transform%3D%22translate%282.75%2C-1%29%20scale%280.25%29%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2218%22%20y%3D%2232%22%20width%3D%2252%22%20height%3D%2244%22%20rx%3D%226%22%2F%3E%3Cpath%20d%3D%22M70%2044.8%20L85%2040.6%20Q88%2039.8%2088%2042.8%20L88%2065.2%20Q88%2068.2%2085%2067.4%20L70%2063.2%22%2F%3E%3Cpath%20d%3D%22M38%2049.4%20Q38%2046%2040.95%2047.69%20L49.05%2052.31%20Q52%2054%2049.05%2055.69%20L40.95%2060.31%20Q38%2062%2038%2058.6%20Z%22%2F%3E%3Cpath%20d%3D%22M32%2076%20L24%20104%22%2F%3E%3Cpath%20d%3D%22M56%2076%20L64%20104%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <style>
+  /* G3 连续曲率圆角：全站圆角统一改成超椭圆（squircle）；不支持的浏览器自动退回普通圆角 */
+  *,*::before,*::after{corner-shape:squircle}
   :root{
     color-scheme:light dark;
     --paper:#fff; --brand:#163E6B; --brand-solid:#163E6B; --brand-d:#0B2A4C; --stamp:#C8342A;
@@ -50,7 +52,7 @@
     --c1:rgba(129,160,193,.72);--c2:rgba(114,172,160,.70);--c3:rgba(146,131,180,.68);
     --c4:rgba(188,147,103,.68);--c5:rgba(181,120,130,.66)}
   .login-aura i{position:absolute;display:block;left:0;top:0;width:var(--w,52vw);height:var(--h,52vh);opacity:.74;transform:translate3d(var(--x,0px),var(--y,0px),0) translate(-50%,-50%);transition:opacity 1s ease;will-change:transform}
-  .login-aura i::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at var(--cx,38%) var(--cy,38%),var(--c,var(--c1)),transparent 70%);filter:blur(30px)}
+  .login-aura i::before{content:"";position:absolute;inset:0;border-radius:50%;corner-shape:round;background:radial-gradient(circle at var(--cx,38%) var(--cy,38%),var(--c,var(--c1)),transparent 70%);filter:blur(30px)}
   .login-aura.aura-paused i::before{animation-play-state:paused}
   @keyframes auraA{
     0%{transform:scale(1.08,.94) rotate(0deg);border-radius:50% 50% 48% 52%/48% 52% 50% 50%}
@@ -196,7 +198,7 @@
   .poll-other-box input{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;font-size:15px}
   .poll-other-box input:focus{background:transparent;border-color:var(--brand);outline:none}
   .poll-nudge{display:inline-flex;align-items:center;gap:6px;margin-top:7px;padding:4px 8px;border:1px solid #C9DBEE;border-radius:8px;background:#F3F7FC;color:var(--brand);font-size:12px;line-height:1.4}
-  .poll-nudge i{display:block;width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 auto}
+  .poll-nudge i{display:block;width:5px;height:5px;border-radius:50%;corner-shape:round;background:currentColor;flex:0 0 auto}
   .poll-tip{font-size:12px;color:var(--ink3);line-height:1.6;margin:2px 0 10px}
   .poll-remain{white-space:nowrap}
   .poll-result{border-left:3px solid var(--brand);background:var(--brand-wash,#F3F7FC);padding:10px 12px;border-radius:8px;margin-bottom:12px}
@@ -302,14 +304,14 @@
   .mask.on{display:flex}
   html:has(.mask.on),body:has(.mask.on){overflow:hidden}
   .mask{overscroll-behavior:contain}
-  .spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(127,140,155,.38);border-top-color:currentColor;border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle}
+  .spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(127,140,155,.38);border-top-color:currentColor;border-radius:50%;corner-shape:round;animation:spin .8s linear infinite;vertical-align:middle}
   @keyframes spin{to{transform:rotate(360deg)}}
   .photo-view{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(8,12,16,.86)}
   .photo-view.on{display:flex}
   .photo-view img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;background:#000;box-shadow:0 18px 50px rgba(0,0,0,.45)}
   .photo-view .pv-load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center}
   .photo-view .pv-load .spinner{width:30px;height:30px;border-width:3px;border-color:rgba(255,255,255,.3);border-top-color:#fff}
-  .photo-view .pv-x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font-size:24px;line-height:1;cursor:pointer}
+  .photo-view .pv-x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;corner-shape:round;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font-size:24px;line-height:1;cursor:pointer}
   .photo-view .pv-x:active{background:rgba(255,255,255,.28)}
   .sheetbox{background:#fff;width:100%;max-width:560px;padding:20px 18px 22px;border-radius:12px;max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);overflow-y:auto;-webkit-overflow-scrolling:touch}
   .sheetbox h3{font-size:16px;margin:0 0 12px}
@@ -378,7 +380,7 @@
   .scan-box{width:min(100%,420px)}
   .scan-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
   .scan-head h3{font-size:18px;line-height:1.4;font-weight:600;margin:0;color:#fff}
-  .scan-x{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.36);background:transparent;color:#fff;
+  .scan-x{width:40px;height:40px;border-radius:50%;corner-shape:round;border:1px solid rgba(255,255,255,.36);background:transparent;color:#fff;
     font-size:20px;line-height:1;cursor:pointer;flex:0 0 auto}
   .scan-x:active{background:rgba(255,255,255,.14)}
   .scan-stage{position:relative;aspect-ratio:1/1;background:#000;border:1px solid rgba(255,255,255,.2);border-radius:20px;overflow:hidden}
@@ -394,7 +396,7 @@
     background:#fff;border:1px solid #CADFD0;border-radius:20px;box-shadow:0 16px 48px rgba(16,24,40,.18);
     padding:22px 20px 20px;text-align:center;pointer-events:none;opacity:1;transition:opacity .25s ease}
   .scan-result.hide{opacity:0}
-  .scan-result-ico{width:44px;height:44px;margin:0 auto 10px;border-radius:50%;background:#EAF5EC;color:#1F7A5C;
+  .scan-result-ico{width:44px;height:44px;margin:0 auto 10px;border-radius:50%;corner-shape:round;background:#EAF5EC;color:#1F7A5C;
     display:flex;align-items:center;justify-content:center}
   .scan-result-ico svg{width:22px;height:22px}
   .scan-result-t{font-size:18px;font-weight:600;line-height:1.35;color:var(--ink)}
@@ -742,7 +744,7 @@
 <script>
 (function () {
   var KEY = 'wtb_member_v1';
-  var CLIENT_BUILD = '20261126-404';
+  var CLIENT_BUILD = '20261126-405';
   var RELOAD_KEY = 'wtb_member_reload_v1';
   var reloading = false;
   var app = document.getElementById('app');
@@ -2344,7 +2346,7 @@
     veil.id = 'xqd-guide-veil';
     veil.style.cssText = 'position:fixed;inset:0;z-index:2147483645;background:rgba(14,22,33,.42);opacity:0;transition:opacity .18s ease;pointer-events:none;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)';
     var spin = document.createElement('div');
-    spin.style.cssText = 'position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid rgba(255,255,255,.22);border-top-color:#4fd1c5;animation:xqd-guide-spin .9s linear infinite';
+    spin.style.cssText = 'position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;corner-shape:round;border:2px solid rgba(255,255,255,.22);border-top-color:#4fd1c5;animation:xqd-guide-spin .9s linear infinite';
     veil.appendChild(spin);
     var st = document.createElement('style');
     st.textContent = '@keyframes xqd-guide-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion: reduce){#xqd-guide-veil *{animation:none}}';

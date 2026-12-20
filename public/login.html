@@ -15,6 +15,8 @@
 <link rel="privacy-policy" href="/privacy">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22%23163E6B%22%2F%3E%3Cg%20transform%3D%22translate%282.75%2C-1%29%20scale%280.25%29%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2218%22%20y%3D%2232%22%20width%3D%2252%22%20height%3D%2244%22%20rx%3D%226%22%2F%3E%3Cpath%20d%3D%22M70%2044.8%20L85%2040.6%20Q88%2039.8%2088%2042.8%20L88%2065.2%20Q88%2068.2%2085%2067.4%20L70%2063.2%22%2F%3E%3Cpath%20d%3D%22M38%2049.4%20Q38%2046%2040.95%2047.69%20L49.05%2052.31%20Q52%2054%2049.05%2055.69%20L40.95%2060.31%20Q38%2062%2038%2058.6%20Z%22%2F%3E%3Cpath%20d%3D%22M32%2076%20L24%20104%22%2F%3E%3Cpath%20d%3D%22M56%2076%20L64%20104%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <style>
+  /* G3 连续曲率圆角：全站圆角统一改成超椭圆（squircle）；不支持的浏览器自动退回普通圆角 */
+  *,*::before,*::after{corner-shape:squircle}
 :root{
   color-scheme:light dark;
   --bg:#EDF2F6; --card:#FFFFFF; --ink:#14202E; --ink2:#57657A; --ink3:#8B96A8;
@@ -367,15 +369,16 @@ input:focus,select:focus{border-color:#BFD3CD;background:#fff}
       for (var x = xa; x <= xb; x++){
         var cx = (x + 0.5) * CELL;
         if (cx < leftX || cx > rightX) continue;
-        // 上下两段圆角：只有"两个圆角之间的直边"才是实心；圆弧以外那一小块挖空
+        // 上下两段圆角：只有"两个圆角之间的直边"才是实心；圆角外那一小块挖空
+        // 页面圆角是 G3 超椭圆（corner-shape:squircle 即 |dx|^4 + |dy|^4 ≤ R^4），判据跟 CSS 保持一致
         if (R > 0.5 && (cy < topY + R || cy > botY - R)){
           if (cx > cornerL && cx < cornerR){
             /* 中间直边，实心 */
           } else {
             var ccx = (cx <= cornerL) ? cornerL : cornerR;
             var ccy = (cy < topY + R) ? (topY + R) : (botY - R);
-            var dx = cx - ccx, dy = cy - ccy;
-            if (dx * dx + dy * dy > (R + PAD) * (R + PAD)) continue;
+            var dx = Math.abs(cx - ccx), dy = Math.abs(cy - ccy), RP = R + PAD;
+            if (dx * dx * dx * dx + dy * dy * dy * dy > RP * RP * RP * RP) continue;
           }
         }
         if (ghost[off + x]) continue;          // 卸沙通道：这一格留给正在穿过的沙

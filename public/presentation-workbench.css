@@ -21,7 +21,7 @@ html[data-presentation] .nav .on { background: #26567a; color: #fff; }
 html[data-presentation] .ph h1 { font-size: 30px; font-weight: 750; }
 html[data-presentation] .panel { border-radius: 14px; box-shadow: 0 4px 12px #1c46600e; }
 html[data-presentation] .presentation-ripple {
-  position: fixed; z-index: 2147483647; width: 94px; height: 94px; border-radius: 50%;
+  position: fixed; z-index: 2147483647; width: 94px; height: 94px; border-radius: 50%; corner-shape: round;
   pointer-events: none; border: 4px solid #009599; background: #38d9d124;
   box-shadow: 0 0 0 2px #fff, inset 0 0 0 2px #fff8;
 }
