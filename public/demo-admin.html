@@ -1440,7 +1440,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-407';
+var CLIENT_BUILD = '20261126-408';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -6122,9 +6122,15 @@ function attGather() {
     });
   });
   // 值日次数：轮值表里排到本人、日期落在本期内且已经过去的班次（按当天所在部门归档）
+  // 周记录上的 dept 是历史遗留字段（现在统一是 station），不能拿它和部门筛选比较：
+  // 否则按部门查看出勤统计时，值日次数会全部变成 0。部门归属只看值班人当天所在部门；
+  // 同一周残留多条旧记录时按 weekView 合成一张再算，避免重复计数。
   var today = todayISO();
-  ((DB.duty && DB.duty.weeks) || []).forEach(function (w) {
-    if (want && (w.dept || 'wenti') !== want) return;
+  var seenWkStart = {};
+  ((DB.duty && DB.duty.weeks) || []).forEach(function (rawW) {
+    if (!rawW || !rawW.start || seenWkStart[rawW.start]) return;
+    seenWkStart[rawW.start] = 1;
+    var w = weekView(rawW.start);
     (w.shifts || []).forEach(function (s) {
       if (!s || !s.personId) return;
       if (!s.date || s.date < r.start || s.date > r.end) return;
