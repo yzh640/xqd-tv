@@ -421,6 +421,10 @@ textarea.inp{height:auto;min-height:82px;padding:8px 10px;line-height:1.6;resize
 .ho-photos button{display:block;width:74px;height:74px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);padding:0;cursor:zoom-in}
 .ho-photos img{display:block;width:100%;height:100%;object-fit:cover}
 .hintline{font-size:12px;color:var(--ink3);line-height:1.5}
+/* ===== 统一注释：ⓘ 提示气泡，默认隐藏，点击或悬浮展开 ===== */
+.tipi{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin:0 0 0 4px;padding:0;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--ink3);font:700 12px/1 Georgia,serif;font-style:italic;vertical-align:middle;cursor:pointer;flex:0 0 auto}
+.tipi:hover,.tipi:focus-visible{color:var(--brand);border-color:var(--brand)}
+.ui-tip{position:fixed;z-index:200;max-width:min(260px,calc(100vw - 24px));padding:8px 10px;border-radius:16px;background:#0B2A4C;color:#F4F8FD;font-size:12px;font-weight:400;line-height:1.55;text-align:left;box-shadow:0 8px 24px rgba(16,24,40,.24);pointer-events:none}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
 .seg button{border:0;background:none;padding:6px 11px;font-size:14px;cursor:pointer;color:var(--ink2)}
 .seg button.on{background:var(--brand);color:#fff}
@@ -1272,7 +1276,7 @@ window.XQD_DEMO_STATE = window.XQD_DEMO.db();
       <option value="jx">电视台 / 影像部</option>
     </select>
     <div class="q"><span class="req">*</span>2.部门口令</div>
-    <input id="adk" type="password" autocomplete="current-password" placeholder="填部门口令">
+    <input id="adk" type="password" autocomplete="current-password" placeholder="请输入部门口令">
     <button class="submit" onclick="if(window.tryUnlock)tryUnlock()">进入</button>
     <div id="chk" class="sub2"></div>
     <div style="text-align:center;margin-top:16px">
@@ -1342,6 +1346,9 @@ function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
   });
+}
+function tip(text) {
+  return '<button type="button" class="tipi" data-tip="' + esc(text) + '" aria-label="说明">i</button>';
 }
 function uid(p) { return (p || 'i') + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 6); }
 function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -1440,7 +1447,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-413';
+var CLIENT_BUILD = '20261126-414';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -2019,8 +2026,7 @@ function setScope(id) {
 }
 function openScope() {
   if (!ADMIN) { unlockScreen('先输入管理员口令'); return; }
-  modal('选择视图',
-    '<div class="hintline">全台：发全台大会与拍摄任务、管全台人员；部门：只管本部门的活动与人员。</div>' +
+  modal('选择视图' + tip('全台：发全台大会与拍摄任务、管全台人员；部门：只管本部门的活动与人员。'),
     '<div class="scope-pick">' + DEPTS.map(function (d) {
       return '<button class="scope-opt' + (d.id === SCOPE ? ' on' : '') + '" onclick="setScope(\'' + d.id + '\')">' +
         '<b>' + esc(deptName(d.id)) + '</b><span>' + (d.id === 'station' ? '全台大会 · 拍摄任务 · 全台人员' : '本部门的活动与人员') +
@@ -2149,7 +2155,7 @@ function render() {
   else if (v === 'inbox') html = viewInbox();
   else if (v === 'admin') html = viewAdmin();
   else if (v === 'att') html = viewAttendance();
-  else html = '<div class="empty">页面不存在。<br><a href="#/home">回到总览</a></div>';
+  else html = '<div class="empty">页面不存在 <a href="#/home">回到总览</a></div>';
   if (COLD_VIEW) html = coldBanner() + html;
   app.innerHTML = html;
   if (v === 'att') renderAttendance();
@@ -2254,8 +2260,7 @@ function showAdminExpiryModal() {
   var mask = document.getElementById('mask');
   mask.innerHTML = '<div class="modal" role="dialog" aria-modal="true">' +
     '<div class="modal-h"><h3>登录已满一天</h3></div>' +
-    '<div class="modal-b"><div class="hintline">登录已持续 1 天，<b id="expCount">10</b> 秒后将退出，需要重新输入口令。</div>' +
-    '<div class="hintline" style="margin-top:8px">点击「继续工作」可再延长 1 天。</div></div>' +
+    '<div class="modal-b"><div class="hintline">登录已持续 1 天，<b id="expCount">10</b> 秒后将退出，需要重新输入口令。</div></div>' +
     '<div class="modal-f"><button class="btn btn--primary" id="expBtn" onclick="extendAdminSession()">继续工作</button></div></div>';
   mask.classList.add('on');
   document.body.classList.add('modal-open');
@@ -2349,7 +2354,7 @@ function renderAdminSessions(j) {
     return String(b.at || '').localeCompare(String(a.at || ''));
   });
   if (!list.length) {
-    box.innerHTML = '<div class="hintline">没有可显示的登录设备。</div>';
+    box.innerHTML = '<div class="empty">暂无登录设备</div>';
     return;
   }
   var online = Number(j.online);
@@ -2491,7 +2496,7 @@ function viewHome() {
       (canOperate ? '<div class="acts">' + dutyStateChip(it.wk, it.s) +
         '<button class="btn btn--sm btn--primary" onclick="openHandover(\'' + it.s.id + '\')">值日确认</button>' +
       '</div>' : '') + '</div>';
-  }).join('') : '<div class="hintline">今天无人值班</div>';
+  }).join('') : '<div class="empty">今日暂无值班</div>';
 
   var weekCells = weekDates(mondayOf(today)).map(function (d) {
     var names = [];
@@ -2562,8 +2567,7 @@ function viewMeetings() {
   var want = PEEK || SCOPE;
   var scopeLabel = want === 'station' ? '全台' : deptName(want);
   var readOnlyDept = !!(PEEK && PEEK !== SCOPE);
-  var emptyHint = readOnlyDept ? '前往各分部门新建' : '点右上角新建第一场会';
-  var list = (DB.meetings || []).filter(function (m) {
+    var list = (DB.meetings || []).filter(function (m) {
     var d = m.dept || 'wenti';
     if (PEEK && PEEK !== 'station') return d === PEEK;          // 全台视图下点部门标签：只看那个部门
     if (want === 'station') return d === 'station';
@@ -2590,10 +2594,10 @@ function viewMeetings() {
   }
 
   var topBox = active.length ? meetSection('进行中与未来活动', active)
-    : (ended.length ? '<div class="sec-title" style="margin-top:18px"><h2>进行中与未来活动</h2><span>0 场</span></div><div class="panel"><div class="panel-b"><div class="hintline">现在没有进行中或待开始的活动。</div></div></div>' : '');
+    : (ended.length ? '<div class="sec-title" style="margin-top:18px"><h2>进行中与未来活动</h2><span>0 场</span></div><div class="panel"><div class="panel-b"><div class="empty">暂无进行中或待开始的活动</div></div></div>' : '');
   var endedBox = ended.length ? meetSection('已结束的活动', ended) : '';
   var listBox = topBox + endedBox ||
-    '<div class="panel"><div class="panel-b"><div class="hintline">还没有活动，' + emptyHint + '。</div></div></div>';
+    '<div class="panel"><div class="panel-b"><div class="empty">暂无活动</div></div></div>';
 
   // 计数按实际显示的条数算：进行中/待开始不分学年，已结束只算本机学年。
   var shownN = active.length + ended.length;
@@ -2640,7 +2644,7 @@ function projRowHTML(p, i) {
     '<div class="field"><label>结束</label><input class="inp pr-end" type="time" value="' + esc(p.end) + '"></div>' +
     '<div class="field"><label>地点</label><input class="inp pr-place" value="' + esc(p.place) + '" placeholder="如：W606"></div></div>' +
     '<div class="field" style="margin-top:9px"><div class="check-all-bar">' +
-    '<label>指定人员<span class="hintline" style="display:inline;margin-left:6px;font-weight:400">——可先指定人员——剩余名额供自由报名</span></label>' +
+    '<label>指定人员' + tip('可先指定人员，剩余名额供自由报名') + '</label>' +
     '<label class="check-all"><input type="checkbox" id="pr-all-' + i + '"' + (allOn ? ' checked' : '') +
     ' onchange="toggleChecks(\'#proj-row-' + i + ' .pr-p\',this.checked)"> 全选 / 取消全选</label></div>' +
     '<div class="checkline boxed">' + ppl + '</div></div>' +
@@ -2846,7 +2850,7 @@ function openNewMeeting() {
     <div class="hintline" id="nm-spanhint" hidden style="margin-top:6px"></div>
     <div id="nm-poll-wrap" hidden style="margin-top:11px">
       <div class="field">
-        <div class="poll-head"><label>投票选项</label><button type="button" class="btn--link" onclick="addPollOption()">＋ 添加时间段</button></div>
+        <div class="poll-head"><label>投票选项${tip('成员可多选时间段。持续时间结束或所有参与人都已投票时，取票数最多的时间；同票时选较早的时间。')}</label><button type="button" class="btn--link" onclick="addPollOption()">＋ 添加时间段</button></div>
         <div id="nm-poll-options"></div>
       </div>
       <div class="field" style="margin-top:10px"><label>投票持续</label>
@@ -2856,7 +2860,6 @@ function openNewMeeting() {
           <div class="field"><label for="nm-poll-minutes">分钟</label><input class="inp" id="nm-poll-minutes" type="number" inputmode="numeric" min="0" max="59" value="0"></div>
         </div>
       </div>
-      <div class="hintline">成员可多选时间段。持续时间结束或所有参与人都已投票时，取票数最多的时间。同票时选较早的时间。</div>
     </div>
     <div class="frow" style="margin-top:11px">
       <div class="field"><label for="nm-host">主持人</label><select class="inp" id="nm-host">${peopleOptions(defHost, true, '', SCOPE === 'station' ? '' : SCOPE)}</select></div>
@@ -2864,7 +2867,7 @@ function openNewMeeting() {
     </div>
     <div class="field" style="margin-top:11px" id="nm-att-wrap">
       <div class="check-all-bar">
-        <label>应到人员（取消勾选即为本次不参加）</label>
+        <label>应到人员${tip('取消勾选即为本次不参加')}</label>
         <label class="check-all"><input type="checkbox" id="nm-all"${allChecked ? ' checked' : ''} onchange="toggleChecks('.nm-att',this.checked)"> 全选 / 取消全选</label>
       </div>
       <div class="checkline boxed">
@@ -3055,7 +3058,7 @@ function setMeetTab(t) { meetTab = t; render(); }
 
 function viewMeeting(id) {
   var m = meeting(id);
-  if (!m) return '<div class="empty"><b>找不到这场活动</b>可能已被删除。<br><a href="#/meetings">返回活动列表</a></div>';
+  if (!m) return '<div class="empty">找不到这场活动 <a href="#/meetings">返回活动列表</a></div>';
   if (!canEditMeeting(m)) return viewMeetingRO(m);
   var st = meetStats(m);
   var tabs = [['sign', '签到与二维码'], ['min', '活动相关信息']];
@@ -3140,7 +3143,7 @@ function viewMeetingRO(m) {
       var state = att === 'present' || att === 'late' ? ' 已到' : att === 'leave' ? ' 请假' : (roEnded ? ' 未到' : '');
       var roCls = (roEnded && att === 'absent') ? 'chip chip--warn' : 'chip';
       return '<span class="' + roCls + '">' + pName(id) + pTags(id) + state + '</span>';
-    }).join('') || '<span class="hintline">没有应到名单</span>'}</div>
+    }).join('') || '<span class="hintline">暂无应到名单</span>'}</div>
   </div></div></div>
   ${roLeaveBlock}`;
 }
@@ -3174,10 +3177,10 @@ function projectPanel(m) {
       '<div class="tags" style="margin-top:8px">' + whoChips + '</div>' + addBox +
       '</div>';
   }).join('');
-  var addBtn = lock ? '' : '<div style="margin-top:4px"><button class="btn btn--sm" onclick="openAddProj(\'' + m.id + '\')">＋ 添加项目</button></div>';
+  var addBtn = lock ? '' : '<div style="margin-top:4px"><button class="btn btn--sm" onclick="openAddProj(\'' + m.id + '\')">＋ 添加项目</button>' + tip('指定的人占名额，剩下的名额由成员自己报名') + '</div>';
   return `
-  <div class="note">${lock ? '已归档 · 不能改名单' : '指定的人占名额，剩下的名额由成员自己报名'}</div>
-  <div class="panel"><div class="panel-b">${cards || '<div class="hintline">这个活动没有项目</div>'}${addBtn}</div></div>`;
+  ${lock ? '<div class="note">已归档 · 不能改名单</div>' : ''}
+  <div class="panel"><div class="panel-b">${cards || '<div class="empty">暂无项目</div>'}${addBtn}</div></div>`;
 }
 
 function pVoteIds(v) {
@@ -3234,7 +3237,7 @@ function pollVoterIds(m) {
 
 function pollPanel(m, canEdit) {
   var p = m.schedulePoll;
-  if (!p) return '<div class="empty"><b>这个活动没有时间投票</b></div>';
+  if (!p) return '<div class="empty">暂无时间投票</div>';
   var voters = pollVoterIds(m);
   var tally = {};
   (p.options || []).forEach(function (o) { tally[o.id] = 0; });
@@ -3280,11 +3283,10 @@ function pollPanel(m, canEdit) {
       '<div class="poll-names">' + otherVotes.join('；') + '</div></div>'
     : '';
   var waiting = !open && !p.result;
-  var waitHtml = waiting ? '<div class="panel"><div class="panel-h"><h3>等待确认时间</h3><span class="hint">' +
-    (otherVotes.length ? '「其他」' + otherVotes.length + ' 人' : '没有具体时间段得票') +
-    '</span></div><div class="panel-b"><div class="hintline">' +
-    (otherVotes.length ? '「其他」是自由填写，无法自动折算成时间。' : '没有具体时间段获得票数。') +
-    '请到「活动相关信息」里手动填写最终时间。</div></div></div>' : '';
+  var waitHtml = waiting ? '<div class="panel"><div class="panel-h"><h3>等待确认时间' +
+    tip((otherVotes.length ? '「其他」是自由填写，无法自动折算成时间。' : '没有具体时间段获得票数。') + '请到「活动相关信息」里手动填写最终时间。') +
+    '</h3><span class="hint">' + (otherVotes.length ? '「其他」' + otherVotes.length + ' 人' : '暂无有效票数') + '</span></div>' +
+    (canEdit ? '<div class="panel-b"><button class="btn btn--sm" onclick="setMeetTab(\'min\')">去填写时间</button></div>' : '') + '</div>' : '';
   var comments = voters.map(function (id) {
     var v = (p.votes || {})[id];
     if (!v || !v.comment) return '';
@@ -3296,17 +3298,17 @@ function pollPanel(m, canEdit) {
     ${endAction}
   </div>
   ${waitHtml}
-  ${p.result ? '<div class="panel"><div class="panel-h"><h3>' + (manualAdjusted ? '当前活动时间' : '已确认时间') + '</h3><span class="hint">' + (manualAdjusted ? '投票结束后由管理员手动调整' : '按票数最多；票数相同取较早') + '</span></div><div class="panel-b"><b style="font-size:18px">' + esc(finalText) + '</b></div></div>' : ''}
+  ${p.result ? '<div class="panel"><div class="panel-h"><h3>' + (manualAdjusted ? '当前活动时间' : '已确认时间') + tip(manualAdjusted ? '投票结束后由管理员手动调整' : '按票数最多；票数相同取较早') + '</h3></div><div class="panel-b"><b style="font-size:18px">' + esc(finalText) + '</b></div></div>' : ''}
   <div class="panel">
     <div class="panel-h"><h3>选项票数</h3><span class="hint">可多选 · 已投 ${voted}/${voters.length} 人</span></div>
-    <div class="panel-b">${options || '<div class="hintline">没有投票选项</div>'}${otherHtml}</div>
+    <div class="panel-b">${options || '<div class="empty">暂无投票选项</div>'}${otherHtml}</div>
   </div>
   <div class="cols2">
     <div class="panel"><div class="panel-h"><h3>还没投</h3><span class="hint">${notVoted.length} 人</span></div><div class="panel-b">
-      ${notVoted.length ? notVoted.map(function (id) { return '<span class="chip">' + pName(id) + pTags(id) + '</span>'; }).join(' ') : '<div class="hintline">— 全部投完</div>'}
+      ${notVoted.length ? notVoted.map(function (id) { return '<span class="chip">' + pName(id) + pTags(id) + '</span>'; }).join(' ') : '<div class="hintline">全部投完</div>'}
     </div></div>
     <div class="panel"><div class="panel-h"><h3>其他想说的</h3><span class="hint">${voters.filter(function (id) { return (p.votes || {})[id] && p.votes[id].comment; }).length} 条</span></div><div class="panel-b">
-      ${comments || '<div class="hintline">— 还没有留言</div>'}
+      ${comments || '<div class="empty">暂无留言</div>'}
     </div></div>
   </div>`;
 }
@@ -3370,7 +3372,7 @@ function openAddProj(mid) {
   var ppl = free.length ? free.map(function (p) {
     return '<label><input type="checkbox" class="ap-p" value="' + p.id + '" onchange="syncCheckAll(\'.ap-p\',\'ap-all\')"> ' +
       esc(p.name) + '（' + esc(p.role || '干事') + '）</label>';
-  }).join('') : '<div class="hintline">这个活动的人都排满了，新项目只能留给成员自己报名</div>';
+  }).join('') : '<div class="empty">暂无更多可指定人员</div>';
   var body = `
     <div class="field"><label for="ap-name">任务名称</label>
       <input class="inp" id="ap-name" placeholder="如：主机位拍摄"></div>
@@ -3390,7 +3392,7 @@ function openAddProj(mid) {
       <input class="inp" id="ap-place" placeholder="如：田径场"></div>
     <div class="field" style="margin-top:9px">
       <div class="check-all-bar">
-        <label>指定人员</label>
+        <label>指定人员${tip('可先指定人员，剩余名额供自由报名')}</label>
         <label class="check-all"><input type="checkbox" id="ap-all" onchange="toggleChecks('.ap-p',this.checked)"> 全选 / 取消全选</label>
       </div>
       <div class="checkline boxed">${ppl}</div></div>`;
@@ -3450,7 +3452,7 @@ function openEditProj(mid, pid) {
     <div class="field"><label for="ep-name">任务名称</label>
       <input class="inp" id="ep-name" value="${esc(p.name)}"></div>
     <div class="frow" style="margin-top:9px">
-      <div class="field"><label for="ep-need">需要人数</label>
+      <div class="field"><label for="ep-need">需要人数${tip('已经在这个项目里的 ' + taken + ' 人不受影响')}</label>
         <input class="inp" id="ep-need" type="number" min="${taken || 1}" max="30" value="${p.need}"></div>
     </div>
     <div class="frow--3" style="margin-top:9px">
@@ -3463,7 +3465,7 @@ function openEditProj(mid, pid) {
     </div>
     <div class="field" style="margin-top:9px"><label for="ep-place">项目地点</label>
       <input class="inp" id="ep-place" placeholder="如：田径场" value="${esc(p.place || '')}"></div>
-    <div class="hintline" style="margin-top:8px">已经在这个项目里的 ${taken} 人不受影响。</div>`;
+`;
   modal('编辑项目', body,
     '<button class="btn" onclick="closeModal()">取消</button>' +
     '<button class="btn btn--primary" onclick="saveEditProj(\'' + m.id + '\',\'' + p.id + '\')">保存</button>');
@@ -3662,11 +3664,11 @@ function signPanel(m, st) {
 
   <div class="sec-title"><h2>到场名单</h2><span>${st.present} / ${st.total} 已到</span></div>
   <div class="panel"><div class="panel-b ${narrowMode ? '' : 'tight'}" style="padding:0">
-    ${narrowMode ? (rows || '<div class="hintline" style="padding:12px">这场活动没有应到人员</div>')
+    ${narrowMode ? (rows || '<div class="empty">暂无应到人员</div>')
       : `<div class="tbl-wrap"><table class="tbl">
     <colgroup><col style="width:30%"><col style="width:16%"><col style="width:24%"><col style="width:30%"></colgroup>
     <thead><tr><th>姓名</th><th>年级／组别</th><th>签到状态</th><th>签到时间</th></tr></thead>
-    <tbody>${rows || '<tr><td colspan="4" class="empty"><b>这场活动没有应到人员</b>在纪要页补上名单</td></tr>'}</tbody>
+    <tbody>${rows || '<tr><td colspan="4" class="empty">暂无应到人员</td></tr>'}</tbody>
   </table></div>`}
   </div></div>`;
 }
@@ -3696,11 +3698,10 @@ function askAdminLeave(mid, pid) {
   var p = person(pid);
   if (!m || !p) return;
   var cur = (m.leaves || {})[pid];
-  modal('补记请假 · ' + esc(p.name),
+  modal('补记请假 · ' + esc(p.name) + tip('管理员补记不受「活动开始 5 分钟」限制，但必须填写理由，并会记入操作日志。'),
     '<div class="field"><label for="admin-leave-reason">请假理由</label>' +
-      '<textarea class="inp" id="admin-leave-reason" maxlength="300" style="width:100%;min-height:84px" placeholder="写清原因，提交后会显示在签到表和请假申请里">' +
-      esc((cur && cur.reason) || '') + '</textarea></div>' +
-      '<div class="hintline" style="margin-top:8px">管理员补记不受「活动开始 5 分钟」限制，但必须填写理由，并会记入操作日志。</div>',
+      '<textarea class="inp" id="admin-leave-reason" maxlength="300" style="width:100%;min-height:84px" placeholder="请输入请假理由">' +
+      esc((cur && cur.reason) || '') + '</textarea></div>',
     '<button class="btn" onclick="closeModal()">取消</button>' +
     '<button class="btn btn--primary" onclick="saveAdminLeave(\'' + m.id + '\',\'' + pid + '\')">确认请假</button>');
 }
@@ -3767,7 +3768,7 @@ function minutesPanel(m, st) {
       <b style="font-size:14px">${i + 1}. ${esc(a.topic)}</b>
       <span style="white-space:nowrap">
         ${lock ? '' : '<button class="btn--link" onclick="editAgenda(\'' + m.id + '\',\'' + a.id + '\')">编辑</button><button class="btn--link" onclick="delAgenda(\'' + m.id + '\',\'' + a.id + '\')">删除</button>'}</span></div>
-      <div class="hintline" style="margin-top:2px">${esc(a.points).replace(/\n/g, '<br>') || '<span class="muted">（还没写要点）</span>'}</div></li>`;
+      <div class="hintline" style="margin-top:2px">${esc(a.points).replace(/\n/g, '<br>') || '<span class="muted">暂无要点</span>'}</div></li>`;
   }).join('');
   var decs = (m.decisions || []).map(function (d, i) {
     return `<li><span class="idx">${pad2(i + 1)}</span><span style="flex:1">${esc(d.text)}</span>
@@ -3791,18 +3792,17 @@ function minutesPanel(m, st) {
         </select></div>
       </div>
       <div class="nm-base nm-base--4" style="margin-top:11px">
-        <div class="field"><label for="mi-date">日期</label><input class="inp" id="mi-date" type="date" value="${shownDate}"${disTime} onchange="syncSpanHint('mi')"></div>
+        <div class="field"><label for="mi-date">日期${m.schedulePoll ? tip(pollTimeLocked(m) ? '时间由「时间投票」决定，投票结束后可手动调整。' : '投票已结束，可按实际需要调整时间。') : ''}</label><input class="inp" id="mi-date" type="date" value="${shownDate}"${disTime} onchange="syncSpanHint('mi')"></div>
         <div class="field"><label for="mi-start">开始</label><input class="inp" id="mi-start" type="time" value="${shownStart}"${disTime} onchange="syncSpanHint('mi')"></div>
         <div class="field"><label for="mi-end">结束</label><input class="inp" id="mi-end" type="time" value="${shownEnd}"${disTime} onchange="syncSpanHint('mi')"></div>
         <div class="field"><label for="mi-place">地点</label><input class="inp" id="mi-place" value="${esc(m.place)}"${dis}></div>
       </div>
       <div class="hintline" id="mi-spanhint"${spanNd ? '' : ' hidden'} style="margin-top:6px">${spanNd ? '结束时间早于开始时间，结束时间按次日 ' + esc(spanNd.slice(5)) + '（' + esc(dayCN(spanNd)) + '）' + esc(m.end) + ' 计算，开始时间仍在 ' + esc(m.date.slice(5)) + '。' : ''}</div>
-      ${m.schedulePoll ? '<div class="hintline" style="margin-top:6px">' + (pollTimeLocked(m) ? '时间由「时间投票」决定，投票结束后可手动调整。' : '投票已结束，可按实际需要调整时间。') + '</div>' : ''}
       <div class="frow" style="margin-top:11px">
         <div class="field"><label for="mi-host">主持人</label><select class="inp" id="mi-host"${dis}>${peopleOptions(m.host)}</select></div>
         <div class="field"><label for="mi-rec">记录人</label><select class="inp" id="mi-rec"${dis}>${peopleOptions(m.recorder)}</select></div>
       </div>
-      ${lock ? '<div class="hintline">已归档，取消归档后可修改</div>' : `<div class="codebar" style="margin-top:12px">
+      ${lock ? '' : `<div class="codebar" style="margin-top:12px">
         <button class="btn btn--primary" onclick="saveMeetInfo('${m.id}')">保存活动信息</button>
         <button class="btn btn--ghost" onclick="editExpected('${m.id}')">调整应到名单</button>
       </div>`}
@@ -3814,12 +3814,12 @@ function minutesPanel(m, st) {
       <div class="sec-title"><h2>讨论事项</h2><span>${(m.agenda || []).length} 条</span>
         ${lock ? '' : '<button class="btn btn--sm" style="margin-left:auto" onclick="editAgenda(\'' + m.id + '\',\'\')">添加事项</button>'}</div>
       <div class="panel"><div class="panel-b">${items ? '<ul class="list-flat">' + items + '</ul>' :
-        '<div class="hintline">—</div>'}</div></div>
+        '<div class="empty">暂无讨论事项</div>'}</div></div>
 
       <div class="sec-title"><h2>形成的决定</h2><span>${(m.decisions || []).length} 条</span>
         ${lock ? '' : '<button class="btn btn--sm" style="margin-left:auto" onclick="editDecision(\'' + m.id + '\',\'\')">添加决定</button>'}</div>
       <div class="panel"><div class="panel-b">${decs ? '<ul class="list-flat">' + decs + '</ul>' :
-        '<div class="hintline">—</div>'}</div></div>
+        '<div class="empty">暂无决定</div>'}</div></div>
     </div>
     <div>
       <div class="panel">
@@ -4202,13 +4202,13 @@ function dutyBlock(start, today, narrowMode) {
   var table = narrowMode ? rows : `<div class="tbl-wrap"><table class="tbl duty-tbl">
     <colgroup>${showOps ? '<col style="width:16%"><col style="width:38%"><col style="width:18%"><col style="width:28%">' : '<col style="width:22%"><col style="width:78%">'}</colgroup>
     <thead><tr><th>日期</th><th>值班人</th>${showOps ? '<th>值日</th><th>操作</th>' : ''}</tr></thead>
-    <tbody>${rows || `<tr><td colspan="${showOps ? 4 : 2}" class="empty">本周还没有排班，从上面的日期里选人即可。</td></tr>`}</tbody>
+    <tbody>${rows || `<tr><td colspan="${showOps ? 4 : 2}" class="empty">暂无排班</td></tr>`}</tbody>
   </table></div>`;
 
   return {
     panel: `<div class="panel"><div class="panel-b" style="padding:0">${table}</div></div>`,
     extras: `<div class="sec-title"><h2>调班申请</h2><span>${(wk.swaps || []).length}</span></div>
-        <div class="panel"><div class="panel-b">${swaps ? '<ul class="list-flat">' + swaps + '</ul>' : '<div class="hintline">—</div>'}</div></div>`,
+        <div class="panel"><div class="panel-b">${swaps ? '<ul class="list-flat">' + swaps + '</ul>' : '<div class="empty">暂无调班申请</div>'}</div></div>`,
     count: filled
   };
 }
@@ -4422,9 +4422,9 @@ function openHandover(shiftId) {
   var res = dutyResult(wk, s);
   var memberBox = dm
     ? '<div class="note" style="margin-bottom:12px"><b>' + (dm.confirmed ? '已二次确认' : '成员已报告完成值日') + '</b>' + (dm.at ? '（' + esc(dm.at) + '）' : '') + '<br>' +
-      (dm.text ? esc(dm.text) : '（成员未填写文字说明）') +
+      (dm.text ? esc(dm.text) : '（暂无说明）') +
       (dm.confirmed && dm.reply ? '<br>反馈：' + esc(dm.reply) : '') + '</div>'
-    : '<div class="hintline" style="margin-bottom:12px">成员还没有提交值日记录；仍可根据签到表现场确认。</div>';
+    : '<div class="empty">暂无值日记录</div>';
   var photoBox = '<div class="field" style="margin-top:12px"><label>现场照片</label><div id="ho-photos" class="ho-photos"><div class="hintline"><span class="spinner"></span> 加载中…</div></div></div>';
   modal('值日确认 · ' + md(s.date) + ' ' + dayCN(s.date), `
     ${memberBox}
@@ -4435,7 +4435,7 @@ function openHandover(shiftId) {
         <label class="ho-opt${res === 'miss' ? ' on' : ''}"><input type="radio" class="ho-item" name="ho-result" value="miss"${res === 'miss' ? ' checked' : ''}> 未值日</label>
       </div>
     </div>
-    <div class="field" style="margin-top:12px"><label for="ho-reply">文字反馈（可留空）</label>
+    <div class="field" style="margin-top:12px"><label for="ho-reply">文字反馈（选填）</label>
       <textarea class="inp" id="ho-reply" placeholder="如：签到表已核对，值日完成；或说明未值日原因">${dm ? esc(dm.reply || '') : ''}</textarea></div>
     <div class="codebar" style="margin-top:16px">
       <button class="btn" onclick="closeModal()">取消</button>
@@ -4676,7 +4676,7 @@ function troubleSection(ms, sDate, eDate) {
   }).join('');
   return '<table><colgroup><col style="width:7%"><col style="width:17%"><col style="width:12%"><col style="width:21%"><col style="width:22%"><col style="width:21%"></colgroup>' +
     '<tr><th>序号</th><th>姓名</th><th>年级</th><th>迟到次数</th><th>缺勤次数</th><th>请假次数</th></tr>' + table + '</table>' +
-    '<p>说明：缺勤指未到（没扫码也没请假）；请假单列；表中只列迟到、请假或缺勤的人，全勤不列。</p>';
+    '<p>注：缺勤指未到（没扫码也没请假）；请假单列；表中只列迟到、请假或缺勤的人，全勤不列。</p>';
 }
 
 function viewReports() {
@@ -4733,7 +4733,7 @@ function viewReports() {
   var doc = '';
   if (repKind === 'minutes') {
     var m = meeting(repRef);
-    doc = m ? buildMinutes(m) : '<div class="empty"><b>还没有活动</b>先建一场会再生成纪要</div>';
+    doc = m ? buildMinutes(m) : '<div class="empty">暂无活动</div>';
   } else if (repKind === 'weekly') {
     doc = buildWeekly(repRef, SCOPE);
   } else if (repKind === 'monthly') {
@@ -4756,17 +4756,12 @@ function viewReports() {
   <div class="panel">
     <div class="panel-b">
       <div class="rep-filter">
-        <div class="field"><label for="rep-kind">报告类型</label>
+        <div class="field"><label for="rep-kind">报告类型${repKind === 'term' ? tip('一个学年从 8 月 1 日到次年 7 月 31 日，统计最长一学年；本学年还没结束时统计到今天。') : (station ? tip(repKind === 'range' ? '全台汇总只按月份区间统计，把三个部门的活动合在一起算。' : '活动纪要单只列全台发起的活动，部门活动位于各部门管理账号下。') : '')}</label>
           <select class="inp" id="rep-kind" onchange="setRepKind(this.value)">
             ${kinds.map(function (x) { return '<option value="' + x.k + '"' + (repKind === x.k ? ' selected' : '') + '>' + esc(x.t) + '</option>'; }).join('')}
           </select></div>
         ${refField}
       </div>
-      ${repKind === 'term'
-        ? '<div class="hintline" style="margin-top:8px">一个学年从 8 月 1 日到次年 7 月 31 日，统计最长一学年；本学年还没结束时统计到今天。</div>'
-        : (station ? '<div class="hintline" style="margin-top:8px">' + (repKind === 'range'
-          ? '全台汇总只按月份区间统计，把三个部门的活动合在一起算。'
-          : '活动纪要单只列全台发起的活动，部门活动位于各部门管理账号下。') + '</div>' : '')}
     </div>
   </div>
   <div class="sec-title"><h2>预览</h2></div>
@@ -4940,13 +4935,13 @@ function dutyMissingTableHTML(entries) {
   }).join('');
   return '<table><colgroup><col style="width:6%"><col style="width:17%"><col style="width:11%"><col style="width:44%"><col style="width:22%"></colgroup>' +
     '<tr><th>序号</th><th>姓名</th><th>年级</th><th>日期（状态）</th><th>未值日次数</th></tr>' + table + '</table>' +
-    '<p>说明：未确认指已到值日日期、尚未二次确认，列出但不计入未值日次数；未值日指管理员确认未值日；未开始不列。</p>';
+    '<p>注：未确认指已到值日日期、尚未二次确认，列出但不计入未值日次数；未值日指管理员确认未值日；未开始不列。</p>';
 }
 
 function buildWeekly(startISO, dept) {
   dept = dept || (SCOPE === 'station' ? 'wenti' : SCOPE);
   var wk = weekOf(startISO);
-  if (!wk) return '<div class="empty"><b>这一周还没有排班</b>先去轮值表排一下</div>';
+  if (!wk) return '<div class="empty">暂无排班</div>';
   var ms = deptMeetings(dept).filter(function (m) { return inRange(m.date, wk.start, wk.end); })
     .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   var ents = dutyEntries([wk], wk.start, wk.end, dept);
@@ -5073,13 +5068,13 @@ function buildRange(fromMonth, toMonth) {
   <table>
     <colgroup><col style="width:18%"><col style="width:14%"><col style="width:16%"><col style="width:16%"><col style="width:18%"><col style="width:18%"></colgroup>
     <tr><th>部门</th><th>活动场次</th><th>应到</th><th>实到</th><th>签到率</th><th>归档</th></tr>
-    ${deptRows || '<tr><td colspan="6">（区间内没有活动）</td></tr>'}
+    ${deptRows || '<tr><td colspan="6">本区间暂无活动</td></tr>'}
   </table>
   <h2>三、活动清单</h2>
   <table>
     <colgroup><col style="width:13%"><col style="width:12%"><col style="width:37%"><col style="width:22%"><col style="width:16%"></colgroup>
     <tr><th>日期</th><th>范围</th><th>活动</th><th>签到</th><th>归档</th></tr>
-    ${meetRows || '<tr><td colspan="5">（区间内没有活动）</td></tr>'}
+    ${meetRows || '<tr><td colspan="5">本区间暂无活动</td></tr>'}
   </table>
   <h2>四、出勤情况</h2>
   ${troubleSection(ms, sDate, eDate)}
@@ -5239,7 +5234,7 @@ function buildTerm(dept, year) {
     secs.push({ t: '分部门统计', h: '<table>' +
       '<colgroup><col style="width:18%"><col style="width:14%"><col style="width:16%"><col style="width:16%"><col style="width:18%"><col style="width:18%"></colgroup>' +
       '<tr><th>部门</th><th>活动场次</th><th>应到</th><th>实到</th><th>签到率</th><th>归档</th></tr>' +
-      (deptRows || '<tr><td colspan="6">（该学年还没有活动）</td></tr>') + '</table>' });
+      (deptRows || '<tr><td colspan="6">本学年暂无活动</td></tr>') + '</table>' });
   }
 
   var meetRows = ms.map(function (m) {
@@ -5253,7 +5248,7 @@ function buildTerm(dept, year) {
     (station
       ? '<colgroup><col style="width:13%"><col style="width:12%"><col style="width:37%"><col style="width:22%"><col style="width:16%"></colgroup><tr><th>日期</th><th>范围</th><th>活动</th><th>签到</th><th>归档</th></tr>'
       : '<colgroup><col style="width:14%"><col style="width:44%"><col style="width:24%"><col style="width:18%"></colgroup><tr><th>日期</th><th>活动</th><th>签到</th><th>归档</th></tr>') +
-    (meetRows || '<tr><td colspan="' + (station ? 5 : 4) + '">（该学年还没有活动）</td></tr>') + '</table>' });
+    (meetRows || '<tr><td colspan="' + (station ? 5 : 4) + '">本学年暂无活动</td></tr>') + '</table>' });
 
   secs.push({ t: '出勤情况', h: troubleSection(ms, sDate, eDate) });
   secs.push({ t: '值日情况', h: '<p>区间内值班 ' + ents.length + ' 天、未值日 ' + undo + ' 人次。</p>' + dutyMissingTableHTML(ents) });
@@ -5275,7 +5270,7 @@ function docHTML() {
   var body;
   if (repKind === 'minutes') {
     var m = meeting(repRef);
-    body = m ? buildMinutes(m) : '<h1>暂无活动纪要</h1><p>还没有活动记录，先在「活动发起与管理」里建一场会。</p>';
+    body = m ? buildMinutes(m) : '<h1>暂无活动纪要</h1><p>暂无活动记录</p>';
   } else if (repKind === 'weekly') {
     body = buildWeekly(repRef, SCOPE);
   } else if (repKind === 'monthly') {
@@ -5691,7 +5686,7 @@ function viewInbox() {
     return '<div class="mcard mcard--rowacts"><div class="mcard-t"><b class="nm">' + pWho(x.personId) + '</b>' + chip(cls, x.status || '待审批') + '</div>' +
       '<div class="mcard-m">' + esc(x.date) + '　提交 ' + esc((x.at || '').slice(5, 16)) + '</div>' +
       (x.reason ? '<div class="mcard-m">' + esc(x.reason) + '</div>' : '') + acts + '</div>';
-  }).join('') : '<div class="hintline">还没有已处理的调班申请</div>';
+  }).join('') : '<div class="empty">暂无记录</div>';
 
   var rpCards = rp.length ? rp.map(function (x) {
     var cls = x.status === '处理完成' ? 'ok' : x.status === '处理中' ? 'brand' : 'warn';
@@ -5700,10 +5695,10 @@ function viewInbox() {
       '<span class="mcard-when">' + esc((x.at || '').slice(5, 16)) + '</span>' +
       pTags(x.personId) + chip(cls, x.status || '未处理') + '</div>' +
       '<div class="mcard-b"><div>' + esc(x.text) + '</div>' +
-      (x.reply ? '<div>备注：' + esc(x.reply) + '</div>' : '') + '</div>' +
+      (x.reply ? '<div>处理说明：' + esc(x.reply) + '</div>' : '') + '</div>' +
       '<button class="btn btn--sm mcard-side" onclick="openHandleReport(\'' + x.id + '\')">' +
       (x.status === '处理完成' ? '改备注' : '处理') + '</button></div>';
-  }).join('') : '<div class="hintline">还没有已完成的异常上报</div>';
+  }).join('') : '<div class="empty">暂无记录</div>';
 
   var swRows = sw.length ? sw.map(function (x) {
     var cls = x.status === '已通过' ? 'ok' : '已驳回' ? '' : 'warn';
@@ -5711,14 +5706,14 @@ function viewInbox() {
       '<td>' + (x.reason ? esc(x.reason) : '<span class="muted">没写原因</span>') + '</td>' +
       '<td class="num muted">' + esc((x.at || '').slice(5, 16)) + '</td>' +
       '<td>' + chip(cls, x.status || '已处理') + '</td><td><span class="muted one-line" style="font-size:12px" title="' + esc(x.reply || '已处理') + '">' + (x.reply ? esc(x.reply) : '已处理') + '</span></td></tr>';
-  }).join('') : '<tr><td colspan="6" class="empty">还没有已处理的调班申请</td></tr>';
+  }).join('') : '<tr><td colspan="6" class="empty">暂无记录</td></tr>';
 
   var rpRows = rp.length ? rp.map(function (x) {
     return '<tr onclick="openHandleReport(\'' + x.id + '\')" style="cursor:pointer"><td>' + pWho(x.personId) + '</td>' +
       '<td class="num muted">' + esc((x.at || '').slice(5, 16)) + '</td>' +
       '<td>' + esc(x.text) + '</td>' +
       '<td>' + chip('ok', '处理完成') + (x.reply ? '<span class="muted one-line" style="font-size:12px" title="' + esc(x.reply) + '">' + esc(x.reply) + '</span>' : '') + '</td><td style="white-space:nowrap"><button class="btn btn--sm" onclick="event.stopPropagation();openHandleReport(\'' + x.id + '\')">改备注</button></td></tr>';
-  }).join('') : '<tr><td colspan="5" class="empty">还没有已完成的异常上报</td></tr>';
+  }).join('') : '<tr><td colspan="5" class="empty">暂无记录</td></tr>';
 
   return `
   <div class="ph">
@@ -5826,7 +5821,7 @@ function openHandleReport(id) {
     '<div class="field"><label for="hr-status">状态</label><select class="inp" id="hr-status">' +
     states.map(function (k) { return '<option' + ((rp.status || '未处理') === k ? ' selected' : '') + '>' + k + '</option>'; }).join('') +
     '</select></div>' +
-    '<div class="field" style="margin-top:11px"><label for="hr-reply">备注</label><textarea class="inp" id="hr-reply" rows="3">' + esc(rp.reply || '') + '</textarea></div>',
+    '<div class="field" style="margin-top:11px"><label for="hr-reply">处理说明</label><textarea class="inp" id="hr-reply" rows="3">' + esc(rp.reply || '') + '</textarea></div>',
     '<button class="btn" onclick="closeModal()">取消</button><button class="btn btn--primary" onclick="doHandleReport(\'' + id + '\')">保存</button>');
 }
 
@@ -5873,7 +5868,7 @@ function upcomingBlock() {
       '<span class="mcard-t-tags">' + deptTagHTML(d) +
       (m.type ? chip('', m.type) : '') + chip(ph.kind, ph.label) + '</span></div>' +
       '</div></div>';
-  }).join('') : '<div class="empty" style="padding:18px 0"><b>现在没有正在进行或待开始的活动</b></div>';
+  }).join('') : '<div class="empty" style="padding:18px 0">暂无进行中或待开始的活动</div>';
   return '<div class="sec-title"><h2>进行中与未来活动</h2><span>' + list.length + ' 场</span></div>' +
     '<div class="panel"><div class="panel-b" style="padding:0">' + rows + '</div></div>';
 }
@@ -5911,18 +5906,17 @@ function viewAdmin() {
     <div><h1>人员与设置</h1></div>
   </div>
 
-  <div class="sec-title"><h2>部门设置</h2></div>
+  <div class="sec-title"><h2>部门设置${tip('这里改的是 ' + termLabel(curTerm()) + ' 这一份；切到别的学年看到的是那一年自己的，没单独存过会沿用上一学年的值。')}</h2></div>
   <div class="panel"><div class="panel-b">
       <div class="frow">
         <div class="field"><label for="og-org">部门全称</label><input class="inp" id="og-org" value="${esc(deptMeta(SCOPE).org || '')}"></div>
         <div class="field"><label for="og-contact">办公地点 / 联系方式</label><input class="inp" id="og-contact" value="${esc(deptMeta(SCOPE).contact || '')}"></div>
       </div>
-      <div class="hintline" style="margin-top:8px">这里改的是 ${esc(termLabel(curTerm()))} 这一份；切到别的学年看到的是那一年自己的，没单独存过会沿用上一学年的值。</div>
       <div class="codebar codebar--end" style="margin-top:12px"><button class="btn btn--primary" onclick="saveOrg()">保存部门设置</button></div>
     </div>
   </div>
 
-  <div class="sec-title"><h2>学年设置</h2><span>8 月 1 日 – 次年 7 月 31 日</span></div>
+  <div class="sec-title"><h2>学年设置${tip('学年记在这台设备上：换一台设备可以停在别的学年，翻旧数据互不影响。下拉里的「（现在学年）」指现在这个时间所处的学年，跟这台设备选中的学年是两件事。人员页、活动候选、值班名单都按本机当前学年取；排班按那一天所属的学年取人。')}</h2><span>8 月 1 日 – 次年 7 月 31 日</span></div>
   <div class="panel"><div class="panel-b">
       <div class="term-block">
         <div class="term-info">
@@ -5937,16 +5931,15 @@ function viewAdmin() {
           <button class="btn btn--primary term-go" onclick="askSwitchTerm()">切换学年</button>
         </div>
       </div>
-      <div class="hintline" style="margin-top:8px">学年记在这台设备上：换一台设备可以停在别的学年，翻旧数据互不影响。下拉里的「（现在学年）」指现在这个时间所处的学年，跟这台设备选中的学年是两件事。人员页、活动候选、值班名单都按本机当前学年取；排班按那一天所属的学年取人。</div>
     </div>
   </div>
 
   <div class="sec-title sec-title--acts"><h2>成员数据</h2><span>${esc(termLabel(curTerm()))} · ${ppl.length} 人</span><span class="sec-acts"><button class="btn btn--sm btn--ghost" onclick="location.hash='#/att'">出勤统计</button><button class="btn btn--sm btn--ghost" onclick="openInactive()">停用名单 ${inactivePeople().length}</button><button class="btn btn--sm btn--primary" onclick="openBulkImport()">导入人员</button></span></div>
   <div class="panel"><div class="panel-b" style="padding:0">
-    ${narrow() ? (pCards || '<div class="hintline">还没有成员数据</div>') : `<div class="tbl-wrap"><table class="tbl">
+    ${narrow() ? (pCards || '<div class="empty">暂无成员</div>') : `<div class="tbl-wrap"><table class="tbl">
     <colgroup><col style="width:24%"><col style="width:14%"><col style="width:22%"><col style="width:11%"><col style="width:29%"></colgroup>
     <thead><tr><th>姓名</th><th>年级／组别</th><th>学号 / 电话</th><th>状态</th><th>操作</th></tr></thead>
-    <tbody>${pRows || '<tr><td colspan="5" class="empty"><b>还没有成员数据</b>点上面的「导入人员」批量加人</td></tr>'}</tbody></table></div>`}
+    <tbody>${pRows || '<tr><td colspan="5" class="empty">暂无成员</td></tr>'}</tbody></table></div>`}
   </div></div>
 
   <div class="sec-title" style="flex-wrap:wrap"><h2>操作日志</h2><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto">${(DB.logs || []).length} 条
@@ -6365,6 +6358,12 @@ function renderAttendance() {
   });
 
   var range = data.range;
+  var rankingExplain = '当前排名方式：' +
+    (attAllCatsOn()
+      ? '四项全选，按选中各类合计次数从多到少，合计相同看出勤率，两项都相同则同名次。'
+      : '部分勾选，按出勤率从高到低，出勤率相同看合计次数，两项都相同则同名次。') +
+    '同名次内再按迟到、缺勤分先后（迟到 1 次算 1 分、缺勤 1 次算 2 分，分少的排前面）。' +
+    '出勤率 = 选中各类的到场 ÷ 选中各类的应到（请假计入应到、但不算出勤；值日只算已确认结果的班次）。';
   var unit = ATT_MODE === 'week' ? '周' : ATT_MODE === 'month' ? '月' : '学年';
   var timeCtl = ATT_MODE === 'custom'
     ? '<div class="att-range">' +
@@ -6380,23 +6379,14 @@ function renderAttendance() {
     '<div class="att-bar"><span class="att-k">时间</span><div class="seg">' + modeTabs + '</div>' + timeCtl +
     '</div>' +
     '<div class="att-fl"><span class="k">类型</span>' + typeChips + '</div>' + deptChips + roleChips +
-    '<div class="hintline" style="margin:10px 0 8px">' +
-      '<strong>当前排名方式：' +
-      (attAllCatsOn()
-        ? '四项全选，按选中各类合计次数从多到少，合计相同看出勤率，两项都相同则同名次。'
-        : '部分勾选，按出勤率从高到低，出勤率相同看合计次数，两项都相同则同名次。') +
-      '同名次内再按迟到、缺勤分先后（迟到 1 次算 1 分、缺勤 1 次算 2 分，分少的排前面）。' +
-      '</strong>' +
-      '出勤率 = 选中各类的到场 ÷ 选中各类的应到（请假计入应到、但不算出勤；值日只算已确认结果的班次）。' +
-    '</div>' +
     '<div class="tbl-wrap"><table class="tbl">' +
       '<colgroup><col style="width:9%"><col style="width:29%">' +
         cols.map(function () { return '<col style="width:' + (Math.floor(54 / cols.length)) + '%">'; }).join('') +
         '<col style="width:8%"></colgroup>' +
-      '<thead><tr><th>名次</th><th>姓名</th>' +
+      '<thead><tr><th>名次' + tip(rankingExplain) + '</th><th>姓名</th>' +
         cols.map(function (c) { return '<th>' + c.t + '</th>'; }).join('') +
         '<th>详情</th></tr></thead>' +
-      '<tbody>' + (body || '<tr><td colspan="' + (cols.length + 3) + '" class="empty">这一时间段没有符合条件的记录</td></tr>') + '</tbody>' +
+      '<tbody>' + (body || '<tr><td colspan="' + (cols.length + 3) + '" class="empty">暂无符合条件的记录</td></tr>') + '</tbody>' +
     '</table></div>';
 }
 function viewAttendance() {
@@ -6474,10 +6464,9 @@ function doBackupExport() {
 function openBackupImport() {
   if (!CLOUD) { toast('本机预览模式不支持导入'); return; }
   BK_PACK = null;
-  modal('导入数据', `
-    <div class="hintline">选一个导出的 JSON 备份包。开始导入前，系统会先把当前数据自动存一份（保留最近 20 份），出问题可以找回。</div>
-    <div class="field" style="margin-top:12px"><label for="bk-file">备份文件</label><input class="inp" id="bk-file" type="file" accept=".json,application/json"></div>
-    <div id="bk-prev" class="hintline" style="margin-top:10px">还没选文件。</div>
+  modal('导入数据' + tip('开始导入前，系统会先把当前数据自动存一份（保留最近 20 份），出问题可以找回。'), `
+    <div class="field"><label for="bk-file">备份文件</label><input class="inp" id="bk-file" type="file" accept=".json,application/json"></div>
+    <div id="bk-prev" class="hintline" style="margin-top:10px">未选择文件</div>
     <div class="field" style="margin-top:12px"><label>导入方式</label>
       <label class="ck"><input type="radio" name="bk-mode" value="merge" checked> 只补缺：现在的人 / 活动和排班都保留，备份包里缺的补进来</label>
       <label class="ck" style="margin-top:6px"><input type="radio" name="bk-mode" value="replace"> 整份覆盖：用备份包替换现在全部数据</label>
@@ -6676,12 +6665,12 @@ function openPersonStats(id) {
   var st = personStats(id, range);
   var ar = st.need ? Math.round(st.attend * 100 / st.need) : null;
   var dr = st.dutyTotal ? Math.round(st.done * 100 / st.dutyTotal) : null;
-  modal('具体参与情况 · ' + esc(nm), `
-    <div class="hintline" style="margin-bottom:10px">统计范围：${esc(range.start)} 至 ${esc(range.end)}（当前页面所选时间）<br>这里统计这段时间内的全部出勤和值日情况，不受页面上类型勾选、部门筛选影响。</div>
+  modal('具体参与情况 · ' + esc(nm) + tip('这里统计这段时间内的全部出勤和值日情况，不受页面上类型勾选、部门筛选影响'), `
+    <div class="hintline" style="margin-bottom:10px">统计范围：${esc(range.start)} 至 ${esc(range.end)}</div>
     <div class="stats">
       <div class="stat"><div class="k">出勤次数 / 应出勤次数</div>
         <div class="v">${st.attend}<small>/ ${st.need} 次</small></div>
-        <div class="hintline">出勤率 ${ar == null ? '—' : ar + '%'}（请假计入应到、但不算出勤）</div></div>
+        <div class="hintline">出勤率 ${ar == null ? '—' : ar + '%'}${tip('请假计入应到、但不算出勤')}</div></div>
       <div class="stat"><div class="k">已完成值日 / 需值日班次</div>
         <div class="v">${st.done}<small>/ ${st.dutyTotal} 次</small></div>
         <div class="hintline">完成率 ${dr == null ? '—' : dr + '%'}</div></div>
@@ -6725,7 +6714,7 @@ function openPerson(id) {
       </select></div>
     </div>
     <div class="frow" style="margin-top:11px">
-      <div class="field"><label for="pe-group">年级</label><input class="inp" id="pe-group" value="${esc(p.group)}" readonly placeholder="按学号前四位自动"></div>
+      <div class="field"><label for="pe-group">年级${tip('按学号前四位自动确定，不用另填')}</label><input class="inp" id="pe-group" value="${esc(p.group)}" readonly></div>
       <div class="field"><label for="pe-sid">学号</label><input class="inp" id="pe-sid" value="${esc(p.sid)}" oninput="syncGradeFromSid()"></div>
     </div>
     <div class="frow" style="margin-top:11px">
@@ -6735,7 +6724,7 @@ function openPerson(id) {
           return '<option value="' + d.id + '"' + (on ? ' selected' : '') + '>' + esc(deptName(d.id)) + '</option>';
         }).join('')}
       </select></div>
-      <div class="field"><label for="pe-phone">手机号（选填）</label><input class="inp" id="pe-phone" value="${esc(p.phone)}" placeholder="可以空着"></div>
+      <div class="field"><label for="pe-phone">手机号（选填）</label><input class="inp" id="pe-phone" value="${esc(p.phone)}"></div>
     </div>
     <div class="checkline" style="margin-top:12px"><label><input type="checkbox" id="pe-active"${p.active ? ' checked' : ''}> 在岗（参与排班与签到名单）</label></div>`,
     '<button class="btn" onclick="closeModal()">取消</button><button class="btn btn--primary" onclick="savePerson(\'' + id + '\')">保存</button>');
@@ -6901,7 +6890,7 @@ function coldBanner() {
   return '<div class="cold-bar"><b>' + esc(termLabel(COLD_VIEW.term)) + ' 已归档 · 只读</b>' +
     '<span class="cold-bar-meta">' + esc(String(n.people || 0) + ' 人 · ' + String(n.meetings || 0) + ' 场活动 · ' + String(n.dutyWeeks || 0) + ' 个值班周') +
     '　搬走时间 ' + esc(String(c.movedAt || '')) + '</span>' +
-    '<div class="cold-bar-note">这一页只显示这一年自己的数据，改动不会保存；要看今年，把学年切回去即可。</div></div>';
+    '<div class="cold-bar-note">只读：这一页只显示该学年的数据，改动不会保存。</div></div>';
 }
 function doSwitchTerm(y) {
   setLocalTerm(y);
@@ -6936,17 +6925,14 @@ function roleWordOf(w) {
 function openBulkImport() {
   var defDept = SCOPE === 'station' ? 'wenti' : SCOPE;
   modal('批量导入名单 · ' + termLabel(curTerm()),
-    '<div class="hintline">每行一个人：<b>姓名 学号 职位</b>，例如「张三 2026110001 干事」「李四 2026110002 副部长」「王五 20239801001 台长」。<br>' +
-    '职位可以写 台长 / 部长 / 副部长 / 干事；不写就按干事。台长没有部门，其余人按' + (SCOPE === 'station' ? '下面选的部门' : '当前部门') + '归类。<br>' +
-    '年级按学号前四位自动定（如 20260000000 → 2026级），不用另填。</div>' +
-    '<div class="field" style="margin-top:12px"><label for="bi-text">名单</label>' +
-    '<textarea class="inp" id="bi-text" rows="8" placeholder="张三 20260000000 干事&#10;李四 20260000001 副部长"></textarea></div>' +
+    '<div class="field"><label for="bi-text">名单（每行一人：姓名 学号 职位）' + tip('职位可写 台长 / 部长 / 副部长 / 干事，不写按干事。台长没有部门，其余人归入' + (SCOPE === 'station' ? '下面选的部门' : '当前部门') + '。年级按学号前四位自动定。姓名和学号都一样的，同一年里会跳过；上一学年有的，会在本学年新开一条。') + '</label>' +
+    '<textarea class="inp" id="bi-text" rows="8" placeholder="例：张三 20260000000 干事&#10;李四 20260000001 副部长"></textarea></div>' +
     '<div class="frow" style="margin-top:10px">' +
     (SCOPE === 'station' ? '<div class="field"><label for="bi-dept">导入到部门</label><select class="inp" id="bi-dept">' +
       DEPTS.filter(function (d) { return d.id !== 'station'; }).map(function (d) {
         return '<option value="' + d.id + '"' + (d.id === defDept ? ' selected' : '') + '>' + esc(deptName(d.id)) + '</option>';
       }).join('') + '</select></div>' : '') +
-    '</div><div class="hintline" style="margin-top:10px">姓名和学号都一样的，同一年里会跳过；上一学年有的，会在本学年新开一条（两边互不影响）。</div>',
+    '</div>',
     '<button class="btn" onclick="closeModal()">取消</button>' +
     '<button class="btn btn--primary" onclick="doBulkImport()">导入到 ' + esc(termLabel(curTerm())) + '</button>');
 }
@@ -7029,9 +7015,9 @@ function openInactive() {
       '<div class="ickacts"><button class="btn btn--sm" onclick="restorePerson(\'' + p.id + '\')">恢复在岗</button>' +
       '<button class="btn--link" onclick="delPerson(\'' + p.id + '\',true)">删除</button></div></div>';
   }).join('');
-  modal('停用名单（' + ppl.length + ' 人）',
-    rows ? '<div class="icklist">' + rows + '</div><div class="hintline" style="margin-top:10px">停用的人不再进入新的应到、排班和候选名单；恢复后立刻回到名单里。</div>'
-      : '<div class="empty"><b>没有停用的人</b>人员页里点「停用」会进到这里</div>',
+  modal('停用名单（' + ppl.length + ' 人）' + tip('停用的人不再进入新的应到、排班和候选名单；恢复后立刻回到名单里。'),
+    rows ? '<div class="icklist">' + rows + '</div>'
+      : '<div class="empty">暂无停用人员</div>',
     '<button class="btn" onclick="closeModal()">关闭</button>');
 }
 function restorePerson(id) {
@@ -7053,7 +7039,7 @@ function togglePerson(id) {
 }
 function delPerson(id, fromInactive) {
   var p = person(id);
-  modal('删除人员', '<div class="hintline">删除后永久移除，无法恢复。</div>',
+  modal('删除人员', '<div class="hintline">删除后无法恢复。</div>',
     '<button class="btn" onclick="closeModal()">取消</button><button class="btn btn--danger" onclick="doDelPerson(\'' + id + '\',' + (fromInactive ? 'true' : 'false') + ')">确认删除</button>');
 }
 function doDelPerson(id, fromInactive) {
@@ -7655,7 +7641,7 @@ function unlockScreen(msg) {
       <option value="jx">电视台 / 影像部</option>
     </select>
     <div class="q"><span class="req">*</span>2.部门口令</div>
-    <input id="adk" type="password" autocomplete="current-password" placeholder="填部门口令">
+    <input id="adk" type="password" autocomplete="current-password" placeholder="请输入部门口令">
     <button class="submit" onclick="tryUnlock()">进入</button>
     ${msg ? '<div class="err">' + esc(msg) + '</div>' : ''}
     <div id="chk" class="sub2"></div>
@@ -7794,6 +7780,47 @@ if (CLOUD) {
   DB = load();
   render();
 }
+</script>
+<script>
+(function(){
+  var el = document.createElement('div');
+  el.id = 'uiTip'; el.className = 'ui-tip'; el.hidden = true; el.setAttribute('role', 'tooltip');
+  document.body.appendChild(el);
+  var cur = null, pinned = null;
+  function hide(){ el.hidden = true; cur = null; pinned = null; }
+  function show(btn, pin){
+    var msg = btn.getAttribute('data-tip') || '';
+    if(!msg){ hide(); return; }
+    cur = btn; el.textContent = msg; el.hidden = false;
+    var r = btn.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+    var left = Math.min(Math.max(12, r.left + r.width / 2 - w / 2), window.innerWidth - w - 12);
+    var top = r.bottom + 8;
+    if(top + h > window.innerHeight - 12) top = Math.max(12, r.top - h - 8);
+    el.style.left = left + 'px'; el.style.top = top + 'px';
+    pinned = pin ? btn : null;
+  }
+  document.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('.tipi') : null;
+    if(b){ e.preventDefault(); e.stopPropagation(); if(pinned === b && cur === b) hide(); else show(b, true); return; }
+    if(pinned) hide();
+  });
+  document.addEventListener('mouseover', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('.tipi') : null;
+    if(b && !pinned) show(b, false);
+  });
+  document.addEventListener('mouseout', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('.tipi') : null;
+    if(b && !pinned && cur === b) hide();
+  });
+  document.addEventListener('focusin', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('.tipi') : null;
+    if(b && !pinned) show(b, false);
+  });
+  document.addEventListener('focusout', function(){ if(!pinned) hide(); });
+  document.addEventListener('scroll', hide, true);
+  window.addEventListener('resize', hide);
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') hide(); });
+})();
 </script>
 <!-- ==VIEWS== -->
 <script>

@@ -293,6 +293,10 @@
   .refresh-stamp{font-size:12px;color:var(--ink3);line-height:1.6;font-variant-numeric:tabular-nums;text-align:right}
 
   .empty{font-size:14px;color:var(--ink3);padding:10px 0;line-height:1.7}
+  /* ===== 统一注释：ⓘ 提示气泡，默认隐藏，点击或悬浮展开 ===== */
+  .tipi{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin:0 0 0 4px;padding:0;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--ink3);font:700 12px/1 Georgia,serif;font-style:italic;vertical-align:middle;cursor:pointer;flex:0 0 auto}
+  .tipi:hover,.tipi:focus-visible{color:var(--brand);border-color:var(--brand)}
+  .ui-tip{position:fixed;z-index:200;max-width:min(260px,calc(100vw - 24px));padding:8px 10px;border-radius:16px;background:#0B2A4C;color:#F4F8FD;font-size:12px;font-weight:400;line-height:1.55;text-align:left;box-shadow:0 8px 24px rgba(16,24,40,.24);pointer-events:none}
   .kb{background:#fff;border:1px solid var(--line);padding:13px 14px;margin-bottom:10px}
   .kb h3{font-size:14px;font-weight:700;margin:0 0 8px;letter-spacing:.02em}
   .kb dl{margin:0}
@@ -705,10 +709,10 @@
   <main id="app"><h1>登录</h1>
     <div class="gap"></div>
     <div class="q"><span class="req">*</span>1.姓名</div>
-    <input type="text" id="nm" autocomplete="name" placeholder="填你自己的姓名">
+    <input type="text" id="nm" autocomplete="name" placeholder="请输入姓名">
     <div class="gap"></div>
     <div class="q"><span class="req">*</span>2.学号</div>
-    <input type="tel" id="sid" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="填完整学号">
+    <input type="tel" id="sid" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="请输入学号">
     <div class="gap"></div>
     <button class="submit" id="go">进入</button>
     <div id="errbox"></div>
@@ -744,7 +748,7 @@
 <script>
 (function () {
   var KEY = 'wtb_member_v1';
-  var CLIENT_BUILD = '20261126-413';
+  var CLIENT_BUILD = '20261126-414';
   var RELOAD_KEY = 'wtb_member_reload_v1';
   var reloading = false;
   var app = document.getElementById('app');
@@ -758,6 +762,9 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
+  }
+  function tip(text) {
+    return '<button type="button" class="tipi" data-tip="' + esc(text) + '" aria-label="说明">i</button>';
   }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function clockText() {
@@ -1384,7 +1391,7 @@
 
   function meetingsBlock() {
     var list = (data.meetings || []).filter(activityVisible);
-    if (!list.length) return '<div class="empty">暂无活动。</div>';
+    if (!list.length) return '<div class="empty">暂无活动</div>';
     return list.map(function (m) {
       var ph = phaseOf(m);
       var cls = ph === '进行中' || ph === '已结束' ? 'ok' : ph === '投票中' ? 'brand' : ph === '待确认时间' ? 'warn' : '';
@@ -1481,12 +1488,12 @@
         '<div class="tags">' + act + '</div></div>';
     }).join('');
 
-    sheetbox.innerHTML = '<h3>' + esc(m.title) + '</h3>' +
+    sheetbox.innerHTML = '<h3>' + esc(m.title) + tip('同一个活动只能报一个项目') + '</h3>' +
       '<div class="m" style="color:var(--ink2);margin-bottom:12px">' + (function () {
         var jp = (m.projects || []).filter(function (p) { return p.joined; })[0];
         var sd = jp ? (jp.date || m.date) : m.date;
         return esc(sd) + ' ' + esc(dayCN(sd)) + '　' + esc(jp ? (jp.start || m.start) : m.start) +
-          '–' + esc(jp ? (jp.end || m.end) : m.end) + '　同一个活动只能报一个项目';
+          '–' + esc(jp ? (jp.end || m.end) : m.end);
       })() + '</div>' +
       rows +
       '<div class="gap"></div><div class="row"><button class="btn" id="shut">关闭</button></div>' +
@@ -1527,7 +1534,7 @@
     sheetbox.innerHTML = '<h3>申请请假</h3>' +
       '<div class="m" style="color:var(--ink2);margin-bottom:12px">' + esc(m.title) + '　' + esc(d) + '</div>' +
       '<div class="q">请假理由</div>' +
-      '<textarea id="ltext" maxlength="300" placeholder="写清楚原因"></textarea>' +
+      '<textarea id="ltext" maxlength="300" placeholder="请输入请假理由"></textarea>' +
       '<div class="gap"></div>' +
       '<div class="row"><button class="btn" id="lshut">取消</button><button class="submit" id="lgo">提交请假</button></div>' +
       '<div id="lerr"></div>';
@@ -1541,8 +1548,7 @@
     if (!m || !m.leave) return;
     var d = m.date + ' ' + dayCN(m.date) + '　' + (m.start || '') + '–' + (m.end || '');
     sheetbox.innerHTML = '<h3>取消请假</h3>' +
-      '<div class="m" style="color:var(--ink2);margin-bottom:10px">' + esc(m.title) + '　' + esc(d) + '</div>' +
-      '<div class="m" style="color:var(--ink2);margin-bottom:14px">取消后会恢复成待参加。</div>' +
+      '<div class="m" style="color:var(--ink2);margin-bottom:14px">' + esc(m.title) + '　' + esc(d) + '</div>' +
       '<div class="row"><button class="btn" id="clshut">再想想</button><button class="btn primary" id="clgo">确认取消</button></div>' +
       '<div id="clerr"></div>';
     mask.classList.add('on');
@@ -1572,7 +1578,7 @@
     var otherBlock = (canVote || otherTime) ? ('<div class="poll-choice poll-choice--other' + (otherTime ? ' on' : '') + '" id="poll-other-card">' +
       '<label class="poll-other-head">' +
       '<input type="checkbox" id="poll-other"' + (otherTime ? ' checked' : '') + (canVote ? '' : ' disabled') + '>' +
-      '<span class="pc-main"><b>其他</b><span class="pc-sub">上面没有合适的时间</span></span>' +
+      '<span class="pc-main"><b>其他</b></span>' +
       '<span class="pc-count">自定义</span></label>' +
       '<div class="poll-other-box' + (otherTime ? ' on' : '') + '" id="poll-other-box">' +
       '<input id="poll-other-time" type="text" inputmode="text" autocomplete="off" maxlength="80" placeholder="写清楚日期和时间，例如 11-13 19:00" value="' + esc(otherTime) + '"' + (canVote ? '' : ' disabled') + '>' +
@@ -1580,9 +1586,8 @@
     var result = '';
     if (!p.open) {
       result = '<div class="poll-result">' +
-        (p.result ? '最终时间<b>' + esc(p.result.date) + ' ' + esc(dayCN(p.result.date)) + ' ' + esc(p.result.start) + '–' + esc(p.result.end) + '</b>' :
-          '投票已结束<b>等待管理员确认时间</b>') +
-        '<div class="poll-tip">' + (p.result ? (p.closeReason === 'all' ? '参与投票人员全部投完，自动确认。' : '持续时间结束，自动确认。') : '「其他」或没有具体时间段得票，时间待管理员确认。') + '</div></div>';
+        (p.result ? '最终时间<b>' + esc(p.result.date) + ' ' + esc(dayCN(p.result.date)) + ' ' + esc(p.result.start) + '–' + esc(p.result.end) + tip(p.closeReason === 'all' ? '参与投票人员全部投完，自动确认。' : '持续时间结束，自动确认。') + '</b>' :
+          '投票已结束<b>等待管理员确认时间' + tip('「其他」或没有具体时间段得票，时间待管理员确认。') + '</b>') + '</div>';
     }
     var comments = (p.comments || []).map(function (c) {
       return '<div class="one"><b>' + esc(c.name) + '</b>' + esc(c.text).replace(/\n/g, '<br>') + '</div>';
@@ -1593,13 +1598,11 @@
       '<div class="poll-tip">' + (p.open ? '投票进行中' + (remain ? ' · <span class="poll-remain" data-until="' + esc(p.deadline || '') + '">' + esc(remain) + '</span>' : '') + ' · 已投 ' + p.voted + '/' + p.total + ' 人' :
         '已结束 · 已投 ' + p.voted + '/' + p.total + ' 人') + '</div>' +
       result +
-      '<div class="q">' + (canVote ? '选择希望参会时间（多选）' : '可选时间') + '</div>' +
-      (options || '<div class="m" style="color:var(--ink3)">还没有选项</div>') +
+      '<div class="q">' + (canVote ? '选择希望参会时间' + tip('成员可多选时间段。') : '可选时间' + tip(p.open ? (m.isHost ? '主持人不需要参与时间投票，只能查看。' : '你不在这次活动的应到名单里，只能查看。') : '投票已结束，可以随时查看。')) + '</div>' +
+      (options || '<div class="empty">暂无投票选项</div>') +
       otherBlock +
-      (canVote ? '<div class="poll-tip">成员可多选时间段。</div>' :
-        '<div class="poll-tip">' + (p.open ? (m.isHost ? '主持人不需要参与时间投票，只能查看。' : '你不在这次活动的应到名单里，只能查看。') : '投票已结束，可以随时查看。') + '</div>') +
       (canVote ? '<div class="q" style="margin-top:14px">有什么其他想说的</div>' +
-        '<textarea id="poll-comment" maxlength="300" placeholder="可选">' + esc(p.myComment || '') + '</textarea>' : '') +
+        '<textarea id="poll-comment" maxlength="300" placeholder="选填">' + esc(p.myComment || '') + '</textarea>' : '') +
       (comments ? '<div class="poll-comments"><div class="q">大家的留言</div>' + comments + '</div>' : '') +
       '<div class="gap"></div>' +
       '<div id="poll-err"></div>' +
@@ -1724,7 +1727,7 @@
 
   function dutyBlock() {
     var weeks = data.weeks || [];
-    if (!weeks.length) return '<div class="empty">未排班</div>';
+    if (!weeks.length) return '<div class="empty">暂无排班</div>';
     var trs = [];
     weeks.forEach(function (w) {
       (w.shifts || []).forEach(function (s) {
@@ -1764,9 +1767,9 @@
       var cls = r.status === '处理完成' ? 'ok' : r.status === '处理中' ? 'brand' : 'warn';
       return '<div class="card"><div class="m">' + esc(r.at) + '　<span class="tag ' + cls + '">' + esc(r.status) + '</span></div>' +
         '<div class="m" style="color:var(--ink);margin-top:6px">' + esc(r.text) + '</div>' +
-        (r.reply ? '<div class="m" style="margin-top:6px;border-left:3px solid #C9E3D8;padding-left:8px">备注：' + esc(r.reply) + '</div>' : '') +
+        (r.reply ? '<div class="m" style="margin-top:6px;border-left:3px solid #C9E3D8;padding-left:8px">处理说明：' + esc(r.reply) + '</div>' : '') +
         '</div>';
-    }).join('') : '<div class="empty">—</div>';
+    }).join('') : '<div class="empty">暂无记录</div>';
 
     var pending = (data.pendingReports || []).filter(function (r) { return !r.mine; });
     var pendingRows = pending.length ? pending.map(function (r) {
@@ -1777,10 +1780,10 @@
         '<div class="m" style="color:var(--ink);margin-top:6px">' + esc(r.text) + '</div>' +
         (r.reply ? '<div class="m" style="margin-top:6px;border-left:3px solid #C9E3D8;padding-left:8px">处理说明：' + esc(r.reply) + '</div>' : '') +
         '<div class="m" style="margin-top:6px">' + esc(r.at) + '</div></div>';
-    }).join('') : '<div class="empty">—</div>';
+    }).join('') : '<div class="empty">暂无记录</div>';
 
     return '<div class="q">要上报什么</div>' +
-      '<textarea id="rtext" placeholder="写清楚时间、设备、现象"></textarea>' +
+      '<textarea id="rtext" placeholder="请输入时间、设备和现象"></textarea>' +
       '<div class="gap"></div>' +
       '<button class="submit" id="rgo">提交</button>' +
       '<div id="rerr"></div>' +
@@ -1790,7 +1793,7 @@
 
   function swapsBlock() {
     var list = data.swaps || [];
-    if (!list.length) return '<div class="empty">—</div>';
+    if (!list.length) return '<div class="empty">暂无记录</div>';
     return list.map(function (s) {
       var cls = s.status === '已通过' ? 'ok' : s.status === '已驳回' ? 'stamp' : 'warn';
       return '<div class="card"><div class="m">' + esc(s.date) + '　<span class="tag ' + cls + '">' + esc(s.status) + '</span></div>' +
@@ -2007,7 +2010,7 @@
     if (sh.date !== today && !locked) { toast('只能提交或更新当天的值日记录'); return; }
     var photos = [];
     var uploading = false;
-    var photoBox = '<div class="duty-photo-head">现场照片' + (canPhoto ? '<span>仅当天可拍</span>' : '') + '</div>' +
+    var photoBox = '<div class="duty-photo-head">现场照片' + (canPhoto ? tip('仅当天可拍') : '') + '</div>' +
       '<div class="duty-photos" id="dphotos"></div>' +
       (canPhoto
         ? '<button class="btn duty-shot" id="dshot" type="button">拍照上传</button>' +
@@ -2017,11 +2020,11 @@
 
     var confirmedBox = dm && dm.confirmed
       ? '<div class="card"><div class="m">二次确认：<span class="tag ' + (miss ? 'stamp' : 'ok') + '">' + (miss ? '未值日' : '已值日') + '</span></div>' +
-        '<div class="m" style="color:var(--ink);margin-top:8px">' + (dm.text ? esc(dm.text) : '（未填写文字说明）') + '</div>' +
+        '<div class="m" style="color:var(--ink);margin-top:8px">' + (dm.text ? esc(dm.text) : '（暂无说明）') + '</div>' +
         (dm.reply ? '<div class="m" style="margin-top:6px;border-left:3px solid #C9E3D8;padding-left:8px">管理员反馈：' + esc(dm.reply) + '</div>' : '') +
         '</div>' + photoBox
       : '<div class="q">今天的值日情况</div>' +
-        '<textarea id="dnote" placeholder="写一下完成情况，例如：地面已拖干净、设备已清点，一切正常">' + esc(dm ? dm.text : '') + '</textarea>' +
+        '<textarea id="dnote" placeholder="请输入完成情况，例如：地面已拖干净、设备已清点">' + esc(dm ? dm.text : '') + '</textarea>' +
         '<div class="gap"></div>' + photoBox +
         '<div class="gap"></div>' +
         '<div class="row"><button class="btn" id="dcancel">取消</button><button class="btn primary" id="dgo">' +
@@ -2044,7 +2047,7 @@
       var target = document.getElementById('dphotos');
       if (!target) return;
       if (!photos.length) {
-        target.innerHTML = '<div class="duty-photos-empty">' + (canPhoto ? '还没有照片，点下面拍照上传' : '暂无照片') + '</div>';
+        target.innerHTML = '<div class="duty-photos-empty">暂无照片</div>';
       } else {
         target.innerHTML = photos.map(function (p) {
           return '<button type="button" class="duty-photo-btn" data-photo-id="' + esc(p.id) + '">' +
@@ -2136,7 +2139,7 @@
   /* ---------- 调班弹层 ---------- */
   function openSwap(date) {
     sheetbox.innerHTML = '<h3>' + esc(date) + ' 调班申请</h3>' +
-      '<textarea id="sreason" placeholder="说明一下原因，例如有课、考试"></textarea>' +
+      '<textarea id="sreason" placeholder="请输入调班原因，例如有课、考试"></textarea>' +
       '<div class="gap"></div>' +
       '<div class="row"><button class="btn" id="scancel">取消</button><button class="btn primary" id="sgo">提交申请</button></div>' +
       '<div id="serr"></div>';
@@ -2294,6 +2297,47 @@
     if (b.token) load(b.name, b.sid, b.token);
     else login(b.name, b.sid);
   } else render();
+})();
+</script>
+<script>
+(function(){
+  var el = document.createElement('div');
+  el.id = 'uiTip'; el.className = 'ui-tip'; el.hidden = true; el.setAttribute('role', 'tooltip');
+  document.body.appendChild(el);
+  var cur = null, pinned = null;
+  function hide(){ el.hidden = true; cur = null; pinned = null; }
+  function show(btn, pin){
+    var msg = btn.getAttribute('data-tip') || '';
+    if(!msg){ hide(); return; }
+    cur = btn; el.textContent = msg; el.hidden = false;
+    var r = btn.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+    var left = Math.min(Math.max(12, r.left + r.width / 2 - w / 2), window.innerWidth - w - 12);
+    var top = r.bottom + 8;
+    if(top + h > window.innerHeight - 12) top = Math.max(12, r.top - h - 8);
+    el.style.left = left + 'px'; el.style.top = top + 'px';
+    pinned = pin ? btn : null;
+  }
+  document.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('.tipi') : null;
+    if(b){ e.preventDefault(); e.stopPropagation(); if(pinned === b && cur === b) hide(); else show(b, true); return; }
+    if(pinned) hide();
+  });
+  document.addEventListener('mouseover', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('.tipi') : null;
+    if(b && !pinned) show(b, false);
+  });
+  document.addEventListener('mouseout', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('.tipi') : null;
+    if(b && !pinned && cur === b) hide();
+  });
+  document.addEventListener('focusin', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('.tipi') : null;
+    if(b && !pinned) show(b, false);
+  });
+  document.addEventListener('focusout', function(){ if(!pinned) hide(); });
+  document.addEventListener('scroll', hide, true);
+  window.addEventListener('resize', hide);
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') hide(); });
 })();
 </script>
 <script>

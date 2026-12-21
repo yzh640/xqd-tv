@@ -200,11 +200,11 @@
     return meetingHead() +
       '<div id="form">' +
         '<div class="q"><span class="req">*</span>1.姓名</div>' +
-        '<input type="text" id="nm" autocomplete="name" placeholder="填你自己的姓名" value="' + esc((pref && pref.name) || '') + '">' +
+        '<input type="text" id="nm" autocomplete="name" placeholder="请输入姓名" value="' + esc((pref && pref.name) || '') + '">' +
         '<datalist id="rosterList">' + opts + '</datalist>' +
         '<div class="gap"></div>' +
         '<div class="q"><span class="req">*</span>2.学号</div>' +
-        '<input type="tel" id="sid" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="填完整学号，用于核对" value="' + esc((pref && pref.sid) || '') + '">' +
+        '<input type="tel" id="sid" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="请输入学号" value="' + esc((pref && pref.sid) || '') + '">' +
         '<div class="gap"></div>' +
         '<button class="submit" id="go">提交签到</button>' +
         '<div id="errbox"></div>' +
@@ -218,7 +218,7 @@
     var sid = b.sid || (inRoster ? (inRoster.sid || '') : '');
     return meetingHead() +
       '<div class="quick">' +
-        '<div class="k">这台手机记住的是</div>' +
+        '<div class="k">当前签到人</div>' +
         '<div class="who">' + esc(who) + '</div>' +
         '<div class="sid">' + esc(sid) + '</div>' +
         '<div class="btns">' +
@@ -233,14 +233,12 @@
       '<div class="big' + (already ? ' plain' : '') + '">' + (already ? '你已签到' : '签到成功') + '</div>' +
       '<div class="who">' + esc(name) + '</div>' +
       '<div class="sm">' + (at ? esc(at) : '') + '</div>' +
-      '<div class="sm" style="margin-top:14px">' + (already ? '这场活动不用再签一次。' : '这台手机记住了你本人，下次扫别的活动也能一键签到，不用再填姓名。') + '</div>' +
       '<div class="acts">' +
         '<button class="ghost" id="switch">不是我，换人签到</button>' +
         (canEnter ? '<button class="solid" id="enter">进入个人端</button>' : '') +
       '</div>' +
       '<div id="enterhint" class="hint" style="margin-top:12px"></div>' +
-      '</div>' +
-      '<div class="foot">签到结果已写入本部门考勤，页面可以关掉了。</div>';
+      '</div>';
   }
 
   /* ---- 签到后直接进个人端：用短时票据换登录令牌 ---- */
@@ -278,9 +276,9 @@
     return '<div class="done">' +
       '<div class="big plain">签到已结束</div>' +
       '<div class="who">' + esc(data && data.meeting ? data.meeting.title : '') + '</div>' +
-      '<div class="sm" style="margin-top:10px">活动已经结束，签到二维码自动失效，不能再提交签到。</div>' +
+      '<div class="sm" style="margin-top:10px">活动已结束，签到二维码已失效。</div>' +
       '</div>' +
-      '<div class="foot">如需补签，请联系活动记录人在管理端手动登记。</div>';
+      '<div class="foot">如需补签，请联系管理员。</div>';
   }
 
   function viewError(title, note) {
