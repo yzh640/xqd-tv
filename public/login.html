@@ -152,6 +152,29 @@ input:focus,select:focus{border-color:#BFD3CD;background:#fff}
   body{overflow:auto}
   .face-body{justify-content:flex-start;padding-top:12px}
 }
+
+/* ===== UI 精致化：登录卡片层次与控件细节 ===== */
+.face{border-color:#CFDAE6;box-shadow:0 18px 50px rgba(15,35,60,.14),0 2px 6px rgba(15,35,60,.05)}
+.face-body{padding:0 30px 44px}
+.face-head{color:var(--ink2);font-weight:500}
+.org-name{font-weight:600;color:var(--ink2)}
+h1{font-size:24px;font-weight:700;letter-spacing:.02em;margin-bottom:18px}
+.q{font-size:14px;color:var(--ink2);font-weight:600;letter-spacing:.04em;margin-bottom:6px}
+input,select{background:#F6F9FC;border:1px solid #DAE2EC}
+input:focus,select:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px rgba(22,62,107,.10)}
+.submit{background:linear-gradient(180deg,#245B96 0%,#163E6B 100%);box-shadow:0 6px 16px rgba(22,62,107,.22),inset 0 1px 0 rgba(255,255,255,.14)}
+.gap{height:13px}
+@media (prefers-color-scheme:dark){
+  .face{border-color:var(--line);box-shadow:0 18px 46px rgba(0,0,0,.42)}
+  .face-head,.org-name{color:var(--ink2)}
+  input,select{background:#202C3A;border-color:var(--line)}
+  input:focus,select:focus{background:#263443;border-color:#5A7EA2;box-shadow:0 0 0 3px rgba(169,203,244,.12)}
+  .submit{background:linear-gradient(180deg,#2F659B,#25527D);box-shadow:0 6px 16px rgba(0,0,0,.30)}
+}
+@media (max-width:820px){
+  .face-body{padding:0 22px 42px}
+}
+
 </style>
 </head>
 <body>
@@ -168,10 +191,10 @@ input:focus,select:focus{border-color:#BFD3CD;background:#fff}
       <div class="face-body">
         <h1>登录</h1>
         <form id="memberForm" autocomplete="off">
-          <div class="q"><span class="req">*</span>1.姓名</div>
+          <div class="q"><span class="req">*</span>姓名</div>
           <input id="mName" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="请输入姓名">
           <div class="gap"></div>
-          <div class="q"><span class="req">*</span>2.学号</div>
+          <div class="q"><span class="req">*</span>学号</div>
           <input id="mSid" type="tel" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20" placeholder="请输入学号">
           <div class="gap"></div>
           <button class="submit" id="mGo" type="submit">进入</button>
@@ -191,7 +214,7 @@ input:focus,select:focus{border-color:#BFD3CD;background:#fff}
       <div class="face-body">
         <h1>管理员入口</h1>
         <form id="adminForm" autocomplete="off">
-          <div class="q"><span class="req">*</span>1.部门</div>
+          <div class="q"><span class="req">*</span>部门</div>
           <select id="aDept" aria-label="选择部门">
             <option value="" selected disabled>请选择部门</option>
             <option value="station">全台</option>
@@ -200,7 +223,7 @@ input:focus,select:focus{border-color:#BFD3CD;background:#fff}
             <option value="jx">电视台 / 影像部</option>
           </select>
           <div class="gap"></div>
-          <div class="q"><span class="req">*</span>2.部门口令</div>
+          <div class="q"><span class="req">*</span>部门口令</div>
           <input id="aKey" type="password" autocomplete="current-password" placeholder="请输入部门口令">
           <div class="gap"></div>
           <button class="submit" id="aGo" type="submit">进入</button>
