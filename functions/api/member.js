@@ -8,7 +8,7 @@
 import { readSettledState, tallyPoll, voteOptionIds, expectedIds, nowCN } from './_poll.js';
 import { DB_ID, json, readState, findPerson, chiefsOfTerm, termOfDateStr } from './_lib.js';
 
-const APP_BUILD = '20261126-419';
+const APP_BUILD = '20261126-420';
 
 function newToken() {
   const bytes = new Uint8Array(16);
