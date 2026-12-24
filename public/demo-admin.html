@@ -1368,6 +1368,90 @@ html,body{background:var(--paper)!important}
   .inp:focus,select.inp:focus,textarea.inp:focus,.duty-sel:focus{background:#243343}
   .seg{background:#2A3543}
 }
+
+/* ===== 426 全站细节优化：更轻的页面层级、统一控件与高效阅读 ===== */
+:root{
+  --paper:#E7EDF4;
+  --ui-card-border:#D5E0EB;
+  --ui-thead:#F2F6FA;
+  --ui-soft:#F6F9FC;
+  --ui-row-hover:#F3F7FC;
+}
+.main{padding-bottom:calc(54px + env(safe-area-inset-bottom))}
+.ph{align-items:center;gap:12px}
+.ph h1{line-height:1.3}
+.ph .sub{line-height:1.55}
+.sec-title h2{line-height:1.4}
+.panel-h,.p-sub-h{background:var(--ui-soft);border-bottom:1px solid var(--line2)}
+.panel-h{padding:13px 16px}
+.p-sub-h{min-height:45px;align-items:center;gap:10px}
+.panel-h h3,.p-sub-h h3{line-height:1.4}
+.p-sub-h>span{margin-left:auto;text-align:right;line-height:1.45}
+.stat .v{line-height:1.2;font-variant-numeric:tabular-nums}
+.stat .lab{margin-top:6px;line-height:1.45}
+.todo-row--link,.mcard[onclick]{cursor:pointer}
+.todo-row--link{transition:background-color .14s ease}
+.mcard[onclick]{transition:border-color .14s ease,background-color .14s ease}
+.todo-row--link:focus-visible,.mcard[onclick]:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.week-row,.todo-row{line-height:1.5}
+.week-row .date,.todo-row .date{font-variant-numeric:tabular-nums}
+.tbl thead th{background:var(--ui-thead);font-weight:600;line-height:1.4;border-bottom-color:var(--line)}
+.tbl tbody tr{transition:background-color .12s ease}
+.tbl th,.tbl td{line-height:1.5}
+.tbl .num,.tbl td.num{font-variant-numeric:tabular-nums}
+#att-body .tbl th:first-child,#att-body .tbl td:first-child,
+#att-body .tbl th:nth-child(n+3),#att-body .tbl td:nth-child(n+3){text-align:center}
+#att-body .tbl th:nth-child(2),#att-body .tbl td:nth-child(2){text-align:left}
+.att-filters{background:var(--card);border:1px solid var(--ui-card-border);border-radius:var(--radius-sm);padding:12px 14px 0;margin-bottom:14px}
+.att-filters .att-bar{margin-bottom:10px}
+.att-filters .att-fl{margin-bottom:12px}
+.att-fl .k{min-height:26px;display:inline-flex;align-items:center}
+.att-fl .chip{height:26px;padding:0 10px}
+.field{gap:5px}
+.field>label{line-height:1.45;color:var(--ink2)}
+.inp,select.inp,textarea.inp,.duty-sel{border-color:#CBD8E6;background:var(--ui-soft)}
+.inp:hover,select.inp:hover,textarea.inp:hover,.duty-sel:hover{border-color:#AFC3D8}
+.inp:focus,select.inp:focus,textarea.inp:focus,.duty-sel:focus{background:var(--card);border-color:var(--brand)}
+input[type=checkbox],input[type=radio]{accent-color:var(--brand)}
+.mask{background:rgba(12,25,39,.48)}
+.modal{box-shadow:none}
+.modal-h{padding:14px 18px;background:var(--ui-soft)}
+.modal-h h3{font-family:var(--sans);font-weight:700;line-height:1.4}
+.modal-b{padding:18px;overscroll-behavior:contain}
+.modal-f{padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:var(--ui-soft)}
+.modal-f .btn{min-height:38px;padding:0 18px}
+.kv-label{color:var(--ink3);letter-spacing:.04em}
+.tbl-wrap{-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+@media (min-width:900px){
+  .ph .ph-acts .btn{height:34px;min-height:34px;padding:0 14px;line-height:1;font-size:13px}
+  .btn--sm{min-height:30px}
+  .tbl th{padding:9px 12px}
+  .tbl td{padding:10px 12px}
+  .todo-row{min-height:44px;padding-top:9px;padding-bottom:9px}
+}
+@media not all and (min-width:900px){
+  .ph{align-items:flex-start}
+  .main{padding-bottom:calc(48px + env(safe-area-inset-bottom))}
+  .att-filters{padding:10px 10px 0;margin-bottom:12px}
+  .att-fl .k{min-height:30px}
+  .att-fl .chip{height:30px;padding:0 11px}
+  .inp,select.inp,.duty-sel{height:42px}
+  .modal-b{padding:16px}
+  .modal-f .btn{min-height:40px}
+}
+@media (hover:hover){
+  .todo-row--link:hover{background:var(--ui-row-hover)}
+  .mcard[onclick]:hover{border-color:#AFC5DB}
+  .tbl tbody tr:not(.att-group):not(.row-live):hover td{background:var(--ui-row-hover)}
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#1E1E1E;--ui-card-border:var(--line);--ui-thead:#2A3441;--ui-soft:#2E3845;--ui-row-hover:#283444}
+  .inp,select.inp,textarea.inp,.duty-sel{background:#202C3A;border-color:var(--line)}
+  .inp:focus,select.inp:focus,textarea.inp:focus,.duty-sel:focus{background:#243343}
+}
+@media (prefers-reduced-motion:reduce){
+  .todo-row--link,.mcard[onclick],.tbl tbody tr{transition:none}
+}
 </style>
 
 <script src="demo-data.js"></script>
@@ -1650,7 +1734,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-424';
+var CLIENT_BUILD = '20261126-426';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -2317,7 +2401,8 @@ function paintNav() {
   for (var i = 0; i < nav.children.length; i++) {
     var a = nav.children[i];
     var key = (a.getAttribute('href') || '').replace('#/', '');
-    if (key === cur) a.classList.add('on'); else a.classList.remove('on');
+    if (key === cur) { a.classList.add('on'); a.setAttribute('aria-current', 'page'); }
+    else { a.classList.remove('on'); a.removeAttribute('aria-current'); }
   }
 }
 function paintRailFoot() {
@@ -2340,6 +2425,19 @@ function paintRailFoot() {
   if (sc) sc.textContent = curScopeName() + '视图 · 切换';
   paintRailTerm();
 }
+function enhanceClickableCards() {
+  Array.prototype.forEach.call(document.querySelectorAll('.mcard[onclick],.todo-row--link[onclick]'), function (el) {
+    el.tabIndex = 0;
+    el.setAttribute('role', 'button');
+  });
+}
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  var target = e.target && e.target.closest ? e.target.closest('.mcard[onclick],.todo-row--link[onclick]') : null;
+  if (!target || e.target.closest('button,a,input,select,textarea')) return;
+  e.preventDefault();
+  target.click();
+});
 function render() {
   if (!DB) return;
   if (CLOUD && !ADMIN) { hideBootSkeleton(); unlockScreen(''); return; }
@@ -2362,6 +2460,7 @@ function render() {
   if (COLD_VIEW) html = coldBanner() + html;
   app.innerHTML = html;
   if (v === 'att') renderAttendance();
+  enhanceClickableCards();
   balancePhActs();
   var fitMeet = !!app.querySelector('.roster-sec') && !app.querySelector('.ro-note');
   app.classList.toggle('app--meet', fitMeet);
@@ -6692,9 +6791,9 @@ function renderAttendance() {
       '<button class="btn btn--sm" onclick="attShift(1)">下一' + unit + ' ›</button>' +
       '<span class="hintline" style="margin-left:6px">' + esc(range.label) + '</span>';
   box.innerHTML =
-    '<div class="att-bar"><span class="att-k">时间</span><div class="seg">' + modeTabs + '</div>' + timeCtl +
+    '<div class="att-filters"><div class="att-bar"><span class="att-k">时间</span><div class="seg">' + modeTabs + '</div>' + timeCtl +
     '</div>' +
-    '<div class="att-fl"><span class="k">类型</span>' + typeChips + '</div>' + deptChips + roleChips +
+    '<div class="att-fl"><span class="k">类型</span>' + typeChips + '</div>' + deptChips + roleChips + '</div>' +
     '<div class="tbl-wrap"><table class="tbl">' +
       '<colgroup><col style="width:8%"><col style="width:22%">' +
         cols.map(function () { return '<col style="width:' + (Math.floor(60 / cols.length)) + '%">'; }).join('') +

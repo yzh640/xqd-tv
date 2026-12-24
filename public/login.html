@@ -179,6 +179,16 @@ input:focus,select:focus{border-color:var(--brand);background:#fff;box-shadow:0 
 @media (max-width:820px){
   .face-body{padding:0 22px 42px}
 }
+/* 426：明确入口层级，统一键盘焦点与按钮反馈 */
+.submit{transition:background-color .15s ease,box-shadow .15s ease}
+.submit:focus-visible,.sand-toggle:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.linkish{min-height:30px;display:inline-flex;align-items:center;justify-content:center}
+.face-foot{gap:12px}
+@media (hover:hover){
+  .submit:not([disabled]):hover{background:#1F5385}
+  .linkish:hover{color:var(--brand)}
+}
+@media (prefers-reduced-motion:reduce){.submit{transition:none}}
 
 </style>
 </head>
@@ -194,7 +204,7 @@ input:focus,select:focus{border-color:var(--brand);background:#fff;box-shadow:0 
         <span class="org-name">电视台</span>
       </div>
       <div class="face-body">
-        <h1>登录</h1>
+        <h1>成员登录</h1>
         <form id="memberForm" autocomplete="off">
           <div class="q"><span class="req">*</span>姓名</div>
           <input id="mName" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="请输入姓名">

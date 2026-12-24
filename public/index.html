@@ -705,6 +705,63 @@ body.login-mode .submit{background:var(--brand);box-shadow:none}
   body.login-mode input:focus{background:#243343}
   body.login-mode .submit{background:var(--brand-solid)}
 }
+
+/* ===== 426 成员端细节优化：轻量状态卡、统一触控与长文阅读 ===== */
+:root{--paper:#E7EDF4;--ui-card-border:#D5E0EB;--ui-soft:#F7FAFD}
+body{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.sheet{border-color:var(--ui-card-border)}
+.sheet.logged header{padding-left:14px;padding-right:14px}
+.nav{padding-left:14px;padding-right:14px;border-bottom:1px solid rgba(255,255,255,.08)}
+main{background:var(--ui-soft);padding:16px 16px 28px}
+.who{padding:0 2px 2px}
+.sec{margin-top:16px}
+.sec-h{margin:18px 0 10px;padding-bottom:0}
+.sec-h h2{font-size:17px;line-height:1.4}
+.card{border-color:var(--ui-card-border);padding:13px 15px;transition:border-color .14s ease,background-color .14s ease}
+.card--row{column-gap:12px}
+.card .when-big{font-size:17px;letter-spacing:.01em}
+.card .m{font-size:13px;line-height:1.65;color:var(--ink2)}
+.card--mine,.card--must{background:#FFFBF2;border-left:3px solid #C39245}
+.card--live{background:#F1F8F3;border-left:3px solid #5D9270;border-color:#CCDCCF}
+.tags{gap:6px;margin-top:9px}
+.tags .tag{height:20px;padding:0 7px}
+.card-act .join{height:40px;padding:0 16px;font-size:14px}
+.mini{min-height:34px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;line-height:1.2}
+.duty-acts{gap:6px}
+.duty-note{background:#F4F8FD}
+table th,table td{padding-top:10px;padding-bottom:10px;line-height:1.5}
+table th{background:var(--ui-soft)}
+.kb{background:#fff;border:1px solid var(--ui-card-border);padding:16px;margin-bottom:12px}
+.kb h3{font-size:15px;line-height:1.5;margin-bottom:9px}
+.kb dt{margin-top:12px;line-height:1.55}
+.kb dd,.kb .lead{font-size:13px;line-height:1.8}
+.q{color:var(--ink)}
+input,textarea{background:#fff;border-color:var(--line)}
+input:focus,textarea:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px rgba(22,62,107,.10)}
+input[type=checkbox],input[type=radio],.poll-choice input[type=radio],.poll-choice input[type=checkbox]{accent-color:var(--brand)}
+.submit,.cta,.join,.btn,.mini{transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+.submit:focus-visible,.cta:focus-visible,.join:focus-visible,.btn:focus-visible,.mini:focus-visible,.logout:focus-visible,.scan-entry:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.poll-choice{background:#fff}
+@media (max-width:360px){
+  main{padding-left:12px;padding-right:12px}
+  .nav{padding-left:10px;padding-right:10px}
+  .card{padding-left:12px;padding-right:12px}
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#1E1E1E;--ui-soft:#2B3441}
+  main{background:var(--ui-soft)}
+  .card,.kb{background:var(--card);border-color:var(--line)}
+  .card--mine,.card--must{background:#363126;color:var(--ink);border-left-color:#A58B55}
+  .card--live{background:#233C31;color:var(--ink);border-left-color:#6B9B7D;border-color:#3B5C4A}
+  .card .m{color:var(--ink2)}
+  table th{background:#2B3441}
+  input,textarea{background:var(--fill);border-color:var(--line)}
+  input:focus,textarea:focus{background:#263443;border-color:#5A7EA2;box-shadow:0 0 0 3px rgba(169,203,244,.12)}
+  .poll-choice{background:var(--card)}
+}
+@media (prefers-reduced-motion:reduce){
+  .card,.submit,.cta,.join,.btn,.mini{transition:none}
+}
 </style>
 </head>
 <body>
@@ -829,7 +886,7 @@ body.login-mode .submit{background:var(--brand);box-shadow:none}
 <script>
 (function () {
   var KEY = 'wtb_member_v1';
-  var CLIENT_BUILD = '20261126-425';
+  var CLIENT_BUILD = '20261126-426';
   var RELOAD_KEY = 'wtb_member_reload_v1';
   var reloading = false;
   var app = document.getElementById('app');
