@@ -1186,8 +1186,8 @@ html,body{background:var(--paper)!important}
 .nav a{transition:background .15s ease,color .15s ease}
 .nav a.on{background:rgba(255,255,255,.12);box-shadow:none;color:#fff}
 @media (min-width:900px){
-  .rail-switch2{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.22)}
-  .rail-out2{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.26)}
+  .rail-switch2{background:rgba(104,163,226,.18);border-color:rgba(155,199,243,.44);color:#F3F8FE}
+  .rail-out2{background:rgba(104,163,226,.18);border-color:rgba(155,199,243,.44);color:#F3F8FE}
 }
 /* 扁平卡片与分区标题 */
 .panel{background:var(--card);border:1px solid var(--ui-card-border);box-shadow:none}
@@ -1201,13 +1201,18 @@ html,body{background:var(--paper)!important}
 .sec-title h2{display:inline-flex;align-items:center;gap:7px;font-weight:700}
 .sec-title h2::before{content:"";display:inline-block;width:4px;height:1em;border-radius:2px;background:var(--brand);flex:0 0 auto}
 .sec-title>span{font-size:12px;color:var(--ink3)}
-/* 扁平按钮 */
+/* 扁平按钮：次级按钮用品牌浅蓝，不再用灰白 */
 .btn{box-shadow:none;transition:background .14s ease,border-color .14s ease}
 .btn:not([disabled]):active{transform:none}
+.btn:not(.btn--primary):not(.btn--danger):not(.btn--link),
+.btn--ghost{background:#EDF4FC;border-color:#C6DAEF;color:var(--brand);box-shadow:none}
 .btn--primary{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:none}
-.btn--ghost{border-color:#D2DCE9}
 .btn--sm{box-shadow:none}
-.btn--danger{background:#FFF8F7}
+.btn--danger{background:#FFF6F4;border-color:#E4BEB7;color:var(--stamp);box-shadow:none}
+@media (hover:hover){
+  .btn:not([disabled]):not(.btn--primary):not(.btn--danger):not(.btn--link):hover,
+  .btn--ghost:hover{background:#E1EDF9;border-color:#ABC6E3}
+}
 /* 表单与分段 */
 .inp,select.inp,textarea.inp,.duty-sel{background:var(--ui-soft);border-color:#D2DCE9;transition:border-color .15s,box-shadow .15s,background .15s}
 .inp:focus,select.inp:focus,textarea.inp:focus,.duty-sel:focus{background:#fff;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-wash)}
@@ -1247,8 +1252,14 @@ html,body{background:var(--paper)!important}
 .avatar{background:#E3EEF9;color:var(--brand);font-weight:700;font-family:var(--sans)}
 @media (prefers-color-scheme:dark){
   .avatar{background:#243B55;color:var(--brand)}
+  .btn:not(.btn--primary):not(.btn--danger):not(.btn--link),
+  .btn--ghost{background:#203854;border-color:#46698F;color:#E7F1FC}
   .btn--primary{background:var(--brand-solid);border-color:var(--brand-solid);box-shadow:none}
-  .btn--danger{background:var(--card)}
+  .btn--danger{background:var(--card);border-color:#5A302B;color:var(--stamp)}
+  @media (hover:hover){
+    .btn:not([disabled]):not(.btn--primary):not(.btn--danger):not(.btn--link):hover,
+    .btn--ghost:hover{background:#294A6C;border-color:#5E86B1}
+  }
   .inp,select.inp,textarea.inp,.duty-sel{background:#202C3A;border-color:var(--line)}
   .inp:focus,select.inp:focus,textarea.inp:focus,.duty-sel:focus{background:#243343}
   .seg{background:#2A3543}
@@ -1527,7 +1538,7 @@ var SCOPE_KEY = 'hq_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-416';
+var CLIENT_BUILD = '20261126-417';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -2954,7 +2965,7 @@ function openNewMeeting() {
       </div>
       <div id="nm-proj"></div>
     </div>
-  `, '<button class="btn" onclick="closeModal()">取消</button><button class="btn btn--primary" onclick="createMeeting()">创建活动</button>');
+  `, '<button class="btn btn--primary" onclick="createMeeting()">创建活动</button>');
   renderPollOptions();
   renderProj();
   onTypeChange();
@@ -3468,7 +3479,6 @@ function openAddProj(mid) {
       </div>
       <div class="checkline boxed">${ppl}</div></div>`;
   modal('追加项目', body,
-    '<button class="btn" onclick="closeModal()">取消</button>' +
     '<button class="btn btn--primary" onclick="saveNewProj(\'' + m.id + '\')">添加</button>');
 }
 
@@ -3538,7 +3548,6 @@ function openEditProj(mid, pid) {
       <input class="inp" id="ep-place" placeholder="如：田径场" value="${esc(p.place || '')}"></div>
 `;
   modal('编辑项目', body,
-    '<button class="btn" onclick="closeModal()">取消</button>' +
     '<button class="btn btn--primary" onclick="saveEditProj(\'' + m.id + '\',\'' + p.id + '\')">保存</button>');
 }
 
@@ -3773,7 +3782,6 @@ function askAdminLeave(mid, pid) {
     '<div class="field"><label for="admin-leave-reason">请假理由</label>' +
       '<textarea class="inp" id="admin-leave-reason" maxlength="300" style="width:100%;min-height:84px" placeholder="请输入请假理由">' +
       esc((cur && cur.reason) || '') + '</textarea></div>',
-    '<button class="btn" onclick="closeModal()">取消</button>' +
     '<button class="btn btn--primary" onclick="saveAdminLeave(\'' + m.id + '\',\'' + pid + '\')">确认请假</button>');
 }
 function saveAdminLeave(mid, pid) {
@@ -3999,7 +4007,7 @@ function editExpected(mid) {
           esc(p.name) + (p.id === m.host ? '<span class="hintline" style="display:inline;margin-left:5px;font-weight:400">主持人</span>' : '') + pTags(p.id) + '</label>';
       })}
     </div>`,
-    '<button class="btn" onclick="closeModal()">取消</button><button class="btn btn--primary" onclick="doEditExpected(\'' + mid + '\')">保存名单</button>');
+    '<button class="btn btn--primary" onclick="doEditExpected(\'' + mid + '\')">保存名单</button>');
 }
 function doEditExpected(mid) {
   var m = meeting(mid);
@@ -4023,7 +4031,7 @@ function editAgenda(mid, aid) {
     <div class="field"><label for="ag-topic">事项</label><input class="inp" id="ag-topic" value="${esc(it.topic)}" placeholder="如：上周轮值执行情况"></div>
     <div class="field" style="margin-top:11px"><label for="ag-points">讨论要点</label>
       <textarea class="inp" id="ag-points" placeholder="写了什么、谁提的、争议在哪">${esc(it.points)}</textarea></div>`,
-    '<button class="btn" onclick="closeModal()">取消</button><button class="btn btn--primary" onclick="doAgenda(\'' + mid + '\',\'' + aid + '\')">保存</button>');
+    '<button class="btn btn--primary" onclick="doAgenda(\'' + mid + '\',\'' + aid + '\')">保存</button>');
 }
 function doAgenda(mid, aid) {
   var m = meeting(mid), topic = val('ag-topic');
@@ -4051,7 +4059,7 @@ function editDecision(mid, did) {
   modal(did ? '编辑决定' : '添加决定', `
     <div class="field"><label for="dc-text">决定内容</label>
       <textarea class="inp" id="dc-text" placeholder="如：器材室钥匙改为双人共管">${esc(d.text)}</textarea></div>`,
-    '<button class="btn" onclick="closeModal()">取消</button><button class="btn btn--primary" onclick="doDecision(\'' + mid + '\',\'' + did + '\')">保存</button>');
+    '<button class="btn btn--primary" onclick="doDecision(\'' + mid + '\',\'' + did + '\')">保存</button>');
 }
 function doDecision(mid, did) {
   var m = meeting(mid), txt = val('dc-text');
@@ -4510,7 +4518,7 @@ function openHandover(shiftId) {
     <div class="field" style="margin-top:12px"><label for="ho-reply">文字反馈（选填）</label>
       <textarea class="inp" id="ho-reply" placeholder="如：签到表已核对，值日完成；或说明未值日原因">${dm ? esc(dm.reply || '') : ''}</textarea></div>
     <div class="codebar" style="margin-top:16px">
-      <button class="btn" onclick="closeModal()">取消</button>
+      
       <button class="btn btn--primary" id="ho-go"${res ? '' : ' disabled'} onclick="doHandover('${shiftId}')">保存确认</button>
     </div>`, '');
   bindDutyChecks();
@@ -4611,7 +4619,7 @@ function openSwap(shiftId) {
     <div class="field"><label for="sw-to">换给谁</label><select class="inp" id="sw-to">${others.length ? listOptions(others, '') : '<option value="">没有其他人可换</option>'}</select></div>
     <div class="field" style="margin-top:11px"><label for="sw-reason">原因</label>
       <input class="inp" id="sw-reason" placeholder="如：课程冲突 / 临时出差"></div>`,
-    '<button class="btn" onclick="closeModal()">取消</button><button class="btn btn--primary" onclick="doSwap(\'' + shiftId + '\')">记录调班</button>');
+    '<button class="btn btn--primary" onclick="doSwap(\'' + shiftId + '\')">记录调班</button>');
 }
 function doSwap(shiftId) {
   if (SCOPE !== 'station' && shiftOwner(shiftId) !== SCOPE) { toast('只能调本部门的班'); return; }
@@ -4672,7 +4680,6 @@ function delMeeting(mid) {
   if (m.archived) { toast('已归档的活动不能删，先取消归档'); return; }
   modal('删除活动',
     '<div class="hintline">删掉「' + esc(m.title) + '」以后，这场活动的签到记录、项目与报名也一起没了，不能恢复。</div>',
-    '<button class="btn" onclick="closeModal()">取消</button>' +
     '<button class="btn btn--danger" onclick="doDelMeeting(\'' + m.id + '\')">确认删除</button>');
 }
 
@@ -5828,7 +5835,7 @@ function openApproveSwap(id) {
     '</select></div>' +
     '<div class="field" style="margin-top:11px"><label for="sw-reply">回复给申请人（选填）</label>' +
     '<input class="inp" id="sw-reply" placeholder="如：已改为岳海跃，谢谢提前说"></div>',
-    '<button class="btn" onclick="closeModal()">取消</button><button class="btn btn--primary" onclick="doApproveSwap(\'' + id + '\')">确认通过</button>');
+    '<button class="btn btn--primary" onclick="doApproveSwap(\'' + id + '\')">确认通过</button>');
 }
 
 function doApproveSwap(id) {
@@ -5865,7 +5872,7 @@ function openRejectSwap(id) {
   if (SCOPE !== 'station' && deptOfPerson(person(sw.personId)) !== SCOPE) { toast('只能处理本部门的调班'); return; }
   modal('驳回调班申请',
     '<div class="field"><label for="rj-reply">理由（成员能看到）</label><input class="inp" id="rj-reply" placeholder="如：这一天只有你能到"></div>',
-    '<button class="btn" onclick="closeModal()">取消</button><button class="btn btn--danger" onclick="doRejectSwap(\'' + id + '\')">确认驳回</button>');
+    '<button class="btn btn--danger" onclick="doRejectSwap(\'' + id + '\')">确认驳回</button>');
 }
 
 function doRejectSwap(id) {
@@ -5889,7 +5896,7 @@ function openHandleReport(id) {
     states.map(function (k) { return '<option' + ((rp.status || '未处理') === k ? ' selected' : '') + '>' + k + '</option>'; }).join('') +
     '</select></div>' +
     '<div class="field" style="margin-top:11px"><label for="hr-reply">处理说明</label><textarea class="inp" id="hr-reply" rows="3">' + esc(rp.reply || '') + '</textarea></div>',
-    '<button class="btn" onclick="closeModal()">取消</button><button class="btn btn--primary" onclick="doHandleReport(\'' + id + '\')">保存</button>');
+    '<button class="btn btn--primary" onclick="doHandleReport(\'' + id + '\')">保存</button>');
 }
 
 function doHandleReport(id) {
@@ -6541,7 +6548,7 @@ function openBackupImport() {
       <label for="bk-confirm">确认覆盖：在下面填「覆盖」两个字</label>
       <input class="inp" id="bk-confirm" placeholder="覆盖">
     </div>`,
-    '<button class="btn" onclick="closeModal()">取消</button><button class="btn btn--primary" onclick="doBackupImport()">开始导入</button>');
+    '<button class="btn btn--primary" onclick="doBackupImport()">开始导入</button>');
   var fileEl = document.getElementById('bk-file');
   if (fileEl) fileEl.addEventListener('change', onBackupFilePicked);
   Array.prototype.forEach.call(document.querySelectorAll('input[name="bk-mode"]'), function (r) {
@@ -6793,7 +6800,7 @@ function openPerson(id) {
       <div class="field"><label for="pe-phone">手机号（选填）</label><input class="inp" id="pe-phone" value="${esc(p.phone)}"></div>
     </div>
     <div class="checkline" style="margin-top:12px"><label><input type="checkbox" id="pe-active"${p.active ? ' checked' : ''}> 在岗（参与排班与签到名单）</label></div>`,
-    '<button class="btn" onclick="closeModal()">取消</button><button class="btn btn--primary" onclick="savePerson(\'' + id + '\')">保存</button>');
+    '<button class="btn btn--primary" onclick="savePerson(\'' + id + '\')">保存</button>');
   onPersonRoleChange();
 }
 function onPersonRoleChange() {
@@ -6870,7 +6877,6 @@ function askSwitchTerm() {
     '· 人员页、活动候选、值班名单都跟着这台电脑的学年走；排班按那一天所属学年取人<br>' +
     '· 新建活动只能落在 ' + esc(termStartISO(y)) + ' 至 ' + esc(termEndISO(y)) + ' 之间<br>' +
     '· 切回去随时能翻旧数据，不会删也不会停用任何人</div>',
-    '<button class="btn" onclick="closeModal()">取消</button>' +
     '<button class="btn btn--primary" onclick="doSwitchTerm(\'' + y + '\')">确认切换</button>');
 }
 /* ── 归档学年（只读视图）──
@@ -6999,7 +7005,6 @@ function openBulkImport() {
         return '<option value="' + d.id + '"' + (d.id === defDept ? ' selected' : '') + '>' + esc(deptName(d.id)) + '</option>';
       }).join('') + '</select></div>' : '') +
     '</div>',
-    '<button class="btn" onclick="closeModal()">取消</button>' +
     '<button class="btn btn--primary" onclick="doBulkImport()">导入到 ' + esc(termLabel(curTerm())) + '</button>');
 }
 function doBulkImport() {
@@ -7106,7 +7111,7 @@ function togglePerson(id) {
 function delPerson(id, fromInactive) {
   var p = person(id);
   modal('删除人员', '<div class="hintline">删除后无法恢复。</div>',
-    '<button class="btn" onclick="closeModal()">取消</button><button class="btn btn--danger" onclick="doDelPerson(\'' + id + '\',' + (fromInactive ? 'true' : 'false') + ')">确认删除</button>');
+    '<button class="btn btn--danger" onclick="doDelPerson(\'' + id + '\',' + (fromInactive ? 'true' : 'false') + ')">确认删除</button>');
 }
 function doDelPerson(id, fromInactive) {
   var p0 = person(id);

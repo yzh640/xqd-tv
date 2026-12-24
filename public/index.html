@@ -644,7 +644,7 @@ html,body{background:var(--paper)!important}
   background:rgba(255,255,255,.08);color:#F3F8FE;font-size:12px;font-weight:500;letter-spacing:.02em;
   flex:0 0 auto;white-space:nowrap;flex-direction:row;gap:0;line-height:1
 }
-.sheet.logged header .logout{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.32);color:#F3F8FE}
+.sheet.logged header .logout{background:rgba(104,163,226,.20);border-color:rgba(155,199,243,.46);color:#F3F8FE}
 .logout span{display:inline}
 .scan-entry{
   width:auto;height:36px;padding:0 10px;border:1px solid #fff;border-radius:16px;background:#fff;color:var(--brand-d);
@@ -671,7 +671,11 @@ main{padding:16px 18px 28px}
 .card .t{font-weight:700}
 .card--row .when-big{font-weight:700}
 /* 小按钮与表格 */
-.mini{background:#F4F8FD;border-color:#C9D9EC;color:var(--brand);font-weight:500;box-shadow:none}
+.mini{background:#E8F2FC;border-color:#C4D9EF;color:var(--brand);font-weight:500;box-shadow:none}
+.btn:not(.primary):not(.cancel){background:#EDF4FC;border-color:#C6DAEF;color:var(--brand);box-shadow:none}
+@media (hover:hover){
+  .mini:hover,.btn:not(.primary):not(.cancel):hover{background:#E0ECF9;border-color:#ABC6E3}
+}
 table th{color:var(--ink2);font-weight:600;letter-spacing:.05em}
 tr.today td{background:#EAF2FB}
 /* 登录模式 */
@@ -688,10 +692,14 @@ body.login-mode .submit{background:var(--brand);box-shadow:none}
   .sheet.logged header{background:#0B2A48}
   .nav{background:#081B2E}
   .nav button.on{background:#25527D}
-  .logout,.sheet.logged header .logout{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.30);color:#F3F8FE}
+  .logout,.sheet.logged header .logout{background:rgba(104,163,226,.20);border-color:rgba(155,199,243,.44);color:#F3F8FE}
   .scan-entry{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.30);color:#F3F8FE}
   .card{box-shadow:none}
-  .mini{background:#2B3B4D;border-color:#5A6E85;color:#DCEBFC}
+  .mini{background:#23405E;border-color:#46698F;color:#DCEBFC}
+  .btn:not(.primary):not(.cancel){background:#203854;border-color:#46698F;color:#E7F1FC}
+  @media (hover:hover){
+    .mini:hover,.btn:not(.primary):not(.cancel):hover{background:#294A6C;border-color:#5E86B1}
+  }
   tr.today td{background:#1E3045}
   body.login-mode input{background:#202C3A;border-color:var(--line)}
   body.login-mode input:focus{background:#243343}
@@ -821,7 +829,7 @@ body.login-mode .submit{background:var(--brand);box-shadow:none}
 <script>
 (function () {
   var KEY = 'wtb_member_v1';
-  var CLIENT_BUILD = '20261126-416';
+  var CLIENT_BUILD = '20261126-417';
   var RELOAD_KEY = 'wtb_member_reload_v1';
   var reloading = false;
   var app = document.getElementById('app');
