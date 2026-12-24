@@ -154,7 +154,7 @@ input:focus,select:focus{border-color:#BFD3CD;background:#fff}
 }
 
 /* ===== UI 精致化：登录卡片层次与控件细节 ===== */
-.face{border-color:#CFDAE6;box-shadow:0 18px 50px rgba(15,35,60,.14),0 2px 6px rgba(15,35,60,.05)}
+.face{border-color:#CFDAE6;box-shadow:none}
 .face-body{padding:0 30px 44px}
 .face-head{color:var(--ink2);font-weight:500}
 .org-name{font-weight:600;color:var(--ink2)}
@@ -162,14 +162,14 @@ h1{font-size:24px;font-weight:700;letter-spacing:.02em;margin-bottom:18px}
 .q{font-size:14px;color:var(--ink2);font-weight:600;letter-spacing:.04em;margin-bottom:6px}
 input,select{background:#F6F9FC;border:1px solid #DAE2EC}
 input:focus,select:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px rgba(22,62,107,.10)}
-.submit{background:linear-gradient(180deg,#245B96 0%,#163E6B 100%);box-shadow:0 6px 16px rgba(22,62,107,.22),inset 0 1px 0 rgba(255,255,255,.14)}
+.submit{background:var(--brand);box-shadow:none}
 .gap{height:13px}
 @media (prefers-color-scheme:dark){
-  .face{border-color:var(--line);box-shadow:0 18px 46px rgba(0,0,0,.42)}
+  .face{border-color:var(--line);box-shadow:none}
   .face-head,.org-name{color:var(--ink2)}
   input,select{background:#202C3A;border-color:var(--line)}
   input:focus,select:focus{background:#263443;border-color:#5A7EA2;box-shadow:0 0 0 3px rgba(169,203,244,.12)}
-  .submit{background:linear-gradient(180deg,#2F659B,#25527D);box-shadow:0 6px 16px rgba(0,0,0,.30)}
+  .submit{background:var(--brand-solid);box-shadow:none}
 }
 @media (max-width:820px){
   .face-body{padding:0 22px 42px}

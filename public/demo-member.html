@@ -625,22 +625,15 @@
   .nav{position:sticky;top:0;z-index:30}
   table thead th{position:sticky;top:62px;z-index:20;background:var(--card)}
 
-/* ===== UI 精致化：层次、头部与卡片细节（不改变既有 G3 圆角数值） ===== */
+/* ===== UI 精致化：扁平卡片、头部与排版细节（不改变既有 G3 圆角数值） ===== */
 :root{
   --ui-card-border:rgba(198,211,227,.9);
-  --ui-shadow-1:0 1px 2px rgba(15,35,60,.035),0 8px 22px rgba(15,35,60,.05);
-  --ui-shadow-sheet:0 2px 6px rgba(15,35,60,.05),0 20px 52px rgba(15,35,60,.13);
 }
-html,body{
-  background:
-    radial-gradient(900px 500px at 8% -12%,#E8F1FA 0%,transparent 58%),
-    radial-gradient(800px 460px at 100% 0%,#E6F0EB 0%,transparent 52%),
-    var(--paper)!important;
-}
-.sheet{border-color:var(--ui-card-border);box-shadow:var(--ui-shadow-sheet)}
-/* 登录状态头部：更紧凑的单行按钮 */
+html,body{background:var(--paper)!important}
+.sheet{border-color:var(--ui-card-border);box-shadow:none}
+/* 登录状态头部：扁平深蓝 + 紧凑单行按钮 */
 .sheet.logged header{
-  background:linear-gradient(145deg,#0A2745 0%,#123D6A 68%,#164873 100%);
+  background:#0E355B;
   padding:14px 14px 10px;align-items:center;gap:6px
 }
 .sheet.logged header .brand{color:#F3F8FE;font-weight:600;letter-spacing:.03em}
@@ -661,10 +654,10 @@ html,body{
 .head-right{gap:1px;flex:0 0 auto}
 .sheet.logged header .when{font-size:12px;letter-spacing:.01em}
 .sheet.logged header .refresh-stamp{font-size:12px}
-/* 导航条 */
+/* 扁平导航条 */
 .nav{gap:6px;padding:8px 18px 12px;background:#0D3054}
 .nav button{border-radius:16px;color:#CBD9E9;font-weight:500;transition:background .15s,color .15s}
-.nav button.on{background:linear-gradient(180deg,#2B629B,#1E4E7D);box-shadow:0 2px 8px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.10);font-weight:600}
+.nav button.on{background:#245B96;box-shadow:none;font-weight:600}
 main{padding:16px 18px 28px}
 /* 个人信息与分区标题 */
 .who{padding:2px 0 4px}
@@ -672,41 +665,37 @@ main{padding:16px 18px 28px}
 .who .role{color:var(--ink2)}
 .sec-h{margin-top:20px}
 .sec-h h2{display:inline-flex;align-items:center;gap:7px;font-weight:700}
-.sec-h h2::before{content:"";display:inline-block;width:3px;height:1em;border-radius:2px;background:linear-gradient(180deg,#4584C2,var(--brand));flex:0 0 auto}
-/* 卡片层次 */
-.card{border-color:var(--ui-card-border);box-shadow:var(--ui-shadow-1);margin-bottom:12px;padding:13px 15px}
-.card--mine,.card--must{background:linear-gradient(135deg,#FFFCF5,#FFF8EA);border-color:#E8D8B8}
-.card--live{background:linear-gradient(135deg,#EDF8F0,#E3F3E8);border-color:#C6DFCD}
+.sec-h h2::before{content:"";display:inline-block;width:3px;height:1em;border-radius:2px;background:var(--brand);flex:0 0 auto}
+/* 扁平卡片 */
+.card{border-color:var(--ui-card-border);box-shadow:none;margin-bottom:12px;padding:13px 15px}
 .card .t{font-weight:700}
 .card--row .when-big{font-weight:700}
 /* 小按钮与表格 */
-.mini{background:#F4F8FD;border-color:#C9D9EC;color:var(--brand);font-weight:500;box-shadow:0 1px 2px rgba(15,35,60,.04)}
+.mini{background:#F4F8FD;border-color:#C9D9EC;color:var(--brand);font-weight:500;box-shadow:none}
 table th{color:var(--ink2);font-weight:600;letter-spacing:.05em}
-tr.today td{background:linear-gradient(90deg,#E5EEF9,#EEF5FC)}
+tr.today td{background:#EAF2FB}
 /* 登录模式 */
-body.login-mode .sheet{max-width:430px;border-color:var(--ui-card-border);box-shadow:var(--ui-shadow-sheet)}
+body.login-mode .sheet{max-width:430px;border-color:var(--ui-card-border);box-shadow:none}
 body.login-mode header{padding:18px 22px 4px}
 body.login-mode main{padding:8px 24px 28px}
 body.login-mode h1{font-size:24px;font-weight:700;margin:6px 0 18px;letter-spacing:.02em}
 body.login-mode .q{font-size:14px;font-weight:600;color:var(--ink2);letter-spacing:.04em;margin-bottom:6px}
 body.login-mode input{background:#F6F9FC;border:1px solid #DAE2EC}
 body.login-mode input:focus{background:#fff;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-wash,#EDF2F8)}
-body.login-mode .submit{background:linear-gradient(180deg,#245B96,#163E6B);box-shadow:0 6px 16px rgba(22,62,107,.22),inset 0 1px 0 rgba(255,255,255,.14)}
+body.login-mode .submit{background:var(--brand);box-shadow:none}
 @media (prefers-color-scheme:dark){
-  html,body{background:radial-gradient(900px 480px at 8% -12%,#233347 0%,transparent 58%),radial-gradient(800px 440px at 100% 0%,#1F3330 0%,transparent 52%),var(--paper)!important}
-  .sheet{box-shadow:0 4px 10px rgba(0,0,0,.22),0 20px 50px rgba(0,0,0,.34)}
-  .sheet.logged header{background:linear-gradient(145deg,#071D33 0%,#0F3256 68%,#123D66 100%)}
+  .sheet{box-shadow:none}
+  .sheet.logged header{background:#0B2A48}
   .nav{background:#081B2E}
+  .nav button.on{background:#25527D}
   .logout,.sheet.logged header .logout{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.30);color:#F3F8FE}
   .scan-entry{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.30);color:#F3F8FE}
-  .card{box-shadow:0 2px 4px rgba(0,0,0,.20),0 10px 26px rgba(0,0,0,.22)}
-  .card--mine,.card--must{background:linear-gradient(135deg,#1B2B3D,#242A22);border-color:var(--line)}
-  .card--live{background:linear-gradient(135deg,#18352B,#162E25);border-color:#2B4A3D}
+  .card{box-shadow:none}
   .mini{background:#2B3B4D;border-color:#5A6E85;color:#DCEBFC}
-  tr.today td{background:linear-gradient(90deg,#1E3045,#22364C)}
+  tr.today td{background:#1E3045}
   body.login-mode input{background:#202C3A;border-color:var(--line)}
   body.login-mode input:focus{background:#243343}
-  body.login-mode .submit{background:linear-gradient(180deg,#2F659B,#25527D)}
+  body.login-mode .submit{background:var(--brand-solid)}
 }
 </style>
 <script src="demo-data.js"></script>
@@ -841,7 +830,7 @@ window.XQD_DEMO_STATE = window.XQD_DEMO.db();
 <script>
 (function () {
   var KEY = 'wtb_member_v1';
-  var CLIENT_BUILD = '20261126-415';
+  var CLIENT_BUILD = '20261126-416';
   var RELOAD_KEY = 'wtb_member_reload_v1';
   var reloading = false;
   var app = document.getElementById('app');
