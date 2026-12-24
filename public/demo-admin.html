@@ -223,6 +223,59 @@ b.nm,.mcard-t b.nm,.mcard-t--center b.nm,.mcard-t--meet b.nm,.mcard--person b.nm
 .p-sub-h h3{font-family:var(--sans);font-size:15px;font-weight:600;letter-spacing:.01em;color:var(--ink)}
 .p-sub-h span{font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums}
 .p-sub-h~.p-sub-h{border-top:1px solid var(--line)}
+/* 总览：待确认值日 / 待归档活动列表 */
+.home-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.home-col{min-width:0}
+@media (min-width:1100px){
+  .home-cols{grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:18px;align-items:start}
+  /* 待确认值日较多时在宽屏并成两列，避免总览被一长串日期撑开 */
+  .todo-grid--duty{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .todo-grid--duty .todo-row:nth-child(odd){border-right:1px solid var(--line2)}
+  .todo-grid--duty .todo-row:last-child:nth-child(odd){border-right:0}
+  .todo-grid--duty .todo-row:last-child,
+  .todo-grid--duty .todo-row:nth-last-child(2):nth-child(odd){border-bottom:0}
+}
+/* 左栏变窄后，活动行改成两行：时间/主持在上，标题/标签在下，避免标签被截断 */
+@media (min-width:900px){
+  .home-col--main .mcard--upcoming .mcard-t--upcoming{flex-wrap:wrap;align-items:center;gap:4px 10px}
+  .home-col--main .mcard--upcoming .mcard-line{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+  .home-col--main .mcard--upcoming .mcard-line--when{flex:0 1 auto}
+  .home-col--main .mcard--upcoming .mcard-line--title{flex:1 1 100%;flex-wrap:wrap}
+  .home-col--main .mcard--upcoming .mcard-title{flex:0 1 auto;white-space:normal;overflow:visible;text-overflow:clip}
+  .home-col--main .mcard--upcoming .mcard-t-tags{flex-wrap:wrap;overflow:visible;width:auto;flex:0 0 auto}
+}
+/* 总览右栏：本周轮值改成纵向日期列表，适应窄栏 */
+.week-list{display:grid}
+.week-row{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid var(--line2);min-width:0}
+.week-row:last-child{border-bottom:0}
+.week-row .wk-day{display:flex;align-items:baseline;gap:6px;font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.week-row .wk-day b{font-size:13px;font-weight:600;color:var(--ink)}
+.week-row .wk-name{font-size:14px;line-height:1.5;overflow-wrap:anywhere;min-width:0}
+.week-row.today{background:var(--brand-wash);border-left:3px solid var(--brand);padding-left:11px}
+.week-row.today .wk-day b{color:var(--brand)}
+@media not all and (min-width:900px){
+  .week-row{padding:9px 12px}
+  .week-row.today{padding-left:9px}
+}
+.todo-row{display:grid;grid-template-columns:86px minmax(0,1fr) auto auto;align-items:center;column-gap:12px;row-gap:5px;padding:10px 16px;border-bottom:1px solid var(--line2)}
+.todo-row:last-child{border-bottom:0}
+.todo-row--link{cursor:pointer}
+.todo-row--link:hover{background:var(--ui-soft)}
+.todo-date{font-size:13px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.todo-main{display:flex;align-items:center;gap:6px 8px;min-width:0;flex-wrap:wrap}
+.todo-main b{min-width:0;font-size:14px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.todo-state{justify-self:end;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.todo-act{justify-self:end;white-space:nowrap}
+.todo-act .btn--sm{min-height:28px;padding:0 10px;font-size:13px}
+.todo-go{font-size:13px;font-weight:600;color:var(--brand);white-space:nowrap}
+@media not all and (min-width:900px){
+  .todo-row{grid-template-columns:minmax(0,1fr) auto;padding:10px 12px;column-gap:10px}
+  .todo-date{grid-column:1;grid-row:1;font-size:14px}
+  .todo-state{grid-column:2;grid-row:1;justify-self:end}
+  .todo-main{grid-column:1;grid-row:2;align-items:flex-start}
+  .todo-act{grid-column:2;grid-row:2;justify-self:end;align-self:start}
+  .todo-act .btn--sm{min-height:32px;padding:0 10px;font-size:12px}
+}
 .p-sub-h+.tbl-wrap,.p-sub-h+.p-sub-b{border-radius:0}
 .p-sub-b .mcard{padding-left:16px;padding-right:16px}
 @media (max-width:899.9px){
@@ -1558,7 +1611,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-421';
+var CLIENT_BUILD = '20261126-422';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -2590,8 +2643,50 @@ function homeWeeks() {
   return [{ dept: 'station', wk: weekView(mondayOf(todayISO())) }];
 }
 
+/* 总览待办：本学年已到日期但还没二次确认的班次。
+   按原始周记录逐条取，避免同一起始周里其他部门的排班被 weekView 合并吞掉；同一条 shift 只取一次。 */
+function pendingDutyList() {
+  var today = todayISO(), seen = {}, out = [];
+  ((DB.duty && DB.duty.weeks) || []).forEach(function (wk) {
+    if (!wk) return;
+    (wk.shifts || []).forEach(function (s) {
+      if (!s || !s.personId || !s.date) return;
+      var key = s.id || (s.date + '|' + s.personId);
+      if (seen[key]) return;
+      seen[key] = 1;
+      if (!inTerm(s.date) || s.date > today) return;
+      if (dutyResult(wk, s) !== 'pending') return;
+      var owner = deptOfPerson(person(s.personId));
+      if (SCOPE !== 'station' && owner !== SCOPE) return;
+      out.push({ wk: wk, s: s, owner: owner });
+    });
+  });
+  out.sort(function (a, b) {
+    if (a.s.date !== b.s.date) return a.s.date < b.s.date ? -1 : 1;
+    return pName(a.s.personId) < pName(b.s.personId) ? -1 : pName(a.s.personId) > pName(b.s.personId) ? 1 : 0;
+  });
+  return out;
+}
+
+/* 总览待办：本学年已结束（或时间待定）但还没点「归档」的活动 */
+function pendingArchiveList() {
+  return (DB.meetings || []).filter(function (m) {
+    if (!m || m.archived) return false;
+    var d = m.dept || 'wenti';
+    if (SCOPE !== 'station' && d !== SCOPE && d !== 'station') return false;
+    if (termOfMeeting(m) !== curTerm()) return false;
+    var ph = meetPhase(m);
+    return ph.label === '已结束' || ph.noTime;
+  }).sort(function (a, b) {
+    var da = (a.date || String(a.createdAt || '').slice(0, 10));
+    var db = (b.date || String(b.createdAt || '').slice(0, 10));
+    return da < db ? 1 : da > db ? -1 : 0;
+  });
+}
+
 function viewHome() {
   var today = todayISO();
+  var mon = mondayOf(today);
   var packs = homeWeeks();
   var todayShifts = [];
   packs.forEach(function (p) {
@@ -2608,18 +2703,19 @@ function viewHome() {
       '</div>' : '') + '</div>';
   }).join('') : '<div class="empty">今日暂无值班</div>';
 
-  var weekCells = weekDates(mondayOf(today)).map(function (d) {
+  var weekRows = weekDates(mon).map(function (d) {
     var names = [];
     packs.forEach(function (p) {
       (p.wk.shifts || []).filter(function (s) { return s.date === d; }).forEach(function (s) {
         names.push(pName(s.personId));
       });
     });
-    return '<div class="week-cell' + (d === today ? ' today' : '') + '">' +
-      '<div class="wd">' + md(d) + '　' + dayCN(d) + '</div>' +
-      '<div class="wn">' + (names.length ? esc(names.join('、')) : '<span class="muted">—</span>') + '</div></div>';
+    return '<div class="week-row' + (d === today ? ' today' : '') + '">' +
+      '<div class="wk-day"><b>' + md(d) + '</b><span>' + dayCN(d) + '</span></div>' +
+      '<div class="wk-name">' + (names.length ? esc(names.join('、')) : '<span class="muted">—</span>') + '</div></div>';
   }).join('');
 
+  var upList = upcomingList();
   return `
   <div class="ph">
     <div>
@@ -2629,15 +2725,23 @@ function viewHome() {
   </div>
   ${DB.meta.demo ? demoNote() : ''}
 
-  ${reportPendingBlock()}
+  ${homePendingBlock()}
 
-  ${upcomingBlock()}
-
-  <div class="sec-title"><h2>今日值班</h2></div>
-  <div class="panel"><div class="panel-b">${todayCard}</div></div>
-
-  <div class="sec-title"><h2>本周轮值一览</h2></div>
-  <div class="panel"><div class="panel-b tight"><div class="week-grid">${weekCells}</div></div></div>`;
+  <div class="home-cols">
+    <div class="home-col home-col--main">
+      <div class="sec-title"><h2>进行中与未来活动</h2><span>${upList.length} 场</span></div>
+      ${upcomingBlock(upList)}
+    </div>
+    <div class="home-col home-col--side">
+      <div class="sec-title"><h2>值班</h2><span>今日与本周</span></div>
+      <div class="panel">
+        <div class="p-sub-h"><h3>今日值班</h3><span>${md(today)} ${dayCN(today)}</span></div>
+        <div class="panel-b">${todayCard}</div>
+        <div class="p-sub-h"><h3>本周轮值一览</h3><span>${md(mon)} – ${md(addDays(mon, 6))}</span></div>
+        <div class="week-list">${weekRows}</div>
+      </div>
+    </div>
+  </div>`;
 }
 
 /* =========================================================
@@ -4476,36 +4580,73 @@ function pendingBlock() {
     '<div class="panel"><div class="panel-b" style="padding:0">' + body + '</div></div>';
 }
 
-function reportPendingBlock(heading) {
-  heading = heading || '异常上报';
-  var list = reportPending().filter(inScopeRec)
+function homePendingBlock() {
+  var reports = reportPending().filter(inScopeRec)
     .filter(function (x) { return inTerm(String(x.at || '').slice(0, 10)); })
     .slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; });
-  if (!list.length) return '';
+  var duties = pendingDutyList();
+  var meets = pendingArchiveList();
+  if (!reports.length && !duties.length && !meets.length) return '';
   var narrowMode = narrow();
-  var cards = list.map(function (x) {
-    var cls = x.status === '处理中' ? 'brand' : 'warn';
-    return '<div class="mcard mcard--rowacts"><div class="mcard-t"><b class="nm">' + pWho(x.personId) + '</b>' + chip(cls, x.status || '未处理') + '</div>' +
-      '<div class="mcard-m">' + esc((x.at || '').slice(5, 16)) + '</div>' +
-      '<div class="mcard-m">' + esc(x.text) + '</div>' +
-      '<div class="mcard-a"><button class="btn btn--sm btn--primary" onclick="openHandleReport(\'' + x.id + '\')">处理</button></div></div>';
-  }).join('');
-  var rows = list.map(function (x) {
-    var cls = x.status === '处理中' ? 'brand' : 'warn';
-    return '<tr><td>' + pWho(x.personId) + '</td><td class="num muted">' + esc((x.at || '').slice(5, 16)) + '</td>' +
-      '<td>' + esc(x.text) + '</td><td>' + chip(cls, x.status || '未处理') + '</td>' +
-      '<td style="white-space:nowrap"><button class="btn btn--sm btn--primary" onclick="openHandleReport(\'' + x.id + '\')">处理</button></td></tr>';
-  }).join('');
-  return `<div class="sec-title"><h2>${heading}</h2><span>${list.length} 条未完成</span></div>
-  <div class="panel"><div class="panel-b" style="padding:0">
-    ${narrowMode ? cards : `<div class="tbl-wrap"><table class="tbl" style="table-layout:fixed">
-      <colgroup><col style="width:18%"><col style="width:14%"><col style="width:46%"><col style="width:12%"><col style="width:10%"></colgroup>
-      <thead><tr><th>提交人</th><th>时间</th><th>内容</th><th>状态</th><th>操作</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table></div>`}
-  </div></div>`;
-}
+  var summary = [];
+  var body = '';
 
+  if (duties.length) {
+    summary.push(duties.length + ' 天值日未确认');
+    body += '<div class="p-sub-h"><h3>待确认值日</h3><span>' + duties.length + ' 天</span></div>' +
+      '<div class="todo-grid todo-grid--duty">' + duties.map(function (it) {
+        var s = it.s;
+        return '<div class="todo-row">' +
+          '<div class="todo-date">' + md(s.date) + ' ' + dayCN(s.date) + '</div>' +
+          '<div class="todo-main">' + pWho(s.personId) + '</div>' +
+          '<div class="todo-state">' + dutyStateChip(it.wk, s) + '</div>' +
+          '<div class="todo-act"><button type="button" class="btn btn--sm btn--primary" onclick="openHandover(\'' + s.id + '\')">值日确认</button></div>' +
+          '</div>';
+      }).join('') + '</div>';
+  }
+
+  if (meets.length) {
+    summary.push(meets.length + ' 场活动未归档');
+    body += '<div class="p-sub-h"><h3>待归档活动</h3><span>' + meets.length + ' 场</span></div>' +
+      meets.map(function (m) {
+        var d = m.dept || 'wenti';
+        var ph = meetPhase(m);
+        var day = m.date || String(m.createdAt || '').slice(0, 10);
+        return '<div class="todo-row todo-row--link" role="button" tabindex="0" onclick="go(\'/meet/' + m.id + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();go(\'/meet/' + m.id + '\')}">' +
+          '<div class="todo-date">' + (day ? md(day) + ' ' + dayCN(day) : '—') + '</div>' +
+          '<div class="todo-main"><b>' + esc(m.title) + '</b>' + deptTagHTML(d) + (m.type ? chip('type', m.type) : '') + '</div>' +
+          '<div class="todo-state">' + chip(ph.kind, ph.label) + '</div>' +
+          '<div class="todo-act"><button type="button" class="btn btn--sm" onclick="event.stopPropagation();go(\'/meet/' + m.id + '\')">去归档</button></div>' +
+          '</div>';
+      }).join('');
+  }
+
+  if (reports.length) {
+    summary.push(reports.length + ' 条异常上报未完成');
+    var rpCards = reports.map(function (x) {
+      var cls = x.status === '处理中' ? 'brand' : 'warn';
+      return '<div class="mcard mcard--rowacts"><div class="mcard-t"><b class="nm">' + pWho(x.personId) + '</b>' + chip(cls, x.status || '未处理') + '</div>' +
+        '<div class="mcard-m">' + esc((x.at || '').slice(5, 16)) + '</div>' +
+        '<div class="mcard-m">' + esc(x.text) + '</div>' +
+        '<div class="mcard-a"><button class="btn btn--sm btn--primary" onclick="openHandleReport(\'' + x.id + '\')">处理</button></div></div>';
+    }).join('');
+    var rpRows = reports.map(function (x) {
+      var cls = x.status === '处理中' ? 'brand' : 'warn';
+      return '<tr><td>' + pWho(x.personId) + '</td><td class="num muted">' + esc((x.at || '').slice(5, 16)) + '</td>' +
+        '<td>' + esc(x.text) + '</td><td>' + chip(cls, x.status || '未处理') + '</td>' +
+        '<td style="white-space:nowrap"><button class="btn btn--sm btn--primary" onclick="openHandleReport(\'' + x.id + '\')">处理</button></td></tr>';
+    }).join('');
+    body += '<div class="p-sub-h"><h3>异常上报</h3><span>' + reports.length + ' 条未完成</span></div>' +
+      (narrowMode ? '<div class="p-sub-b">' + rpCards + '</div>' : `<div class="tbl-wrap"><table class="tbl" style="table-layout:fixed">
+        <colgroup><col style="width:18%"><col style="width:14%"><col style="width:46%"><col style="width:12%"><col style="width:10%"></colgroup>
+        <thead><tr><th>提交人</th><th>时间</th><th>内容</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>${rpRows}</tbody>
+      </table></div>`);
+  }
+
+  return '<div class="sec-title"><h2>待处理</h2><span>' + summary.join(' · ') + '</span></div>' +
+    '<div class="panel"><div class="panel-b" style="padding:0">' + body + '</div></div>';
+}
 
 var hoSyncAt = 0;
 function openHandover(shiftId) {
@@ -5946,8 +6087,8 @@ function doHandleReport(id) {
   closeModal(); render();
 }
 
-function upcomingBlock() {
-  var list = (DB.meetings || []).filter(function (m) {
+function upcomingList() {
+  return (DB.meetings || []).filter(function (m) {
     if (!m || m.archived) return false;
     var d = m.dept || 'wenti';
     if (SCOPE !== 'station' && d !== SCOPE && d !== 'station') return false;
@@ -5961,6 +6102,10 @@ function upcomingBlock() {
     var kb = (b.date || '') + ' ' + (b.start || '');
     return ka < kb ? -1 : ka > kb ? 1 : 0;
   });
+}
+
+function upcomingBlock(list) {
+  list = list || upcomingList();
   var rows = list.length ? list.map(function (m) {
     var ph = meetPhase(m);
     var d = m.dept || 'wenti';
@@ -5980,8 +6125,7 @@ function upcomingBlock() {
       (m.type ? chip('', m.type) : '') + chip(ph.kind, ph.label) + '</span></div>' +
       '</div></div>';
   }).join('') : '<div class="empty" style="padding:18px 0">暂无进行中或待开始的活动</div>';
-  return '<div class="sec-title"><h2>进行中与未来活动</h2><span>' + list.length + ' 场</span></div>' +
-    '<div class="panel"><div class="panel-b" style="padding:0">' + rows + '</div></div>';
+  return '<div class="panel"><div class="panel-b" style="padding:0">' + rows + '</div></div>';
 }
 
 function viewAdmin() {
