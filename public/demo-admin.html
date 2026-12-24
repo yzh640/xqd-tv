@@ -1546,7 +1546,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-418';
+var CLIENT_BUILD = '20261126-419';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -2289,7 +2289,7 @@ function balancePhActs() {
 function modal(title, body, footer, opts) {
   opts = opts || {};
   var mask = document.getElementById('mask');
-  var foot = footer === undefined ? '<button class="btn" onclick="closeModal()">关闭</button>' : footer;
+  var foot = footer === undefined ? '' : footer;
   mask.innerHTML = '<div class="modal" role="dialog" aria-modal="true">' +
     '<div class="modal-h"><h3>' + title + '</h3>' + (opts.noX ? '' : '<button class="x" onclick="closeModal()" aria-label="关闭">×</button>') + '</div>' +
     '<div class="modal-b">' + body + '</div>' +
@@ -2422,7 +2422,7 @@ function openAdminSessions() {
   if (!ADMIN_TOKEN) { toast('登录后才能查看登录设备'); return; }
   modal('登录设备',
     '<div id="sessList" class="hintline"><span class="spinner"></span> 正在读取设备…</div>',
-    '<button class="btn" onclick="loadAdminSessions()">刷新</button><button class="btn" onclick="closeModal()">关闭</button>');
+    '<button class="btn" onclick="loadAdminSessions()">刷新</button>');
   loadAdminSessions();
 }
 
@@ -4680,7 +4680,7 @@ function publishWeek(startISO) {
     '\n若有时间问题无法值日可在网页申请换班。';
   modal('公布值班表', '' +
     '<textarea class="inp" style="min-height:240px" id="pub-text">' + esc(text) + '</textarea>',
-    '<button class="btn" onclick="closeModal()">关闭</button>' +
+    '' +
     '<button class="btn" onclick="copyEl(\'pub-text\')">复制文字</button>' +
     '<button class="btn btn--primary" onclick="printDutySheet(\'' + startISO + '\')">打印本周签到表</button>');
 }
@@ -6781,7 +6781,7 @@ function openPersonStats(id) {
         attDetailBlock('请假', d.leave, function (x) { return esc(x.d) + '　' + esc(dayCN(x.d)) + '　' + esc(x.t) + (x.r ? '　理由：' + esc(x.r) : ''); }) +
         attDetailBlock('未值日', d.dutyMiss, function (x) { return esc(x.d) + '　' + esc(dayCN(x.d)); });
     })()}`,
-    '<button class="btn" onclick="closeModal()">关闭</button>');
+    '');
 }
 
 
@@ -7111,7 +7111,7 @@ function openInactive() {
   modal('停用名单（' + ppl.length + ' 人）' + tip('停用的人不再进入新的应到、排班和候选名单；恢复后立刻回到名单里。'),
     rows ? '<div class="icklist">' + rows + '</div>'
       : '<div class="empty">暂无停用人员</div>',
-    '<button class="btn" onclick="closeModal()">关闭</button>');
+    '');
 }
 function restorePerson(id) {
   var p = person(id);
