@@ -429,6 +429,13 @@ textarea.inp{height:auto;min-height:82px;padding:8px 10px;line-height:1.6;resize
 .seg button{border:0;background:none;padding:6px 11px;font-size:14px;cursor:pointer;color:var(--ink2)}
 .seg button.on{background:var(--brand);color:#fff}
 #nm-time-seg{width:max-content;max-width:100%;justify-self:start}
+/* 新建活动：时间安排在左、地点在右同一行；窄屏再上下排列 */
+.nm-sched-row{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:11px;align-items:start;margin-top:11px}
+.nm-sched-row #nm-time-seg{height:38px}
+.nm-sched-row #nm-time-seg button{display:inline-flex;align-items:center;justify-content:center}
+/* 拍摄任务项目行：日期/开始/结束一行，地点单独占满一行 */
+.proj .pr-place-field{grid-column:1/-1}
+@media (max-width:560px){.nm-sched-row{grid-template-columns:minmax(0,1fr)}}
 .poll-opt{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) minmax(0,.8fr) auto;gap:9px;align-items:end;
   border:1px solid var(--line);border-radius:16px;padding:9px;margin-bottom:8px;background:var(--card)}
 .poll-opt.proj--blue{background:#EAF3FB;border-color:#C9DBEE}
@@ -1551,7 +1558,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-420';
+var CLIENT_BUILD = '20261126-421';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -2745,7 +2752,7 @@ function projRowHTML(p, i) {
     '<div class="field"><label>日期</label><input class="inp pr-date" type="date" value="' + esc(p.date) + '"></div>' +
     '<div class="field"><label>开始</label><input class="inp pr-start" type="time" value="' + esc(p.start) + '"></div>' +
     '<div class="field"><label>结束</label><input class="inp pr-end" type="time" value="' + esc(p.end) + '"></div>' +
-    '<div class="field"><label>地点</label><input class="inp pr-place" value="' + esc(p.place) + '" placeholder="如：W606"></div></div>' +
+    '<div class="field pr-place-field"><label>地点</label><input class="inp pr-place" value="' + esc(p.place) + '" placeholder="如：W606"></div></div>' +
     '<div class="field" style="margin-top:9px"><div class="check-all-bar">' +
     '<label>指定人员' + tip('可先指定人员，剩余名额供自由报名') + '</label>' +
     '<label class="check-all"><input type="checkbox" id="pr-all-' + i + '"' + (allOn ? ' checked' : '') +
@@ -2905,6 +2912,8 @@ function onTypeChange() {
     renderProj();
   }
   document.getElementById('nm-place-wrap').hidden = shoot;
+  var srow = document.getElementById('nm-sched-row');
+  if (srow) srow.hidden = shoot;
   document.getElementById('nm-att-wrap').hidden = shoot;
   document.getElementById('nm-proj-wrap').hidden = !shoot;
 }
@@ -2937,14 +2946,16 @@ function openNewMeeting() {
       <div class="field"><label for="nm-type">类型</label><select class="inp" id="nm-type" onchange="onTypeChange()">
         ${typeOptions()}</select></div>
     </div>
-    <div class="field" style="margin-top:11px">
-      <label>时间安排</label>
-      <div class="seg" id="nm-time-seg">
-        <button type="button" class="on" data-tm="manual" onclick="setTimeMode('manual')">手动设定</button>
-        <button type="button" data-tm="poll" onclick="setTimeMode('poll')">发起投票</button>
+    <div class="nm-sched-row" id="nm-sched-row">
+      <div class="field">
+        <label>时间安排</label>
+        <div class="seg" id="nm-time-seg">
+          <button type="button" class="on" data-tm="manual" onclick="setTimeMode('manual')">手动设定</button>
+          <button type="button" data-tm="poll" onclick="setTimeMode('poll')">发起投票</button>
+        </div>
       </div>
+      <div class="field" id="nm-place-wrap"><label for="nm-place">地点</label><input class="inp" id="nm-place" placeholder="如：文体部办公室"></div>
     </div>
-    <div class="field" id="nm-place-wrap" style="margin-top:11px"><label for="nm-place">地点</label><input class="inp" id="nm-place" placeholder="如：文体部办公室"></div>
     <div class="nm-base" style="margin-top:11px" id="nm-time-wrap">
       <div class="field"><label for="nm-date">日期</label><input class="inp" id="nm-date" type="date" value="${today}" onchange="onMeetTime('date')"></div>
       <div class="field"><label for="nm-start">开始</label><input class="inp" id="nm-start" type="time" value="19:30" onchange="onMeetTime('start')"></div>
