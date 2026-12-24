@@ -167,9 +167,15 @@ b.nm,.mcard-t b.nm,.mcard-t--center b.nm,.mcard-t--meet b.nm,.mcard--person b.nm
 .tags>.chip{flex:0 0 auto}
 .dutyfb{font-size:12px;color:var(--ink3);line-height:1.55;margin-top:2px}
 .meet-title{font-weight:700}
+.meet-sub{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:2px}
+.meet-sub-i{display:inline-block;white-space:nowrap}
+.meet-sub-dot{color:var(--ink3)}
 .meet-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-width:0}
 .meet-head .meet-head-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .mcard-m{font-size:12px;color:var(--ink2);line-height:1.62;overflow-wrap:anywhere}
+.meet-meta{display:flex;flex-wrap:wrap;column-gap:10px;row-gap:1px;align-items:center}
+.meet-meta>span{white-space:nowrap}
+.meet-meta-grp{display:inline-flex;gap:10px;white-space:nowrap}
 .mcard--meet .mcard-when{font-size:16px;font-weight:600;line-height:1.5;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .mcard-a{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
 /* 人员卡片（窄屏）：按钮跟名字同一行、靠右、与名字垂直居中 */
@@ -226,8 +232,11 @@ b.nm,.mcard-t b.nm,.mcard-t--center b.nm,.mcard-t--meet b.nm,.mcard--person b.nm
 /* 总览：待确认值日 / 待归档活动列表 */
 .home-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
 .home-col{min-width:0}
+.home-cols>.home-col>.sec-title:first-child{margin-top:10px}
 @media (min-width:1100px){
-  .home-cols{grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:18px;align-items:start}
+  .home-cols{grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:18px;align-items:stretch}
+  .home-col{display:flex;flex-direction:column}
+  .home-col>.panel{flex:1 1 auto}
   /* 待确认值日较多时在宽屏并成两列，避免总览被一长串日期撑开 */
   .todo-grid--duty{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .todo-grid--duty .todo-row:nth-child(odd){border-right:1px solid var(--line2)}
@@ -275,6 +284,13 @@ b.nm,.mcard-t b.nm,.mcard-t--center b.nm,.mcard-t--meet b.nm,.mcard--person b.nm
   .todo-main{grid-column:1;grid-row:2;align-items:flex-start}
   .todo-act{grid-column:2;grid-row:2;justify-self:end;align-self:start}
   .todo-act .btn--sm{min-height:32px;padding:0 10px;font-size:12px}
+  .todo-grid--duty .todo-row{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;padding:8px 12px;column-gap:8px;row-gap:0}
+  .todo-grid--duty .todo-row .todo-date{grid-column:1;grid-row:1;font-size:13px;align-self:center}
+  .todo-grid--duty .todo-row .todo-main{grid-column:2;grid-row:1;align-items:center;flex-wrap:nowrap;gap:6px;min-width:0}
+  .todo-grid--duty .todo-row .todo-main>*{flex:0 0 auto}
+  .todo-grid--duty .todo-row .todo-state{display:none}
+  .todo-grid--duty .todo-row .todo-act{grid-column:3;grid-row:1;align-self:center}
+  .todo-grid--duty .todo-row .todo-act .btn--sm{min-height:30px;padding:0 10px;font-size:12px}
 }
 .p-sub-h+.tbl-wrap,.p-sub-h+.p-sub-b{border-radius:0}
 .p-sub-b .mcard{padding-left:16px;padding-right:16px}
@@ -345,6 +361,8 @@ b.nm,.mcard-t b.nm,.mcard-t--center b.nm,.mcard-t--meet b.nm,.mcard--person b.nm
 .duty-line{display:flex;gap:6px;align-items:center;margin-top:7px}
 .duty-sel{flex:0 0 112px;width:112px;height:34px;font-size:14px;padding:0 6px}
 .duty-line .btn{padding:0 9px;height:34px;font-size:14px;flex:0 0 auto;white-space:nowrap}
+  .duty-line .duty-sel{flex:1 1 auto;width:auto;min-width:0;height:38px}
+  .duty-line .btn{height:38px;min-height:38px}
 .mcard.today-row{position:relative;border-color:#C9D5E2;background:#E3ECF7}
 .mcard.today-row:before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;background:var(--brand);border-radius:6px}
 .duty-today{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:2px 0}
@@ -725,7 +743,7 @@ textarea.inp{height:auto;min-height:82px;padding:8px 10px;line-height:1.6;resize
   .rail-mid{display:flex;flex:1 1 auto;flex-direction:column;align-items:center;justify-content:center;min-width:0;gap:2px;padding:0 4px}
   .rail-stamp--mobile{display:block;max-width:100%;font-size:12px;line-height:1.45;color:#A9BDD4;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;letter-spacing:.01em}
   .nav{order:3}
-  .rail-link--mobile{display:block;flex:0 0 auto;margin:0;padding:0;border:0;background:none;color:#D6E2F1;font-size:12px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .rail-link--mobile{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;height:30px;margin:0;padding:0 10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#D6E2F1;font-size:12px;line-height:1;text-decoration:none;cursor:pointer;font-family:inherit;white-space:nowrap}
   .rail-out{margin-left:0}
   .brand-txt{flex:0 1 auto;min-width:0}
   .rail .brand{gap:8px;padding:8px 10px 6px}
@@ -758,12 +776,19 @@ textarea.inp{height:auto;min-height:82px;padding:8px 10px;line-height:1.6;resize
   .modal{display:flex;flex-direction:column;width:100%;max-width:560px;min-height:0;max-height:calc(100vh - 28px);border:1px solid var(--line);border-radius:28px;box-shadow:0 18px 50px rgba(10,20,16,.28)}
   .modal-b{flex:1;min-height:0;max-height:none;overflow:auto;background:var(--card)}
   .modal-f{position:static;flex:none}
-  .qr-box{grid-template-columns:1fr}
-  .qr-code{max-width:100%}
+  .qr-box{grid-template-columns:1fr;justify-items:center;gap:10px}
+  .qr-code{width:168px;max-width:100%}
+  .qr-box .qr-side{width:100%}
+  .qr-box .codebar{justify-content:center}
 }
 @media not all and (min-width:900px){
   .ph-row{display:flex;width:100%;gap:6px}
   .ph-row .btn{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+}
+@media (max-width:350px){
+  .rail .brand{gap:5px;padding:8px 8px 6px}
+  .brand-txt b{font-size:13px;letter-spacing:0}
+  .rail-switch,.rail-out,.rail-link--mobile{padding:0 7px;font-size:11px}
 }
 @media (min-width:700px) and (max-width:899.9px){
 .nav{grid-template-columns:repeat(6,1fr);gap:4px;padding:6px 10px}
@@ -1221,7 +1246,8 @@ select option:checked{background:#1B9496;color:#fff}
   .tabs button:not(.on):hover,.scope-tab:not(.on):hover{background:none;color:var(--brand);border-color:transparent}
   .rail-switch:hover,.rail-switch2:hover,.rail-out:hover,.rail-out2:hover,
   .scope-chip:hover{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.68)}
-  .rail-link:hover,.rail-link--mobile:hover{background:none;color:#fff}
+  .rail-link:hover{background:none;color:#fff}
+  .rail-link--mobile:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.55);color:#fff}
   .btn--primary:not([disabled]):hover,.loginp .submit:not([disabled]):hover,.submit:not([disabled]):hover{background:var(--hov-primary);border-color:var(--hov-primary);color:#fff}
   .btn--danger:not([disabled]):hover{background:var(--hov-danger);border-color:var(--stamp)}
   .btn--link:hover{background:var(--hov-btn);border-color:transparent}
@@ -1299,12 +1325,24 @@ html,body{background:var(--paper)!important}
 .qr-code{background:#fff;border-color:#D3DDE9;box-shadow:none}
 /* 报告中心：筛选控件不再无限拉宽 */
 .rep-filter .field{flex:1 1 180px;max-width:320px}
+@media (min-width:900px){
+  .rep-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px}
+  .rep-filter .field{max-width:none}
+}
 /* 手机端出勤表：表头不挤成竖排，改为表内横向滑动 */
 @media not all and (min-width:900px){
   #att-body .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
   #att-body .tbl thead th{position:static}
   #att-body .tbl{min-width:600px;table-layout:fixed}
   #att-body .tbl th,#att-body .tbl td{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important}
+  #att-body .tbl{min-width:620px}
+  #att-body .tbl th,#att-body .tbl td{padding-left:6px;padding-right:6px}
+  #repDoc{width:100%;max-width:100%;padding:14px 12px}
+  #repDoc.doc{font-size:10pt;line-height:1.75}
+  #repDoc.doc h1{font-size:15pt}
+  #repDoc.doc h2{font-size:11.5pt;margin:12pt 0 4pt}
+  #repDoc.doc table{font-size:9pt;table-layout:auto}
+  #repDoc.doc th,#repDoc.doc td{padding:2pt 3pt;word-break:break-word}
 }
 /* 辅助文字 */
 .note{border-left-width:3px;padding:10px 14px}
@@ -1604,7 +1642,7 @@ var SCOPE_KEY = 'hq_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-424';
+var CLIENT_BUILD = '20261126-425';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -2323,11 +2361,12 @@ function balancePhActs() {
   Array.prototype.forEach.call(document.querySelectorAll('.ph-acts'), function (box) {
     var kids = Array.prototype.slice.call(box.children);
     if (kids.length < 2) return;
+    var per = kids.length === 4 ? 2 : 3;
     var frag = document.createDocumentFragment();
-    for (var i = 0; i < kids.length; i += 3) {
+    for (var i = 0; i < kids.length; i += per) {
       var row = document.createElement('div');
       row.className = 'ph-row';
-      for (var j = i; j < Math.min(i + 3, kids.length); j++) row.appendChild(kids[j]);
+      for (var j = i; j < Math.min(i + per, kids.length); j++) row.appendChild(kids[j]);
       frag.appendChild(row);
     }
     box.innerHTML = '';
@@ -2757,8 +2796,9 @@ function meetCardHTML(m) {
     '<div class="mcard-t mcard-t--meet"><b>' + esc(m.title) + '</b><span class="mcard-t-tags">' + deptTagHTML(m.dept || 'wenti') +
     (m.type ? chip('type', m.type) : '') +
     (m.archived ? '<span class="stamp">已归档</span>' : chip(ph.kind, ph.label)) + '</span></div>' +
-    '<div class="mcard-m">' + (m.place ? esc(m.place) + '　' : '') + '主持：' + pWho(m.host) + '　实到 ' + st.present + '/' + st.total + '　签到率 ' + st.rateText +
-    (st.late ? '　迟到 ' + st.late : '') + '</div></div>';
+    '<div class="mcard-m meet-meta">' + (m.place ? '<span>' + esc(m.place) + '</span>' : '') + '<span>主持：' + pWho(m.host) + '</span>' +
+    '<span class="meet-meta-grp"><span>实到 ' + st.present + '/' + st.total + '</span><span>签到率 ' + st.rateText + '</span></span>' +
+    (st.late ? '<span>迟到 ' + st.late + '</span>' : '') + '</div></div>';
 }
 
 function viewMeetings() {
@@ -3258,6 +3298,16 @@ function signPayload(m) {
 var meetTab = 'sign';
 function setMeetTab(t) { meetTab = t; render(); }
 
+function meetSubHTML(segs) {
+  var parts = [];
+  (segs || []).forEach(function (x) {
+    if (!x) return;
+    if (parts.length) parts.push('<span class="meet-sub-dot">·</span>');
+    parts.push('<span class="meet-sub-i">' + x + '</span>');
+  });
+  return '<div class="sub meet-sub">' + parts.join('') + '</div>';
+}
+
 function viewMeeting(id) {
   var m = meeting(id);
   if (!m) return '<div class="empty">找不到这场活动 <a href="#/meetings">返回活动列表</a></div>';
@@ -3272,12 +3322,18 @@ function viewMeeting(id) {
   var pollRemain = pollRemainText(m.schedulePoll);
   var timeText = pollTimePending(m) ? '—' : esc(m.date) + ' ' + dayCN(m.date) + ' ' + esc(m.start) + '–' + esc(m.end) +
     (m.endDate && m.endDate !== m.date ? '（次日 ' + esc(m.endDate.slice(5)) + ' 结束）' : '');
+  var subSegs = [];
+  if (pollOpen) subSegs.push('时间投票中' + (pollRemain ? ' · ' + esc(pollRemain) : (pollDur ? ' · 持续 ' + esc(pollDur) : '')));
+  subSegs.push(timeText);
+  subSegs.push(esc(m.place || (m.type === '拍摄任务' ? '各项目地点见下' : '')));
+  subSegs.push('主持：' + pWho(m.host));
+  subSegs.push('记录：' + pWho(m.recorder));
   return `
   <div class="crumb"><a href="#/meetings">返回</a></div>
   <div class="ph ph--stack">
     <div>
       <div class="meet-head"><h1 class="meet-title">${esc(m.title)}</h1><span class="meet-head-tags">${deptTagHTML(m.dept || 'wenti')}${m.type ? chip('', m.type) : ''}${chip(meetPhase(m).kind, meetPhase(m).label)}</span></div>
-      <div class="sub">${pollOpen ? '时间投票中' + (pollRemain ? ' · ' + esc(pollRemain) : (pollDur ? ' · 持续 ' + esc(pollDur) : '')) + ' · ' : ''}${timeText} · ${esc(m.place || (m.type === '拍摄任务' ? '各项目地点见下' : ''))} · 主持 ${pWho(m.host)} · 记录 ${pWho(m.recorder)}</div>
+      ${meetSubHTML(subSegs)}
     </div>
     <div class="ph-acts">
       <button class="btn" onclick="printSignSheet('${m.id}')">打印签到表</button>
@@ -3309,6 +3365,11 @@ function viewMeetingRO(m) {
   var roPollRemain = pollRemainText(m.schedulePoll);
   var roTimeText = pollTimePending(m) ? '—' : esc(m.date) + ' ' + dayCN(m.date) + ' ' + esc(m.start) + '–' + esc(m.end) +
     (m.endDate && m.endDate !== m.date ? '（次日 ' + esc(m.endDate.slice(5)) + ' 结束）' : '');
+  var roSubSegs = [];
+  if (roPollOpen) roSubSegs.push('时间投票中' + (roPollRemain ? ' · ' + esc(roPollRemain) : (roPollDur ? ' · 持续 ' + esc(roPollDur) : '')));
+  roSubSegs.push(roTimeText);
+  roSubSegs.push(esc(m.place || (m.type === '拍摄任务' ? '各项目地点见下' : '')));
+  roSubSegs.push('主持：' + pWho(m.host));
   // 请假理由单独成块，不塞进应到名单的小标签里
   var roLeaveList = effectiveExpectedIds(m).map(function (pid) {
     var lv = (m.leaves || {})[pid];
@@ -3325,7 +3386,7 @@ function viewMeetingRO(m) {
   <div class="crumb"><a href="#/meetings">返回</a></div>
   <div class="ph">
     <div><div class="meet-head"><h1 class="meet-title">${esc(m.title)}</h1><span class="meet-head-tags">${deptTagHTML(m.dept || 'wenti')}${m.type ? chip('', m.type) : ''}${chip(meetPhase(m).kind, meetPhase(m).label)}</span></div>
-      <div class="sub">${roPollOpen ? '时间投票中' + (roPollRemain ? ' · ' + esc(roPollRemain) : (roPollDur ? ' · 持续 ' + esc(roPollDur) : '')) + ' · ' : ''}${roTimeText} · ${esc(m.place || (m.type === '拍摄任务' ? '各项目地点见下' : ''))} · 主持 ${pWho(m.host)}</div></div>
+      ${meetSubHTML(roSubSegs)}</div>
     <div class="ph-acts"><button class="btn" onclick="printSignSheet('${m.id}')">打印签到表</button></div>
   </div>
   <div class="note ro-note">这是${esc(owner)}发布的活动，${esc(curScopeName())}这边只能看、不能改。</div>
@@ -6614,9 +6675,9 @@ function renderAttendance() {
     '</div>' +
     '<div class="att-fl"><span class="k">类型</span>' + typeChips + '</div>' + deptChips + roleChips +
     '<div class="tbl-wrap"><table class="tbl">' +
-      '<colgroup><col style="width:9%"><col style="width:29%">' +
-        cols.map(function () { return '<col style="width:' + (Math.floor(54 / cols.length)) + '%">'; }).join('') +
-        '<col style="width:8%"></colgroup>' +
+      '<colgroup><col style="width:8%"><col style="width:22%">' +
+        cols.map(function () { return '<col style="width:' + (Math.floor(60 / cols.length)) + '%">'; }).join('') +
+        '<col style="width:10%"></colgroup>' +
       '<thead><tr><th>名次' + tip(rankingExplain) + '</th><th>姓名</th>' +
         cols.map(function (c) { return '<th>' + c.t + '</th>'; }).join('') +
         '<th>详情</th></tr></thead>' +
@@ -6628,7 +6689,7 @@ function viewAttendance() {
   if (!ATT_REF) ATT_REF = ATT_MODE === 'year' ? attTermAnchor() : new Date();
   return `
   <div class="crumb"><a href="#/admin">返回</a></div>
-  <div class="ph ph--stack">
+  <div class="ph">
     <div>
       <h1>出勤统计</h1>
     </div>
