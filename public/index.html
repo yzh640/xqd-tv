@@ -829,7 +829,7 @@ body.login-mode .submit{background:var(--brand);box-shadow:none}
 <script>
 (function () {
   var KEY = 'wtb_member_v1';
-  var CLIENT_BUILD = '20261126-423';
+  var CLIENT_BUILD = '20261126-424';
   var RELOAD_KEY = 'wtb_member_reload_v1';
   var reloading = false;
   var app = document.getElementById('app');
@@ -1614,7 +1614,7 @@ body.login-mode .submit{background:var(--brand);box-shadow:none}
     var d = m.date + ' ' + dayCN(m.date) + '　' + (m.start || '') + '–' + (m.end || '');
     sheetbox.innerHTML = '<h3>申请请假</h3>' +
       '<div class="m" style="color:var(--ink2);margin-bottom:12px">' + esc(m.title) + '　' + esc(d) + '</div>' +
-      '<div class="q">请假理由</div>' +
+      '<div class="q"><span class="req">*</span>请假理由</div>' +
       '<textarea id="ltext" maxlength="300" placeholder="请输入请假理由"></textarea>' +
       '<div class="gap"></div>' +
       '<div class="row"><button class="btn" id="lshut">取消</button><button class="submit" id="lgo">提交请假</button></div>' +
@@ -1863,7 +1863,7 @@ body.login-mode .submit{background:var(--brand);box-shadow:none}
         '<div class="m" style="margin-top:6px">' + esc(r.at) + '</div></div>';
     }).join('') : '<div class="empty">暂无记录</div>';
 
-    return '<div class="q">要上报什么</div>' +
+    return '<div class="q"><span class="req">*</span>要上报什么</div>' +
       '<textarea id="rtext" placeholder="请输入时间、设备和现象"></textarea>' +
       '<div class="gap"></div>' +
       '<button class="submit" id="rgo">提交</button>' +

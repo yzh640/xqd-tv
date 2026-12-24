@@ -425,6 +425,7 @@ html:has(#mask.on),html:has(#qrMask.on),body:has(#mask.on),body:has(#qrMask.on){
 /* ===== forms ===== */
 .field{display:grid;gap:4px;min-width:0}
 .field > label{font-size:12px;color:var(--ink2);letter-spacing:.03em}
+.field .req{color:var(--stamp);margin-right:3px;font-weight:600}
 .inp,select.inp,textarea.inp{width:100%;height:38px;border:1px solid var(--line);background:#fff;border-radius:16px;
        padding:0 10px;font-size:16px;color:var(--ink)}
 textarea.inp{height:auto;min-height:82px;padding:8px 10px;line-height:1.6;resize:vertical}
@@ -1611,7 +1612,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-423';
+var CLIENT_BUILD = '20261126-424';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -2847,7 +2848,7 @@ function projRowHTML(p, i) {
         '<button type="button" class="btn btn--sm" onclick="cancelDelProj()">取消</button>'
       : '<button type="button" class="btn--link" onclick="delProj(' + i + ')">删除</button>') +
     '</span></div>' +
-    '<div class="frow"><div class="field"><label>任务名称</label><div class="proj-name-row">' +
+    '<div class="frow"><div class="field"><label><span class="req">*</span>任务名称</label><div class="proj-name-row">' +
     '<input class="inp pr-name" value="' + esc(p.name) + '" placeholder="如：主机位拍摄">' +
     '</div></div>' +
     '<div class="field"><label>需要人数</label><input class="inp pr-need" type="number" min="1" max="30" value="' + (p.need || 2) + '"></div></div>' +
@@ -2917,8 +2918,8 @@ function pollDefaultOpts() {
 }
 function pollOptRow(o, i) {
   return '<div class="poll-opt ' + projTone(i) + '" data-i="' + i + '">' +
-    '<div class="field poll-date"><label>日期</label><input class="inp po-date" type="date" value="' + esc(o.date || '') + '"></div>' +
-    '<div class="field"><label>开始</label><input class="inp po-start" type="time" value="' + esc(o.start || '') + '"></div>' +
+    '<div class="field poll-date"><label><span class="req">*</span>日期</label><input class="inp po-date" type="date" value="' + esc(o.date || '') + '"></div>' +
+    '<div class="field"><label><span class="req">*</span>开始</label><input class="inp po-start" type="time" value="' + esc(o.start || '') + '"></div>' +
     '<div class="field"><label>结束</label><input class="inp po-end" type="time" value="' + esc(o.end || '') + '"></div>' +
     '<button type="button" class="btn btn--ghost btn--sm poll-del" onclick="removePollOption(' + i + ')">删除</button>' +
   '</div>';
@@ -3045,7 +3046,7 @@ function openNewMeeting() {
   POLL_OPTS = pollDefaultOpts();
   modal('新建活动', `
     <div class="frow">
-      <div class="field"><label for="nm-title">活动题目</label><input class="inp" id="nm-title" placeholder="如：第 12 周文体部例会"></div>
+      <div class="field"><label for="nm-title"><span class="req">*</span>活动题目</label><input class="inp" id="nm-title" placeholder="如：第 12 周文体部例会"></div>
       <div class="field"><label for="nm-type">类型</label><select class="inp" id="nm-type" onchange="onTypeChange()">
         ${typeOptions()}</select></div>
     </div>
@@ -3070,7 +3071,7 @@ function openNewMeeting() {
         <div class="poll-head"><label>投票选项${tip('成员可多选时间段。持续时间结束或所有参与人都已投票时，取票数最多的时间；同票时选较早的时间。')}</label><button type="button" class="btn--link" onclick="addPollOption()">＋ 添加时间段</button></div>
         <div id="nm-poll-options"></div>
       </div>
-      <div class="field" style="margin-top:10px"><label>投票持续</label>
+      <div class="field" style="margin-top:10px"><label><span class="req">*</span>投票持续</label>
         <div class="nm-dur">
           <div class="field"><label for="nm-poll-days">天</label><input class="inp" id="nm-poll-days" type="number" inputmode="numeric" min="0" max="30" value="1"></div>
           <div class="field"><label for="nm-poll-hours">小时</label><input class="inp" id="nm-poll-hours" type="number" inputmode="numeric" min="0" max="23" value="0"></div>
@@ -3079,7 +3080,7 @@ function openNewMeeting() {
       </div>
     </div>
     <div class="frow" style="margin-top:11px">
-      <div class="field"><label for="nm-host">主持人</label><select class="inp" id="nm-host">${peopleOptions(defHost, true, '', SCOPE === 'station' ? '' : SCOPE)}</select></div>
+      <div class="field"><label for="nm-host"><span class="req">*</span>主持人</label><select class="inp" id="nm-host">${peopleOptions(defHost, true, '', SCOPE === 'station' ? '' : SCOPE)}</select></div>
       <div class="field"><label for="nm-rec">记录人</label><select class="inp" id="nm-rec">${peopleOptions(defRec, true, '', SCOPE === 'station' ? '' : SCOPE)}</select></div>
     </div>
     <div class="field" style="margin-top:11px" id="nm-att-wrap">
@@ -3591,10 +3592,10 @@ function openAddProj(mid) {
       esc(p.name) + '（' + esc(p.role || '干事') + '）</label>';
   }).join('') : '<div class="empty">暂无更多可指定人员</div>';
   var body = `
-    <div class="field"><label for="ap-name">任务名称</label>
+    <div class="field"><label for="ap-name"><span class="req">*</span>任务名称</label>
       <input class="inp" id="ap-name" placeholder="如：主机位拍摄"></div>
     <div class="frow" style="margin-top:9px">
-      <div class="field"><label for="ap-need">需要人数</label>
+      <div class="field"><label for="ap-need"><span class="req">*</span>需要人数</label>
         <input class="inp" id="ap-need" type="number" min="1" max="30" value="2"></div>
     </div>
     <div class="frow--3" style="margin-top:9px">
@@ -3665,10 +3666,10 @@ function openEditProj(mid, pid) {
   if (!p) return;
   var taken = projTaken(p);
   var body = `
-    <div class="field"><label for="ep-name">任务名称</label>
+    <div class="field"><label for="ep-name"><span class="req">*</span>任务名称</label>
       <input class="inp" id="ep-name" value="${esc(p.name)}"></div>
     <div class="frow" style="margin-top:9px">
-      <div class="field"><label for="ep-need">需要人数${tip('已经在这个项目里的 ' + taken + ' 人不受影响')}</label>
+      <div class="field"><label for="ep-need"><span class="req">*</span>需要人数${tip('已经在这个项目里的 ' + taken + ' 人不受影响')}</label>
         <input class="inp" id="ep-need" type="number" min="${taken || 1}" max="30" value="${p.need}"></div>
     </div>
     <div class="frow--3" style="margin-top:9px">
@@ -3914,7 +3915,7 @@ function askAdminLeave(mid, pid) {
   if (!m || !p) return;
   var cur = (m.leaves || {})[pid];
   modal('补记请假 · ' + esc(p.name) + tip('管理员补记不受「活动开始 5 分钟」限制，但必须填写理由，并会记入操作日志。'),
-    '<div class="field"><label for="admin-leave-reason">请假理由</label>' +
+    '<div class="field"><label for="admin-leave-reason"><span class="req">*</span>请假理由</label>' +
       '<textarea class="inp" id="admin-leave-reason" maxlength="300" style="width:100%;min-height:84px" placeholder="请输入请假理由">' +
       esc((cur && cur.reason) || '') + '</textarea></div>',
     '<button class="btn btn--primary" onclick="saveAdminLeave(\'' + m.id + '\',\'' + pid + '\')">确认请假</button>');
@@ -4000,7 +4001,7 @@ function minutesPanel(m, st) {
     <div class="panel-h"><h3>活动信息</h3><span class="hint">活动号 ${esc(m.code)}</span></div>
     <div class="panel-b">
       <div class="frow">
-        <div class="field"><label for="mi-title">活动题目</label><input class="inp" id="mi-title" value="${esc(m.title)}"${dis}></div>
+        <div class="field"><label for="mi-title"><span class="req">*</span>活动题目</label><input class="inp" id="mi-title" value="${esc(m.title)}"${dis}></div>
         <div class="field"><label for="mi-type">类型（创建后锁定）</label><select class="inp" id="mi-type" disabled>
           ${['例会', '全台大会', '小范围会议', '临时会议', '拍摄任务'].map(function (t) { return '<option' + (m.type === t ? ' selected' : '') + '>' + t + '</option>'; }).join('')}
         </select></div>
@@ -4163,7 +4164,7 @@ function editAgenda(mid, aid) {
   if (m && m.archived) { toast('已归档，取消归档后才能改'); return; }
   var it = (m.agenda || []).filter(function (a) { return a.id === aid; })[0] || { topic: '', points: '' };
   modal(aid ? '编辑讨论事项' : '添加讨论事项', `
-    <div class="field"><label for="ag-topic">事项</label><input class="inp" id="ag-topic" value="${esc(it.topic)}" placeholder="如：上周轮值执行情况"></div>
+    <div class="field"><label for="ag-topic"><span class="req">*</span>事项</label><input class="inp" id="ag-topic" value="${esc(it.topic)}" placeholder="如：上周轮值执行情况"></div>
     <div class="field" style="margin-top:11px"><label for="ag-points">讨论要点</label>
       <textarea class="inp" id="ag-points" placeholder="写了什么、谁提的、争议在哪">${esc(it.points)}</textarea></div>`,
     '<button class="btn btn--primary" onclick="doAgenda(\'' + mid + '\',\'' + aid + '\')">保存</button>');
@@ -4192,7 +4193,7 @@ function editDecision(mid, did) {
   if (m && m.archived) { toast('已归档，取消归档后才能改'); return; }
   var d = (m.decisions || []).filter(function (x) { return x.id === did; })[0] || { text: '' };
   modal(did ? '编辑决定' : '添加决定', `
-    <div class="field"><label for="dc-text">决定内容</label>
+    <div class="field"><label for="dc-text"><span class="req">*</span>决定内容</label>
       <textarea class="inp" id="dc-text" placeholder="如：器材室钥匙改为双人共管">${esc(d.text)}</textarea></div>`,
     '<button class="btn btn--primary" onclick="doDecision(\'' + mid + '\',\'' + did + '\')">保存</button>');
 }
@@ -4681,7 +4682,7 @@ function openHandover(shiftId) {
   modal('值日确认 · ' + md(s.date) + ' ' + dayCN(s.date), `
     ${memberBox}
     ${photoBox}
-    <div class="field" style="margin-top:12px"><label>二次确认</label>
+    <div class="field" style="margin-top:12px"><label><span class="req">*</span>二次确认</label>
       <div class="checkline">
         <label class="ho-opt${res === 'done' ? ' on' : ''}"><input type="radio" class="ho-item" name="ho-result" value="done"${res === 'done' ? ' checked' : ''}> 已值日</label>
         <label class="ho-opt${res === 'miss' ? ' on' : ''}"><input type="radio" class="ho-item" name="ho-result" value="miss"${res === 'miss' ? ' checked' : ''}> 未值日</label>
@@ -4788,7 +4789,7 @@ function openSwap(shiftId) {
   });
   modal('调班 · ' + md(s.date) + ' ' + dayCN(s.date), `
     <div class="hintline" style="margin-bottom:12px">当前值班人：<b class="nm">${pWho(s.personId)}</b></div>
-    <div class="field"><label for="sw-to">换给谁</label><select class="inp" id="sw-to">${others.length ? listOptions(others, '') : '<option value="">没有其他人可换</option>'}</select></div>
+    <div class="field"><label for="sw-to"><span class="req">*</span>换给谁</label><select class="inp" id="sw-to">${others.length ? listOptions(others, '') : '<option value="">没有其他人可换</option>'}</select></div>
     <div class="field" style="margin-top:11px"><label for="sw-reason">原因</label>
       <input class="inp" id="sw-reason" placeholder="如：课程冲突 / 临时出差"></div>`,
     '<button class="btn btn--primary" onclick="doSwap(\'' + shiftId + '\')">记录调班</button>');
@@ -6719,14 +6720,14 @@ function openBackupImport() {
   if (!CLOUD) { toast('本机预览模式不支持导入'); return; }
   BK_PACK = null;
   modal('导入数据' + tip('开始导入前，系统会先把当前数据自动存一份（保留最近 20 份），出问题可以找回。'), `
-    <div class="field"><label for="bk-file">备份文件</label><input class="inp" id="bk-file" type="file" accept=".json,application/json"></div>
+    <div class="field"><label for="bk-file"><span class="req">*</span>备份文件</label><input class="inp" id="bk-file" type="file" accept=".json,application/json"></div>
     <div id="bk-prev" class="hintline" style="margin-top:10px">未选择文件</div>
     <div class="field" style="margin-top:12px"><label>导入方式</label>
       <label class="ck"><input type="radio" name="bk-mode" value="merge" checked> 只补缺：现在的人 / 活动和排班都保留，备份包里缺的补进来</label>
       <label class="ck" style="margin-top:6px"><input type="radio" name="bk-mode" value="replace"> 整份覆盖：用备份包替换现在全部数据</label>
     </div>
     <div id="bk-confirm-box" class="field" style="margin-top:10px" hidden>
-      <label for="bk-confirm">确认覆盖：在下面填「覆盖」两个字</label>
+      <label for="bk-confirm"><span class="req">*</span>确认覆盖：在下面填「覆盖」两个字</label>
       <input class="inp" id="bk-confirm" placeholder="覆盖">
     </div>`,
     '<button class="btn btn--primary" onclick="doBackupImport()">开始导入</button>');
@@ -6962,7 +6963,7 @@ function openPerson(id) {
     { name: '', role: '干事', group: '', phone: '', sid: '', active: true };
   modal(id ? '编辑人员' : '添加人员', `
     <div class="frow">
-      <div class="field"><label for="pe-name">姓名</label><input class="inp" id="pe-name" value="${esc(p.name)}"></div>
+      <div class="field"><label for="pe-name"><span class="req">*</span>姓名</label><input class="inp" id="pe-name" value="${esc(p.name)}"></div>
       <div class="field"><label for="pe-role">职务</label><select class="inp" id="pe-role" onchange="onPersonRoleChange()">
         ${['台长', '部长', '副部长', '干事'].map(function (r) { return '<option' + (p.role === r ? ' selected' : '') + '>' + r + '</option>'; }).join('')}
       </select></div>
@@ -7178,7 +7179,7 @@ function roleWordOf(w) {
 function openBulkImport() {
   var defDept = SCOPE === 'station' ? 'wenti' : SCOPE;
   modal('批量导入名单 · ' + termLabel(curTerm()),
-    '<div class="field"><label for="bi-text">名单（每行一人：姓名 学号 职位）' + tip('职位可写 台长 / 部长 / 副部长 / 干事，不写按干事。台长没有部门，其余人归入' + (SCOPE === 'station' ? '下面选的部门' : '当前部门') + '。年级按学号前四位自动定。姓名和学号都一样的，同一年里会跳过；上一学年有的，会在本学年新开一条。') + '</label>' +
+    '<div class="field"><label for="bi-text"><span class="req">*</span>名单（每行一人：姓名 学号 职位）' + tip('职位可写 台长 / 部长 / 副部长 / 干事，不写按干事。台长没有部门，其余人归入' + (SCOPE === 'station' ? '下面选的部门' : '当前部门') + '。年级按学号前四位自动定。姓名和学号都一样的，同一年里会跳过；上一学年有的，会在本学年新开一条。') + '</label>' +
     '<textarea class="inp" id="bi-text" rows="8" placeholder="例：张三 20260000000 干事&#10;李四 20260000001 副部长"></textarea></div>' +
     '<div class="frow" style="margin-top:10px">' +
     (SCOPE === 'station' ? '<div class="field"><label for="bi-dept">导入到部门</label><select class="inp" id="bi-dept">' +
