@@ -1603,7 +1603,7 @@ var SCOPE_KEY = 'hq_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-422';
+var CLIENT_BUILD = '20261126-423';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -2652,15 +2652,14 @@ function pendingDutyList() {
   return out;
 }
 
-/* 总览待办：本学年已结束（或时间待定）但还没点「归档」的活动 */
+/* 总览待办：本学年已结束但还没点「归档」的活动；时间待定的活动仍算未来活动，不放进待归档 */
 function pendingArchiveList() {
   return (DB.meetings || []).filter(function (m) {
     if (!m || m.archived) return false;
     var d = m.dept || 'wenti';
     if (SCOPE !== 'station' && d !== SCOPE && d !== 'station') return false;
     if (termOfMeeting(m) !== curTerm()) return false;
-    var ph = meetPhase(m);
-    return ph.label === '已结束' || ph.noTime;
+    return meetPhase(m).label === '已结束';
   }).sort(function (a, b) {
     var da = (a.date || String(a.createdAt || '').slice(0, 10));
     var db = (b.date || String(b.createdAt || '').slice(0, 10));
