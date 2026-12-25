@@ -1748,7 +1748,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-436';
+var CLIENT_BUILD = '20261126-437';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -5183,11 +5183,6 @@ function viewReports() {
   var html = `
   <div class="ph ph--stack">
     <div><h1>报告中心</h1><div class="sub">${esc(station ? stationName() + ' · 全台汇总' : deptName(SCOPE))}</div></div>
-    <div class="ph-acts">
-      <button class="btn" onclick="printReport()">打印报告</button>
-      <button class="btn" onclick="downloadDoc()">下载 Word</button>
-      <button class="btn" onclick="copyReport()">复制全文</button>
-    </div>
   </div>
   <div class="panel">
     <div class="panel-b">
@@ -5200,7 +5195,11 @@ function viewReports() {
       </div>
     </div>
   </div>
-  <div class="sec-title"><h2>预览</h2></div>
+  <div class="sec-title sec-title--acts"><h2>预览</h2><span class="sec-acts">
+    <button class="btn btn--sm" onclick="printReport()">打印报告</button>
+    <button class="btn btn--sm" onclick="downloadDoc()">下载 Word</button>
+    <button class="btn btn--sm" onclick="copyReport()">复制全文</button>
+  </span></div>
   <div class="panel">
     <div class="panel-b" style="background:#fff;overflow-x:auto">
       <div class="doc" id="repDoc">${doc}</div>
