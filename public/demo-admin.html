@@ -1738,7 +1738,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-429';
+var CLIENT_BUILD = '20261126-430';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -2816,7 +2816,9 @@ function pendingArchiveList() {
   return (DB.meetings || []).filter(function (m) {
     if (!m || m.archived) return false;
     var d = m.dept || 'wenti';
-    if (SCOPE !== 'station' && d !== SCOPE && d !== 'station') return false;
+    // 待归档是可操作待办：部门视图只列本部门能归档的活动，不再混入只能查看的全台活动；
+    // 全台视图仍可处理所有部门的活动。
+    if (SCOPE !== 'station' && d !== SCOPE) return false;
     if (termOfMeeting(m) !== curTerm()) return false;
     return meetPhase(m).label === '已结束';
   }).sort(function (a, b) {
