@@ -98,6 +98,9 @@ input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
 .rail--locked .rail-switch,.rail--locked .rail-out,.rail--locked .rail-switch2,.rail--locked .rail-out2,.rail--locked .rail-stamp,.rail--locked .rail-mid,.rail--locked .rail-link--mobile,.rail--locked .rail-foot{display:none!important}
 .rail-switch{margin-left:6px;flex:0 0 auto;height:30px;padding:0 10px;border:1px solid rgba(255,255,255,.3);border-radius:16px;background:rgba(255,255,255,.08);color:#E6EEF8;font-size:12px;cursor:pointer}
 .rail-switch:active{background:rgba(255,255,255,.2)}
+.rail-switch,.rail-out{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.rail-switch2,.rail-out2{align-items:center;justify-content:center;gap:5px}
+.rail-ico{width:14px;height:14px;flex:0 0 14px;display:block}
 .rail-switch2{display:none}
 .rail-stamp{padding:0 12px 5px;font-size:12px;color:#A9BDD4;line-height:1.6;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .rail-stamp[hidden]{display:none}
@@ -392,7 +395,8 @@ body.modal-open .mask{overscroll-behavior:contain;-webkit-overflow-scrolling:tou
 .mcard.mcard--miss{background:var(--warn-wash);border-color:#E4D3AF}
 .row-miss td{background:var(--warn-wash)}
 body.modal-open .main,body.modal-open .main--meet,body.modal-open .app--meet,body.modal-open .panel-b{overscroll-behavior:contain}
-html:has(#mask.on),html:has(#qrMask.on),body:has(#mask.on),body:has(#qrMask.on){overflow:hidden}
+body:has(#mask.on),body:has(#qrMask.on){overflow:hidden}
+@media not all and (min-width:900px){html:has(#mask.on),html:has(#qrMask.on){overflow:hidden}}
 .mask,.qr-mask{overscroll-behavior:contain}
 .duty-hold b{font-weight:600}
 .icklist{display:flex;flex-direction:column;gap:8px}
@@ -716,6 +720,7 @@ textarea.inp{height:auto;min-height:82px;padding:8px 10px;line-height:1.6;resize
   .cols2{grid-template-columns:1.55fr 1fr}
 }
 @media (min-width:900px){
+  html{scrollbar-gutter:stable}
   .shell{grid-template-columns:var(--rail-w) 1fr}
   .rail{position:sticky;top:0;align-self:start;height:100vh;height:100dvh;display:flex;flex-direction:column}
   .rail .brand{padding:18px 12px 14px;gap:8px}
@@ -724,13 +729,13 @@ textarea.inp{height:auto;min-height:82px;padding:8px 10px;line-height:1.6;resize
   .rail-foot{display:block;margin-top:auto;padding:12px 14px 2px;border-top:0;font-size:12px;color:#8FA6BE;line-height:1.7;text-align:center}
   .rail-out{display:none}
   .rail-switch{display:none}
-  .rail-switch2{display:block;width:calc(100% - 28px);max-width:140px;margin:0 auto 8px;height:34px;border:1px solid #2F6098;border-radius:16px;background:transparent;color:#D6E2F1;font-size:14px;letter-spacing:.1em;cursor:pointer}
+  .rail-switch2{display:inline-flex;width:calc(100% - 28px);max-width:140px;margin:0 auto 8px;height:34px;border:1px solid #2F6098;border-radius:16px;background:transparent;color:#D6E2F1;font-size:14px;letter-spacing:.1em;cursor:pointer}
   .rail-switch2:active{background:#1B4A76}
   .rail-stamp{margin:0 0 2px;padding:0;font-size:12px;color:#8FA6BE;text-align:center}
   .rail-term{display:block;margin:0 0 2px;padding:0;font-size:12px;color:#8FA6BE;line-height:1.7;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.02em}
   .rail-link{display:block;width:max-content;margin:0 auto 6px;padding:0;border:0;background:none;color:#D6E2F1;font-size:12px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-family:inherit}
   .rail-link:active{color:#fff}
-  .rail-out2{display:block;width:calc(100% - 28px);max-width:140px;margin:0 auto 16px;height:34px;border:1px solid rgba(255,255,255,.4);border-radius:16px;background:rgba(255,255,255,.14);color:#fff;font-size:14px;letter-spacing:.1em;cursor:pointer}
+  .rail-out2{display:inline-flex;width:calc(100% - 28px);max-width:140px;margin:0 auto 16px;height:34px;border:1px solid rgba(255,255,255,.4);border-radius:16px;background:rgba(255,255,255,.14);color:#fff;font-size:14px;letter-spacing:.1em;cursor:pointer}
   .rail-out2:active{background:rgba(255,255,255,.26)}
   /* 学年设置：电脑端「本机学年」与「切换到」并排一行 */
   .term-block{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"info row";column-gap:18px;align-items:start}
@@ -754,7 +759,8 @@ textarea.inp{height:auto;min-height:82px;padding:8px 10px;line-height:1.6;resize
   .rail-out{margin-left:0}
   .brand-txt{flex:0 1 auto;min-width:0}
   .rail .brand{gap:8px;padding:4px 10px 3px}
-  .rail-switch,.rail-out{height:28px}
+  .rail-switch,.rail-out{height:28px;padding:0 7px;gap:3px}
+  .rail-ico{width:12px;height:12px;flex-basis:12px}
   .rail .brand-mark{width:22px;height:27px;flex:0 0 22px}
   .brand-txt b{font-size:14px}
   .brand-txt span{display:none}
@@ -1540,12 +1546,12 @@ window.XQD_DEMO_STATE = window.XQD_DEMO.db();
       <div class="brand-txt">
         <b id="railName">电视台</b>
       </div>
-      <button class="rail-switch" type="button" onclick="openScope()">切换</button>
+      <button class="rail-switch" type="button" onclick="openScope()"><svg class="rail-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14M15 5l3 3-3 3M20 16H6M9 13l-3 3 3 3"/></svg>切换</button>
       <div class="rail-mid" id="railMid" hidden>
         <button class="rail-link rail-link--mobile" id="railDevicesMobile" type="button" onclick="openAdminSessions()" hidden>登录设备</button>
         <div class="rail-stamp--mobile" id="railStampMobile" hidden>刷新时间：--</div>
       </div>
-      <button class="rail-out" type="button" onclick="logout()">退出登录</button>
+      <button class="rail-out" type="button" onclick="logout()"><svg class="rail-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M14 8l4 4-4 4M18 12H9"/></svg>退出登录</button>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="rail-foot">
@@ -1553,8 +1559,8 @@ window.XQD_DEMO_STATE = window.XQD_DEMO.db();
       <div class="rail-stamp" id="railStamp" hidden>刷新时间：--</div>
       <div class="rail-term" id="railTerm" hidden>学年：--</div>
     </div>
-    <button class="rail-switch2" type="button" onclick="openScope()">切换部门 / 全台</button>
-    <button class="rail-out2" type="button" onclick="logout()">退出登录</button>
+    <button class="rail-switch2" type="button" onclick="openScope()"><svg class="rail-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14M15 5l3 3-3 3M20 16H6M9 13l-3 3 3 3"/></svg>切换视图</button>
+    <button class="rail-out2" type="button" onclick="logout()"><svg class="rail-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M14 8l4 4-4 4M18 12H9"/></svg>退出登录</button>
   </aside>
   <main class="main"><div class="wrap" id="app"><div class="loginp" data-early="1">
     <div class="loginp-head">
@@ -1742,7 +1748,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-435';
+var CLIENT_BUILD = '20261126-436';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
