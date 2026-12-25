@@ -1738,7 +1738,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-430';
+var CLIENT_BUILD = '20261126-431';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -2344,12 +2344,12 @@ window.addEventListener('resize', function () {
 });
 
 var VIEWS = [
-  { key: 'home', label: '总览' },
-  { key: 'meetings', label: '活动发起与管理' },
-  { key: 'duty', label: '轮值表' },
+  { key: 'home', label: '总览待办' },
+  { key: 'meetings', label: '活动管理' },
+  { key: 'duty', label: '轮值管理' },
   { key: 'reports', label: '报告中心' },
-  { key: 'inbox', label: '申请上报' },
-  { key: 'admin', label: '人员与设置' }
+  { key: 'inbox', label: '上报管理' },
+  { key: 'admin', label: '设置统计' }
 ];
 var PARTS = [];
 
@@ -2863,7 +2863,7 @@ function viewHome() {
   return `
   <div class="ph">
     <div>
-      <h1>总览</h1>
+      <h1>总览待办</h1>
       <div class="sub">${esc(today)} ${dayCN(today)} · 第 ${weekNo(today)} 周</div>
     </div>
   </div>
@@ -2962,7 +2962,7 @@ function viewMeetings() {
   var shownN = active.length + ended.length;
   return `
   <div class="ph">
-    <div><h1>活动发起与管理</h1><div class="sub">${esc(scopeLabel)} · 共 ${shownN} 场</div></div>
+    <div><h1>活动管理</h1><div class="sub">${esc(scopeLabel)} · 共 ${shownN} 场</div></div>
     <div class="ph-acts">${(PEEK && PEEK !== SCOPE) ? '' : '<button class="btn btn--primary" onclick="openNewMeeting()">新建活动</button>'}</div>
   </div>
   ${deptChips()}
@@ -4601,7 +4601,7 @@ function viewDuty(startISO) {
   var b = dutyBlock(start, today, narrow());
   return `
   <div class="ph ph--stack">
-    <div><h1>轮值表</h1><div class="sub">${esc(start)} — ${esc(addDays(start, 6))}</div></div>
+    <div><h1>轮值管理</h1><div class="sub">${esc(start)} — ${esc(addDays(start, 6))}</div></div>
     <div class="ph-acts">
       <button class="btn" onclick="go('/duty/${addDays(start, -7)}')">上一周</button>
       <button class="btn" onclick="go('/duty/${mondayOf(todayISO())}')">本周</button>
@@ -6135,7 +6135,7 @@ function viewInbox() {
 
   return `
   <div class="ph">
-    <div><h1>申请上报</h1></div>
+    <div><h1>上报管理</h1></div>
   </div>
 
   ${pendingBlock()}
@@ -6325,7 +6325,7 @@ function viewAdmin() {
 
   return `
   <div class="ph">
-    <div><h1>人员与设置</h1></div>
+    <div><h1>设置统计</h1></div>
   </div>
 
   <div class="sec-title"><h2>部门设置${tip('这里改的是 ' + termLabel(curTerm()) + ' 这一份；切到别的学年看到的是那一年自己的，没单独存过会沿用上一学年的值。')}</h2></div>
