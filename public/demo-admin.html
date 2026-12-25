@@ -78,7 +78,8 @@ input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
 .nav{display:flex;gap:2px;overflow-x:auto;padding:0 8px 10px;scrollbar-width:thin}
 .nav::-webkit-scrollbar{height:4px}
 .nav::-webkit-scrollbar-thumb{background:#2F5A86}
-.nav a{flex:0 0 auto;display:flex;align-items:center;min-height:44px;padding:0 13px;border-radius:16px;color:#C7D6E6;text-decoration:none;font-size:14px;white-space:nowrap}
+.nav a{flex:0 0 auto;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 13px;border-radius:16px;color:#C7D6E6;text-decoration:none;font-size:14px;white-space:nowrap}
+.nav-ico{width:17px;height:17px;flex:0 0 17px;display:block}
 .nav a.on{background:#1E4E7D;color:#fff}
 .rail-foot{display:none}
 .rail-link{display:none}
@@ -758,7 +759,8 @@ textarea.inp{height:auto;min-height:82px;padding:8px 10px;line-height:1.6;resize
   .brand-txt b{font-size:14px}
   .brand-txt span{display:none}
   .nav{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;overflow:visible;padding:3px 8px 5px}
-  .nav a{justify-content:center;min-height:34px;padding:0 4px;font-size:14px;letter-spacing:.02em}
+  .nav a{gap:6px;justify-content:center;min-height:34px;padding:0 4px;font-size:14px;letter-spacing:.02em}
+  .nav-ico{width:16px;height:16px;flex-basis:16px}
   .main{padding:0 10px 48px}
   .ph{padding:12px 0 8px;margin-bottom:12px;gap:8px;flex-wrap:nowrap;align-items:flex-start}
   .ph>div:first-child{flex:1 1 auto;min-width:0}
@@ -1740,7 +1742,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-434';
+var CLIENT_BUILD = '20261126-435';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -2353,6 +2355,14 @@ var VIEWS = [
   { key: 'reports', label: '报告中心' },
   { key: 'admin', label: '设置统计' }
 ];
+var NAV_ICONS = {
+  home: '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.4L7.5 5M3.5 12l1.5 1.4L7.5 11M3.5 18l1.5 1.4L7.5 17"/></svg>',
+  meetings: '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13.5h3M8 17h7"/></svg>',
+  duty: '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  inbox: '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4.5" width="16" height="15" rx="2"/><path d="M4 13.5h4l1.5 2.5h5l1.5-2.5h4"/><path d="M12 6.5v4M10 8.5l2-2 2 2"/></svg>',
+  reports: '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 16v-3M12 16V8.5M15.5 16v-5"/></svg>',
+  admin: '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h8M16 8h4M4 16h4M12 16h8"/><circle cx="14" cy="8" r="2"/><circle cx="10" cy="16" r="2"/></svg>'
+};
 var PARTS = [];
 
 function go(path) {
@@ -2401,7 +2411,7 @@ function paintNav() {
   if (nav.getAttribute('data-sig') !== sig || !nav.children.length) {
     nav.setAttribute('data-sig', sig);
     nav.innerHTML = VIEWS.map(function (v) {
-      return '<a href="#/' + v.key + '">' + v.label + '</a>';
+      return '<a href="#/' + v.key + '">' + (NAV_ICONS[v.key] || '') + '<span>' + v.label + '</span></a>';
     }).join('');
   }
   for (var i = 0; i < nav.children.length; i++) {
