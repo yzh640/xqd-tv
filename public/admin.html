@@ -1771,7 +1771,7 @@ var SCOPE_KEY = 'hq_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-442';
+var CLIENT_BUILD = '20261126-443';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -2327,7 +2327,7 @@ function deptChips() {
   return '<div class="scope-tabs">' + DEPTS.map(function (d) {
     var on = (PEEK || SCOPE) === d.id;
     return '<button class="scope-tab' + (on ? ' on' : '') + '" onclick="peekDept(\'' + d.id + '\')">' +
-      (d.id === 'station' ? '电视台发布' : esc(deptName(d.id))) + '</button>';
+      (d.id === 'station' ? '电视台' : esc(deptName(d.id))) + '</button>';
   }).join('') + '</div>';
 }
 function savedScope() { try { return localStorage.getItem(SCOPE_KEY) || ''; } catch (e) { return ''; } }
@@ -2957,7 +2957,7 @@ function meetCardHTML(m) {
 
 function viewMeetings() {
   var want = PEEK || SCOPE;
-  var scopeLabel = want === 'station' ? '电视台' : deptName(want);
+  var scopeLabel = want === 'station' ? '全台' : deptName(want);
   var readOnlyDept = !!(PEEK && PEEK !== SCOPE);
     var list = (DB.meetings || []).filter(function (m) {
     var d = m.dept || 'wenti';
