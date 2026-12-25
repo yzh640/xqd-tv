@@ -253,6 +253,7 @@ b.nm,.mcard-t b.nm,.mcard-t--center b.nm,.mcard-t--meet b.nm,.mcard--person b.nm
   .home-col--main .mcard--upcoming .mcard-t--upcoming{flex-wrap:wrap;align-items:center;gap:4px 10px}
   .home-col--main .mcard--upcoming .mcard-line{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
   .home-col--main .mcard--upcoming .mcard-line--when{flex:0 1 auto}
+  .home-col--main .mcard--upcoming .mcard-t--upcoming .mcard-when{font-size:16px;font-weight:600;line-height:1.5;color:var(--ink);font-variant-numeric:tabular-nums}
   .home-col--main .mcard--upcoming .mcard-line--title{flex:1 1 100%;flex-wrap:wrap}
   .home-col--main .mcard--upcoming .mcard-title{flex:0 1 auto;white-space:normal;overflow:visible;text-overflow:clip}
   .home-col--main .mcard--upcoming .mcard-t-tags{flex-wrap:wrap;overflow:visible;width:auto;flex:0 0 auto}
@@ -1737,7 +1738,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-428';
+var CLIENT_BUILD = '20261126-429';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -4779,7 +4780,7 @@ function homePendingBlock() {
           '<div class="todo-date">' + (day ? md(day) + ' ' + dayCN(day) : '—') + '</div>' +
           '<div class="todo-main"><b>' + esc(m.title) + '</b>' + deptTagHTML(d) + (m.type ? chip('type', m.type) : '') + '</div>' +
           '<div class="todo-state">' + chip(ph.kind, ph.label) + '</div>' +
-          '<div class="todo-act"><button type="button" class="btn btn--sm" onclick="event.stopPropagation();go(\'/meet/' + m.id + '\')">去归档</button></div>' +
+          '<div class="todo-act"><button type="button" class="btn btn--sm btn--primary" onclick="event.stopPropagation();go(\'/meet/' + m.id + '\')">去归档</button></div>' +
           '</div>';
       }).join('');
   }
