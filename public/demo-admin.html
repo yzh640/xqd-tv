@@ -1472,7 +1472,12 @@ input[type=checkbox],input[type=radio]{accent-color:var(--brand)}
 #app>.ph+*{margin-top:0}
 #app>.ph+.meet-sec{margin-top:0}
 #app>.ph+.home-cols>.home-col>.sec-title:first-child{margin-top:0}
-.sec-title.meet-sec{margin-top:18px}
+/* 分区节奏统一：块标题上、下均为 10px；去掉标题行额外的底部内边距 */
+.sec-title{align-items:center;margin:10px 0;padding-bottom:0}
+.sec-title.meet-sec{margin-top:10px}
+/* 卡片不再叠加自带 14px 底距，块间距离只由下一标题的 10px 顶距决定 */
+.panel:has(+.sec-title),.panel:has(+.home-cols){margin-bottom:0}
+.home-col>.panel{margin-bottom:0}
 @media not all and (min-width:900px){
   .ph{padding:14px 0 0;margin-bottom:10px}
 }
@@ -1758,7 +1763,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-439';
+var CLIENT_BUILD = '20261126-440';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
