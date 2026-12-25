@@ -1466,6 +1466,13 @@ input[type=checkbox],input[type=radio]{accent-color:var(--brand)}
 @media (prefers-reduced-motion:reduce){
   .todo-row--link,.mcard[onclick],.tbl tbody tr{transition:none}
 }
+/* ===== 438 页头与首块内容间距统一 ===== */
+.ph{padding:20px 0 0;margin-bottom:10px}
+.ph .sub{margin-top:2px;line-height:1.45}
+#app>.ph+*{margin-top:0}
+@media not all and (min-width:900px){
+  .ph{padding:14px 0 0;margin-bottom:10px}
+}
 </style>
 
 <script src="demo-data.js"></script>
@@ -1748,7 +1755,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-437';
+var CLIENT_BUILD = '20261126-438';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -5184,6 +5191,7 @@ function viewReports() {
   <div class="ph ph--stack">
     <div><h1>报告中心</h1><div class="sub">${esc(station ? stationName() + ' · 全台汇总' : deptName(SCOPE))}</div></div>
   </div>
+  <div class="sec-title"><h2>报告设置</h2></div>
   <div class="panel">
     <div class="panel-b">
       <div class="rep-filter">
@@ -6152,7 +6160,7 @@ function viewInbox() {
 
   return `
   <div class="ph">
-    <div><h1>上报管理</h1></div>
+    <div><h1>上报管理</h1><div class="sub">调班申请与异常上报记录</div></div>
   </div>
 
   ${pendingBlock()}
@@ -6342,7 +6350,7 @@ function viewAdmin() {
 
   return `
   <div class="ph">
-    <div><h1>设置统计</h1></div>
+    <div><h1>设置统计</h1><div class="sub">部门、学年与成员数据</div></div>
   </div>
 
   <div class="sec-title"><h2>部门设置${tip('这里改的是 ' + termLabel(curTerm()) + ' 这一份；切到别的学年看到的是那一年自己的，没单独存过会沿用上一学年的值。')}</h2></div>
@@ -6836,6 +6844,7 @@ function viewAttendance() {
   <div class="ph">
     <div>
       <h1>出勤统计</h1>
+      <div class="sub">值日、会议与活动出勤统计</div>
     </div>
     <div class="ph-acts">
       <button class="btn btn--primary" onclick="exportAttendance()">导出排名</button>
