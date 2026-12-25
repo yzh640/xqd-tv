@@ -743,7 +743,7 @@ textarea.inp{height:auto;min-height:82px;padding:8px 10px;line-height:1.6;resize
   .rail-mid{display:flex;flex:1 1 auto;flex-direction:column;align-items:center;justify-content:center;min-width:0;gap:2px;padding:0 4px}
   .rail-stamp--mobile{display:block;max-width:100%;font-size:12px;line-height:1.45;color:#A9BDD4;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;letter-spacing:.01em}
   .nav{order:3}
-  .rail-link--mobile{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;height:30px;margin:0;padding:0 10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#D6E2F1;font-size:12px;line-height:1;text-decoration:none;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .rail-link--mobile{display:block;flex:0 0 auto;margin:0;padding:0;border:0;background:none;color:#D6E2F1;font-size:12px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-family:inherit;white-space:nowrap}
   .rail-out{margin-left:0}
   .brand-txt{flex:0 1 auto;min-width:0}
   .rail .brand{gap:8px;padding:8px 10px 6px}
@@ -788,7 +788,7 @@ textarea.inp{height:auto;min-height:82px;padding:8px 10px;line-height:1.6;resize
 @media (max-width:350px){
   .rail .brand{gap:5px;padding:8px 8px 6px}
   .brand-txt b{font-size:13px;letter-spacing:0}
-  .rail-switch,.rail-out,.rail-link--mobile{padding:0 7px;font-size:11px}
+  .rail-switch,.rail-out{padding:0 7px;font-size:11px}
 }
 @media (min-width:700px) and (max-width:899.9px){
 .nav{grid-template-columns:repeat(6,1fr);gap:4px;padding:6px 10px}
@@ -1246,8 +1246,7 @@ select option:checked{background:#1B9496;color:#fff}
   .tabs button:not(.on):hover,.scope-tab:not(.on):hover{background:none;color:var(--brand);border-color:transparent}
   .rail-switch:hover,.rail-switch2:hover,.rail-out:hover,.rail-out2:hover,
   .scope-chip:hover{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.68)}
-  .rail-link:hover{background:none;color:#fff}
-  .rail-link--mobile:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.55);color:#fff}
+  .rail-link:hover,.rail-link--mobile:hover{background:none;color:#fff}
   .btn--primary:not([disabled]):hover,.loginp .submit:not([disabled]):hover,.submit:not([disabled]):hover{background:var(--hov-primary);border-color:var(--hov-primary);color:#fff}
   .btn--danger:not([disabled]):hover{background:var(--hov-danger);border-color:var(--stamp)}
   .btn--link:hover{background:var(--hov-btn);border-color:transparent}
@@ -1734,7 +1733,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-426';
+var CLIENT_BUILD = '20261126-427';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
