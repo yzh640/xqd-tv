@@ -241,7 +241,7 @@ b.nm,.mcard-t b.nm,.mcard-t--center b.nm,.mcard-t--meet b.nm,.mcard--person b.nm
 .empty-panel{display:flex;flex-direction:column}
 .empty-panel>.panel-b{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:156px;padding:18px 14px}
 .empty-panel .empty{padding:0;text-align:center;line-height:1.6}
-.home-cols>.home-col>.sec-title:first-child{margin-top:10px}
+.home-cols>.home-col>.sec-title:first-child{margin-top:16px}
 @media (min-width:1100px){
   .home-cols{grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:18px;align-items:stretch}
   .home-col{display:flex;flex-direction:column}
@@ -1467,19 +1467,33 @@ input[type=checkbox],input[type=radio]{accent-color:var(--brand)}
   .todo-row--link,.mcard[onclick],.tbl tbody tr{transition:none}
 }
 /* ===== 438 页头与首块内容间距统一 ===== */
-.ph{padding:20px 0 0;margin-bottom:10px}
+.ph{padding:20px 0 0;margin-bottom:16px}
 .ph .sub{margin-top:2px;line-height:1.45}
 #app>.ph+*{margin-top:0}
 #app>.ph+.meet-sec{margin-top:0}
 #app>.ph+.home-cols>.home-col>.sec-title:first-child{margin-top:0}
-/* 分区节奏统一：块标题上、下均为 10px；去掉标题行额外的底部内边距 */
-.sec-title{align-items:center;margin:10px 0;padding-bottom:0}
-.sec-title.meet-sec{margin-top:10px}
-/* 卡片不再叠加自带 14px 底距，块间距离只由下一标题的 10px 顶距决定 */
+/* 分区节奏统一：块标题上、下均为 16px；去掉标题行额外的底部内边距 */
+.sec-title{align-items:center;margin:16px 0;padding-bottom:0}
+.sec-title.meet-sec{margin-top:16px}
+/* 卡片不再叠加自带 14px 底距，块间距离只由下一标题的 16px 顶距决定 */
 .panel:has(+.sec-title),.panel:has(+.home-cols){margin-bottom:0}
 .home-col>.panel{margin-bottom:0}
 @media not all and (min-width:900px){
-  .ph{padding:14px 0 0;margin-bottom:10px}
+  .ph{padding:14px 0 0;margin-bottom:16px}
+}
+/* 部门设置：保存按钮与输入框同一行 */
+.org-row{align-items:end}
+.org-row .org-act{display:flex;align-items:flex-end}
+.org-row .org-act .btn{min-height:38px;padding:0 16px;white-space:nowrap}
+@media (min-width:900px){
+  .org-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+}
+@media not all and (min-width:900px){
+  .org-row{grid-template-columns:minmax(0,1fr) auto;gap:11px 10px}
+  .org-row>.field:first-child{grid-column:1/-1}
+  .org-row>.field:nth-child(2){grid-column:1;grid-row:2}
+  .org-row>.org-act{grid-column:2;grid-row:2;align-self:end}
+  .org-row .org-act .btn{height:42px;min-height:42px}
 }
 </style>
 
@@ -1763,7 +1777,7 @@ var SCOPE_KEY = 'hq_demo_scope_v2';
 var PEEK = '';
 var SEED_ID = 'roster-20261106b';
 var DB = null;
-var CLIENT_BUILD = '20261126-440';
+var CLIENT_BUILD = '20261126-441';
 var ADMIN_RELOAD_KEY = 'wtb_admin_reload_v1';
 var adminReloading = false;
 
@@ -6363,11 +6377,11 @@ function viewAdmin() {
 
   <div class="sec-title"><h2>部门设置${tip('这里改的是 ' + termLabel(curTerm()) + ' 这一份；切到别的学年看到的是那一年自己的，没单独存过会沿用上一学年的值。')}</h2></div>
   <div class="panel"><div class="panel-b">
-      <div class="frow">
+      <div class="frow org-row">
         <div class="field"><label for="og-org">部门全称</label><input class="inp" id="og-org" value="${esc(deptMeta(SCOPE).org || '')}"></div>
         <div class="field"><label for="og-contact">办公地点 / 联系方式</label><input class="inp" id="og-contact" value="${esc(deptMeta(SCOPE).contact || '')}"></div>
+        <div class="org-act"><button class="btn btn--primary" onclick="saveOrg()">保存部门设置</button></div>
       </div>
-      <div class="codebar codebar--end" style="margin-top:12px"><button class="btn btn--primary" onclick="saveOrg()">保存部门设置</button></div>
     </div>
   </div>
 
